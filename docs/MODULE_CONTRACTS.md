@@ -24,8 +24,8 @@
 主控制器 `Application` 仅保留核心生命周期、连接器事件编排、会话路由与分析标签页切换，其余交互子域通过显式组合委托给三个独立控制器，并对可选重型服务执行缓存式动态导入：
 
 - **`Application.ensureAICompanion()` / `Application.ensureKnowledgeHub()`**：唯一合法的可选能力按需加载入口，内部缓存同一个异步加载承诺，确保并发点击设置面板、开启伴侣开关或打开知识库弹窗时只触发一次模块下载与初始化。
-- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
-- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题背景切换、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
+- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、默认可见且具备双语无障碍标签与键盘激活能力的卡片编辑/删除操作按钮、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
+- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题预设（通过 `THEME_PRESETS` 与 `resolveThemePreset` 同步 `--theme-background` 及 `data-theme-tone` 亮/暗表面前景色契约）、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
 - **`FileUploadController`（`src/core/fileUploadController.js`）**：封装附件选择、聊天窗拖拽投放、剪贴板图像提取、单文件 4 MB 体积门禁、待发预览列表及带进度回调的多部分表单上传。
 
 ### 2. 单一主消息渲染器（`src/ui/messageRenderer.js`）
@@ -47,6 +47,12 @@
 
 `DirectLineService` 导出共享 `EventEmitter` 基类与 `MessageEntry` 模型，`DirectEngineConnector` 直接继承 `EventEmitter` 并复用 `_emitActivityMetadataEvents(activity, stream)` 与 `_dispatchNonStreamingActivity(activity)` 处理推理片段、工具调用、首条欢迎语检测、终态消息入列及控制事件，对外暴露一致的事件订阅契约（`statusChange`、`typing`、`messageChunk`、`streamCancelled`、`message`、`greeting`、`error`）。`DirectEngineConnector` 内部通过 `_sendTurnActivity()` 统一发送普通文本与自适应卡片回传。上层控制器通过 `getConnectorForAgent(agent)` 动态选取当前智能体对应的传输实例，不直接耦合底层轮询或事件流套接字细节。
 
+### 5. 本地开发静态服务与受控代理（`chat-server.js` / `ollama-proxy.js`）
+
+- **回环绑定与共享本地源白名单**：`chat-server.js`、`ollama-proxy.js` 与模拟路由脚本统一默认绑定 `127.0.0.1`；两者共享 `applyLocalCorsHeaders` 单一真源校验器，仅向 `localhost`、`127.0.0.1` 与 `[::1]` 来源回写精确的 `Access-Control-Allow-Origin` 头，拒绝任意外部站点跨域读取。
+- **根目录路径归一化与隐藏资产隔离**：`resolveSafeStaticPath` 在 URL 规范化折叠前拦截 `..`、反斜杠、空字节及双重编码片段，禁止读取 `.env*`、`.git` 等点前缀路径，并通过 `fs.realpathSync` 校验真实目标位于静态根目录内，阻断符号链接逃逸。
+- **公网目标解析绑定与重定向复核**：`/api/proxy` 经由 `resolvePublicTarget` 与 `fetchPublicPage` 校验目标主机与全部 DNS 解析记录，拒绝回环、RFC1918 私网、CGNAT、`169.254.0.0/16` 链路本地与云元数据、IPv6 本地及 IPv4 映射内网地址，将验证通过的公网 IP 绑定至底层套接字防止 DNS 重绑定，并对最多 3 跳重定向逐跳复验；`ollama-proxy.js` 同时将转发路径收敛至 `/api/*`。
+
 ## 异常与错误语义
 
 1. **流式传输中断与撤回**：当连接器在长回答生成中途发生网络断开时，发送承诺显式拒绝并触发主控制器清理等待指示器与思考模拟状态，向用户展示可重试提示；当上游返回空终态撤回流式草稿时，触发 `streamCancelled` 立即移除对应临时气泡。
@@ -60,5 +66,5 @@
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
 | 跨模块单真源去重单测 | `node --test tests/deduplicationConvergence.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、实体转义单真源（含思考流与评分详情弹窗防注入）、双日志底座继承一致性及伴侣单入口收敛。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
-| 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器及管理控制台排空生命周期。 |
+| 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器、管理控制台排空生命周期，以及本地开发静态服务路径防穿越、SSRF 内网阻断与回环 CORS 边界。 |
 | 浏览器实机多视口核验 | 主工作台 `:5000` 桌面宽屏、窄屏与双语切换 | 验证主页卡片交互、外观侧栏实时生效、设置弹窗按需唤醒伴侣模块及窄屏无横向截断。 |

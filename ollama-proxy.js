@@ -1,113 +1,139 @@
-// Enhanced CORS proxy for Ollama
+// Loopback-confined CORS proxy for local Ollama development
 const http = require('http');
-const url = require('url');
+const path = require('path');
+const { applyLocalCorsHeaders } = require('./chat-server.js');
 
-const OLLAMA_HOST = '127.0.0.1';  // Use 127.0.0.1 instead of localhost
+const BIND_HOST = '127.0.0.1';
+const OLLAMA_HOST = '127.0.0.1';
 const OLLAMA_PORT = 11434;
 const PROXY_PORT = 3001;
 
-const server = http.createServer((req, res) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+const ALLOWED_METHODS = new Set(['GET', 'POST', 'DELETE', 'HEAD', 'OPTIONS']);
 
-    // Enable CORS for all requests
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-    res.setHeader('Access-Control-Max-Age', '86400'); // 24 hours
+function createOllamaProxy(options = {}) {
+    const ollamaHost = options.ollamaHost || OLLAMA_HOST;
+    const ollamaPort = Number(options.ollamaPort ?? OLLAMA_PORT);
 
-    // Handle preflight requests
-    if (req.method === 'OPTIONS') {
-        console.log('Handling OPTIONS preflight request');
-        res.writeHead(200);
-        res.end();
-        return;
-    }
-
-    // Parse the request URL
-    const parsedUrl = url.parse(req.url, true);
-
-    // Clean headers - remove browser-specific headers that might cause CORS issues
-    const cleanHeaders = {};
-    Object.keys(req.headers).forEach(key => {
-        const lowerKey = key.toLowerCase();
-        if (lowerKey !== 'host' &&
-            lowerKey !== 'origin' &&
-            lowerKey !== 'referer' &&
-            lowerKey !== 'user-agent' &&
-            lowerKey !== 'sec-fetch-site' &&
-            lowerKey !== 'sec-fetch-mode' &&
-            lowerKey !== 'sec-fetch-dest') {
-            cleanHeaders[key] = req.headers[key];
+    return http.createServer((req, res) => {
+        if (!applyLocalCorsHeaders(req, res, 'GET, POST, DELETE, HEAD, OPTIONS')) {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'Cross-origin access denied' }));
+            return;
         }
-    });
 
-    // Add Content-Type if not present for POST requests
-    if (req.method === 'POST' && !cleanHeaders['content-type']) {
-        cleanHeaders['content-type'] = 'application/json';
-    }
+        if (!ALLOWED_METHODS.has(req.method || '')) {
+            res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'Method not allowed' }));
+            return;
+        }
 
-    // Forward the request to Ollama
-    const options = {
-        hostname: OLLAMA_HOST,
-        port: OLLAMA_PORT,
-        path: parsedUrl.path,
-        method: req.method,
-        headers: cleanHeaders
-    };
+        if (req.method === 'OPTIONS') {
+            res.writeHead(204);
+            res.end();
+            return;
+        }
 
-    console.log(`Forwarding to: http://${OLLAMA_HOST}:${OLLAMA_PORT}${parsedUrl.path}`);
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(req.url || '/', `http://${BIND_HOST}:${PROXY_PORT}`);
+        } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'Malformed request URL' }));
+            return;
+        }
 
-    const proxyReq = http.request(options, (proxyRes) => {
-        console.log(`Ollama responded with: ${proxyRes.statusCode} ${proxyRes.statusMessage}`);
+        if (!parsedUrl.pathname.startsWith('/api/')) {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'Only /api/* Ollama endpoints are proxied' }));
+            return;
+        }
 
-        // Ensure CORS headers are always set first
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-
-        // Copy response headers (but not CORS ones from Ollama)
-        Object.keys(proxyRes.headers).forEach(key => {
+        const cleanHeaders = {};
+        Object.keys(req.headers).forEach((key) => {
             const lowerKey = key.toLowerCase();
-            if (!lowerKey.startsWith('access-control-')) {
-                res.setHeader(key, proxyRes.headers[key]);
+            if (
+                lowerKey !== 'host' &&
+                lowerKey !== 'origin' &&
+                lowerKey !== 'referer' &&
+                lowerKey !== 'user-agent' &&
+                lowerKey !== 'sec-fetch-site' &&
+                lowerKey !== 'sec-fetch-mode' &&
+                lowerKey !== 'sec-fetch-dest'
+            ) {
+                cleanHeaders[key] = req.headers[key];
             }
         });
 
-        // Set status code
-        res.writeHead(proxyRes.statusCode);
+        if (req.method === 'POST' && !cleanHeaders['content-type']) {
+            cleanHeaders['content-type'] = 'application/json';
+        }
 
-        // Pipe the response
-        proxyRes.pipe(res);
+        const forwardPath = `${parsedUrl.pathname}${parsedUrl.search}`;
+        const proxyReq = http.request(
+            {
+                hostname: ollamaHost,
+                port: ollamaPort,
+                path: forwardPath,
+                method: req.method,
+                headers: cleanHeaders
+            },
+            (proxyRes) => {
+                Object.keys(proxyRes.headers).forEach((key) => {
+                    const lowerKey = key.toLowerCase();
+                    if (!lowerKey.startsWith('access-control-') && lowerKey !== 'vary') {
+                        res.setHeader(key, proxyRes.headers[key]);
+                    }
+                });
+                res.writeHead(proxyRes.statusCode || 502);
+                proxyRes.pipe(res);
+            }
+        );
+
+        proxyReq.on('error', (err) => {
+            res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(
+                JSON.stringify({
+                    error: 'Proxy Error',
+                    message: err.message,
+                    details: 'Failed to connect to local Ollama server'
+                })
+            );
+        });
+
+        req.pipe(proxyReq);
+    });
+}
+
+function startOllamaProxy(options = {}) {
+    const port = Number(options.port ?? process.env.OLLAMA_PROXY_PORT ?? PROXY_PORT);
+    const host = String(options.host ?? BIND_HOST);
+    const server = createOllamaProxy(options);
+
+    server.listen(port, host, () => {
+        console.log(`Ollama CORS proxy running on http://${host}:${port}`);
+        console.log(`Forwarding /api/* requests to http://${OLLAMA_HOST}:${OLLAMA_PORT}`);
     });
 
-    proxyReq.on('error', (err) => {
-        console.error('Proxy request error:', err);
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-            error: 'Proxy Error',
-            message: err.message,
-            details: 'Failed to connect to Ollama server'
-        }));
+    server.on('error', (err) => {
+        if (err.code === 'EADDRINUSE') {
+            console.error(`Port ${port} is already in use. Try a different port.`);
+        } else {
+            console.error('Server error:', err);
+        }
     });
 
-    // Pipe the request body
-    req.pipe(proxyReq);
-});
+    return server;
+}
 
-server.listen(PROXY_PORT, () => {
-    console.log(`Ollama CORS proxy running on http://localhost:${PROXY_PORT}`);
-    console.log(`Forwarding requests to http://${OLLAMA_HOST}:${OLLAMA_PORT}`);
-    console.log('');
-    console.log('Usage in your chat app:');
-    console.log(`  - Change Ollama URL to: http://localhost:${PROXY_PORT}`);
-    console.log('  - All API endpoints will work normally');
-});
+if (require.main === module || (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename))) {
+    startOllamaProxy();
+}
 
-server.on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-        console.error(`Port ${PROXY_PORT} is already in use. Try a different port.`);
-    } else {
-        console.error('Server error:', err);
-    }
-});
+module.exports = {
+    BIND_HOST,
+    OLLAMA_HOST,
+    OLLAMA_PORT,
+    PROXY_PORT,
+    createOllamaProxy,
+    startOllamaProxy
+};
