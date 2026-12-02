@@ -21,11 +21,40 @@
     background: #fafafa;
   }
   header {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px;
     padding: 10px 16px; border-bottom: 1px solid #ddd; background: #fff;
   }
   header h1 { font-size: 1rem; margin: 0; flex: 0 0 auto; }
-  header .status { font-size: 12px; color: #666; flex: 1; }
+  header .status { font-size: 12px; color: #666; flex: 1; min-width: 140px; }
+  .user-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px 3px 4px; border-radius: 999px;
+    background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+    font-size: 12px; font-weight: 500; max-width: 240px;
+  }
+  .user-badge.online { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .user-badge .avatar {
+    width: 20px; height: 20px; border-radius: 50%; flex: 0 0 20px;
+    background: #94a3b8; color: #fff; font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .user-badge.online .avatar { background: #16a34a; }
+  .user-badge .uname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header button.conv-credit-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 999px;
+    border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  header button.conv-credit-badge:hover, header button.conv-credit-badge:focus-visible {
+    background: #dbeafe; border-color: #3b82f6; outline: none;
+  }
+  .conv-credit-badge .cr-label { font-weight: 500; color: #3b82f6; }
+  .conv-credit-badge .cr-turns {
+    font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+    background: #dbeafe; color: #1e40af;
+  }
   .agent-picker { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
   header button {
     padding: 6px 12px; cursor: pointer; border-radius: 6px;
@@ -305,6 +334,15 @@
   <header>
     <h1>Knowledge Agent via Router</h1>
     <span class="status" id="status">Connecting…</span>
+    <span class="user-badge" id="userBadge" title="Router 会话尚未连接">
+      <span class="avatar" id="userAvatar">?</span>
+      <span class="uname" id="userName">未连接</span>
+    </span>
+    <button type="button" class="conv-credit-badge" id="convCreditBadge" aria-haspopup="dialog" title="点击查看本次 Conversation 累计 Credit 计算明细">
+      <span class="cr-label">⚡ 本次会话</span>
+      <span id="convCreditValue">~0.0 Cr</span>
+      <span class="cr-turns" id="convCreditTurns">0 轮</span>
+    </button>
     <span class="agent-picker" id="agentLabel">Agent <b>New Copilot · via Router</b></span>
     <button id="logToggleBtn">☰ Log</button>
     <button id="newConvBtn" disabled>+ New conversation</button>
@@ -471,6 +509,7 @@ How do Adaptive Refresh Rate, Smart Noise Canceling, and Eye Care Mode enhance t
 
 <script type="module">
 import {
+  buildConversationCreditExplanationMarkdown,
   buildCreditExplanationMarkdown,
   estimateTurnCredits,
   getStreamInfo,
@@ -478,6 +517,7 @@ import {
   getToolCallEvents,
   mergeAgenticSnapshot,
   mergeReasoningText,
+  summarizeConversationCredits,
 } from '/prototype-assets/streamingActivity.js';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -519,6 +559,57 @@ function log(msg, cls = 'dim') {
 }
 function setStatus(html) { $('status').innerHTML = html; }
 
+// ── Header badges: Router delegated session identity + cumulative conversation credits ──
+let routerUserLabel = '未连接';
+
+function updateUserBadge({ connected = false, label = '未连接', title = 'Router 会话尚未连接', initials = '?' } = {}) {
+  routerUserLabel = label;
+  const badge = $('userBadge');
+  const avatar = $('userAvatar');
+  const uname = $('userName');
+  if (!badge || !avatar || !uname) return;
+  badge.classList.toggle('online', Boolean(connected));
+  avatar.textContent = initials;
+  uname.textContent = label;
+  badge.title = title;
+}
+
+const conversationTurnCredits = new Map();
+let turnSeq = 0;
+
+function getConversationCreditSummary() {
+  return summarizeConversationCredits(Array.from(conversationTurnCredits.values()));
+}
+
+function updateConversationCreditBadge() {
+  const summary = getConversationCreditSummary();
+  const valEl = $('convCreditValue');
+  const turnsEl = $('convCreditTurns');
+  const btn = $('convCreditBadge');
+  if (valEl) valEl.textContent = `~${summary.estimatedCredits.toFixed(1)} Cr`;
+  if (turnsEl) turnsEl.textContent = `${summary.turnCount} 轮`;
+  if (btn) {
+    btn.title = summary.turnCount > 0
+      ? `本次 Conversation 累计预估 ~${summary.estimatedCredits.toFixed(2)} Cr (${summary.turnCount} 轮，参考区间 ${summary.rangeLow.toFixed(1)}–${summary.rangeHigh.toFixed(1)} Cr) · 点击查看汇总公式与占比`
+      : '本次 Conversation 尚无消耗 · 点击查看说明';
+  }
+}
+
+function resetConversationCredits() {
+  conversationTurnCredits.clear();
+  updateConversationCreditBadge();
+}
+
+function recordTurnCredit(turn, est) {
+  if (!turn || !est || !Number.isFinite(est.estimatedCredits)) return;
+  conversationTurnCredits.set(turn.id, {
+    turnId: turn.id,
+    question: turn.userText || '(开场/卡片交互)',
+    estimate: est,
+  });
+  updateConversationCreditBadge();
+}
+
 // ── URL construction (mirrors @microsoft/agents-copilotstudio-client, Prod) ──
 function conversationsUrl(convId) {
   return convId ? `${VERIFICATION_BASE}/${encodeURIComponent(convId)}` : VERIFICATION_BASE;
@@ -532,6 +623,21 @@ async function ensureSession() {
   });
   if (!res.ok) throw new Error(`Router session unavailable (HTTP ${res.status})`);
   signedIn = true;
+  let label = 'Router 本地会话';
+  let title = '已通过 Router 本地委托会话鉴权';
+  let initials = 'RT';
+  try {
+    const readyRes = await fetch(`${ROUTER_ORIGIN}/readyz`, { credentials: 'same-origin' });
+    const ready = await readyRes.json().catch(() => null);
+    const uid = ready?.upstreamIdentity;
+    if (uid?.objectIdPrefix) {
+      label = `Router 委托 (${uid.objectIdPrefix}…)`;
+      title = `Router 委托身份 (${uid.state || 'ready'})\nObject ID Prefix: ${uid.objectIdPrefix}\nTenant: ${uid.tenantId || '-'}`;
+    } else if (uid?.state) {
+      title = `Router 本地会话 · 上游身份状态: ${uid.state}`;
+    }
+  } catch { /* keep default Router session badge */ }
+  updateUserBadge({ connected: true, label, title, initials });
 }
 
 // Frees the Router and upstream conversation the page is about to abandon.
@@ -665,13 +771,15 @@ function closeCreditModal() {
   creditBackdrop.classList.remove('open');
 }
 
-function openCreditModal(est) {
-  if (!est || !Number.isFinite(est.estimatedCredits)) return;
-  creditModalMode.textContent = est.mode || 'M2-Harness';
-  creditModalTotal.textContent = `~${est.estimatedCredits.toFixed(2)} Cr`;
-  creditShareRange.textContent = `参考区间 ${est.rangeLow.toFixed(2)} – ${est.rangeHigh.toFixed(2)} Cr (±${est.bandPct || 50}%)`;
+function renderCreditModal({ title, mode, estimatedCredits, rangeLow, rangeHigh, bandPct, components, markdown, showShareCard = true }) {
+  $('creditModalTitle').textContent = title;
+  creditModalMode.textContent = mode;
+  creditModalTotal.textContent = `~${estimatedCredits.toFixed(2)} Cr`;
+  const shareCard = $('creditShareCard');
+  if (shareCard) shareCard.style.display = showShareCard ? '' : 'none';
+  creditShareRange.textContent = `参考区间 ${rangeLow.toFixed(2)} – ${rangeHigh.toFixed(2)} Cr (±${bandPct || 50}%)`;
 
-  const comps = Array.isArray(est.components) ? est.components : [];
+  const comps = Array.isArray(components) ? components : [];
   creditShareBar.innerHTML = '';
   creditShareLegend.innerHTML = '';
   for (const c of comps) {
@@ -695,10 +803,45 @@ function openCreditModal(est) {
     creditShareLegend.appendChild(item);
   }
 
-  activeCreditMarkdown = buildCreditExplanationMarkdown(est);
+  activeCreditMarkdown = markdown;
   renderMarkdownWithMath(creditModalMarkdown, activeCreditMarkdown);
   creditBackdrop.classList.add('open');
 }
+
+function openCreditModal(est) {
+  if (!est || !Number.isFinite(est.estimatedCredits)) return;
+  renderCreditModal({
+    title: '单轮 Credit 预估计算详情',
+    mode: est.mode || 'M2-Harness',
+    estimatedCredits: est.estimatedCredits,
+    rangeLow: est.rangeLow,
+    rangeHigh: est.rangeHigh,
+    bandPct: est.bandPct || 50,
+    components: est.components,
+    markdown: buildCreditExplanationMarkdown(est),
+    showShareCard: true,
+  });
+}
+
+function openConversationCreditModal() {
+  const summary = getConversationCreditSummary();
+  renderCreditModal({
+    title: `本次 Conversation 总 Credit (${summary.turnCount} 轮)`,
+    mode: summary.mode,
+    estimatedCredits: summary.estimatedCredits,
+    rangeLow: summary.rangeLow,
+    rangeHigh: summary.rangeHigh,
+    bandPct: summary.bandPct,
+    components: summary.components,
+    markdown: buildConversationCreditExplanationMarkdown(summary, {
+      conversationId,
+      userLabel: routerUserLabel,
+    }),
+    showShareCard: summary.turnCount > 0,
+  });
+}
+
+$('convCreditBadge').onclick = openConversationCreditModal;
 
 document.getElementById('creditModalCloseX').onclick = closeCreditModal;
 document.getElementById('creditModalCloseBtn').onclick = closeCreditModal;
@@ -789,6 +932,7 @@ function beginTurn(userText = '') {
   const answer = document.createElement('div'); answer.className = 'turn-answer';
   root.append(progress, answer);
   activeTurn = {
+    id: ++turnSeq,
     root, progress, answer, mounted: false, answerState: null, startedAt: Date.now(),
     work: null, reasoningText: '', stages: new Map(), concluded: false,
     userText: String(userText || ''), activities: [], creditEstimate: null,
@@ -806,6 +950,7 @@ function computeTurnCreditEstimate(answerText = '') {
     isHarness: activeAgentKey === 'new',
   });
   turn.creditEstimate = est;
+  recordTurnCredit(turn, est);
   return est;
 }
 
@@ -1244,6 +1389,7 @@ async function consumeSSE(response) {
 async function startConversation() {
   conversationId = null;
   messagesEl.innerHTML = '';
+  resetConversationCredits();
   beginTurn();
   setStatus(`Starting ${activeAgent().label}…`);
   const url = conversationsUrl();
@@ -1540,7 +1686,8 @@ async function runDeterministicFixture() {
     fetch('/prototype-assets/fixtures/new-agent-3p-expected.json').then(response => response.json()),
   ]);
   messagesEl.innerHTML = '';
-  beginTurn();
+  resetConversationCredits();
+  beginTurn('Fixture replay');
   turnStart = Date.now(); ttft = null;
   for (const activity of fixture.activities) applyActivity(activity);
   for (const state of uniqueStreamStates()) {

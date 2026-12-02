@@ -618,3 +618,172 @@ export function buildCreditExplanationMarkdown(est) {
         '- 隐式系统提示词与未透出的缓存命中无法从客户端完全观测，**正式结算与部门分账请以次日 PPAC `BillingDetailsPerEnvironment` / `FeatureDetailsPerResource` 权威账单为准**。',
     ].join('\n');
 }
+
+/**
+ * Aggregate per-turn Credit estimates across a single conversation into a
+ * session-level summary with component totals and shares.
+ *
+ * @param {Array<{ turnId?: string|number, question?: string, estimate: ReturnType<typeof estimateTurnCredits> }>} turnEntries
+ */
+export function summarizeConversationCredits(turnEntries = []) {
+    const valid = (Array.isArray(turnEntries) ? turnEntries : []).filter(
+        (entry) => entry && entry.estimate && Number.isFinite(entry.estimate.estimatedCredits)
+    );
+
+    let totalCredits = 0;
+    let totalRangeLow = 0;
+    let totalRangeHigh = 0;
+    let totalTools = 0;
+    let totalLoops = 0;
+    let totalHooksFlows = 0;
+    let totalVisibleTokens = 0;
+    const modes = new Set();
+    const compMap = new Map();
+
+    for (const entry of valid) {
+        const est = entry.estimate;
+        totalCredits += est.estimatedCredits;
+        totalRangeLow += Number.isFinite(est.rangeLow) ? est.rangeLow : est.estimatedCredits * 0.5;
+        totalRangeHigh += Number.isFinite(est.rangeHigh) ? est.rangeHigh : est.estimatedCredits * 1.5;
+        totalTools += est.tools || 0;
+        totalLoops += est.loops || 0;
+        totalHooksFlows += est.hooksFlows || 0;
+        totalVisibleTokens += est.visibleTokens || 0;
+        if (est.mode) modes.add(est.mode);
+
+        for (const c of Array.isArray(est.components) ? est.components : []) {
+            const key = c.id || c.label;
+            const prev = compMap.get(key) || {
+                id: c.id || key,
+                label: c.label || key,
+                latexSymbol: c.latexSymbol || '',
+                color: c.color || '#2563eb',
+                credits: 0,
+            };
+            prev.credits += Number(c.credits || 0);
+            compMap.set(key, prev);
+        }
+    }
+
+    const roundedTotal = Math.round(totalCredits * 100) / 100;
+    const denominator = totalCredits > 0 ? totalCredits : 1;
+    const components = Array.from(compMap.values())
+        .map((c) => ({
+            ...c,
+            credits: Math.round(c.credits * 1000) / 1000,
+            sharePct: totalCredits > 0 ? Math.round((c.credits / denominator) * 1000) / 10 : 0,
+        }))
+        .sort((a, b) => b.credits - a.credits);
+
+    const modeLabel = modes.size === 0
+        ? 'No Turns'
+        : modes.size === 1
+            ? Array.from(modes)[0]
+            : 'Mixed (M1+M2)';
+
+    return {
+        turnCount: valid.length,
+        mode: modeLabel,
+        estimatedCredits: roundedTotal,
+        rangeLow: Math.round(totalRangeLow * 100) / 100,
+        rangeHigh: Math.round(totalRangeHigh * 100) / 100,
+        bandPct: roundedTotal > 0
+            ? Math.round(((totalRangeHigh - roundedTotal) / roundedTotal) * 100)
+            : 50,
+        tools: totalTools,
+        loops: totalLoops,
+        hooksFlows: totalHooksFlows,
+        visibleTokens: Math.round(totalVisibleTokens),
+        components,
+        turns: valid.map((entry, idx) => ({
+            index: idx + 1,
+            question: entry.question ? String(entry.question) : '(开场/卡片交互)',
+            estimate: entry.estimate,
+            sharePct: totalCredits > 0
+                ? Math.round((entry.estimate.estimatedCredits / totalCredits) * 1000) / 10
+                : 0,
+        })),
+    };
+}
+
+/**
+ * Build a Markdown + LaTeX explanation for a conversation's cumulative Credit estimate.
+ *
+ * @param {ReturnType<typeof summarizeConversationCredits>} summary
+ * @param {{ conversationId?: string|null, userLabel?: string }} [meta]
+ * @returns {string}
+ */
+export function buildConversationCreditExplanationMarkdown(summary, meta = {}) {
+    if (!summary || !summary.turnCount) {
+        return [
+            '### 本次 Conversation 累计 Credit 预估',
+            '',
+            '当前会话尚未产生带 Credit 预估的回复轮次。发送消息后，页面会自动将每轮 `Est.` 累加到 Header 总计中，并可在此查看各要素与逐轮占比明细。',
+        ].join('\n');
+    }
+
+    const escCell = (text) => String(text || '')
+        .replace(/\|/g, '\\|')
+        .replace(/\r?\n/g, ' ')
+        .trim();
+    const truncate = (text, max = 36) => {
+        const clean = escCell(text);
+        return clean.length > max ? `${clean.slice(0, max)}…` : clean;
+    };
+
+    const sumTerms = summary.turns.length <= 8
+        ? summary.turns.map((t) => t.estimate.estimatedCredits.toFixed(2)).join(' + ')
+        : `${summary.turns.slice(0, 4).map((t) => t.estimate.estimatedCredits.toFixed(2)).join(' + ')} + \\cdots + ${summary.turns[summary.turns.length - 1].estimate.estimatedCredits.toFixed(2)}`;
+
+    const formulaBlock = [
+        '$$',
+        '\\begin{aligned}',
+        `\\widehat{C}_{\\text{conv}} &= \\sum_{i=1}^{${summary.turnCount}} \\widehat{C}_{i} \\\\`,
+        `&= ${sumTerms} \\\\`,
+        `&= ${summary.estimatedCredits.toFixed(2)}\\text{ Cr}`,
+        '\\end{aligned}',
+        '$$',
+    ].join('\n');
+
+    const compRows = summary.components.map(
+        (c) => `| ${c.label} | **${c.credits.toFixed(2)} Cr** | **${c.sharePct.toFixed(1)}%** |`
+    );
+
+    const turnRows = summary.turns.map((t) => {
+        const e = t.estimate;
+        return `| #${t.index} | ${truncate(t.question)} | \`${e.mode}\` | ${e.tools} / ${e.loops} / ${e.visibleTokens} | **${e.estimatedCredits.toFixed(2)} Cr** | ${t.sharePct.toFixed(1)}% |`;
+    });
+
+    const contextLine = [
+        meta.userLabel ? `当前用户：**\`${escCell(meta.userLabel)}\`**` : null,
+        meta.conversationId ? `会话 ID：**\`${escCell(meta.conversationId)}\`**` : null,
+        `累计轮次：**${summary.turnCount} 轮**`,
+    ].filter(Boolean).join(' · ');
+
+    return [
+        '### 本次 Conversation 累计 Credit 预估公式',
+        '',
+        contextLine,
+        '',
+        formulaBlock,
+        '',
+        `> **会话预估总计**：**\`~${summary.estimatedCredits.toFixed(2)} Cr\`**（参考区间：**\`${summary.rangeLow.toFixed(2)} – ${summary.rangeHigh.toFixed(2)} Cr\`** · 累计 \`${summary.tools}\` tools / \`${summary.loops}\` loops / \`${summary.visibleTokens}\` vis tokens）`,
+        '',
+        '### 各计费要素累计占比',
+        '',
+        '| 计费要素 | 累计预估 Credit | 占本会话比例 |',
+        '|---|---:|---:|',
+        ...compRows,
+        '',
+        '### 逐轮花销明细',
+        '',
+        '| 轮次 | 提问摘要 | 模型 | Tools / Loops / Tok | 单轮预估 | 占比 |',
+        '|---:|---|---|---|---:|---:|',
+        ...turnRows,
+        '',
+        '### 核销口径提示',
+        '',
+        '- 本会话总计严格等于当前会话内各轮气泡底部 `Est.` 预估值之和；点击 **+ New conversation** 或切换 Agent 后自动归零。',
+        '- 正式部门分账与个人归因请以次日 PPAC 账单与 `cc_externalsessionmap` 对账结果为准。',
+    ].join('\n');
+}

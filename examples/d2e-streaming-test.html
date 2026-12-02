@@ -23,11 +23,40 @@
     background: #fafafa;
   }
   header {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px;
     padding: 10px 16px; border-bottom: 1px solid #ddd; background: #fff;
   }
   header h1 { font-size: 1rem; margin: 0; flex: 0 0 auto; }
-  header .status { font-size: 12px; color: #666; flex: 1; }
+  header .status { font-size: 12px; color: #666; flex: 1; min-width: 140px; }
+  .user-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px 3px 4px; border-radius: 999px;
+    background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+    font-size: 12px; font-weight: 500; max-width: 220px;
+  }
+  .user-badge.online { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .user-badge .avatar {
+    width: 20px; height: 20px; border-radius: 50%; flex: 0 0 20px;
+    background: #94a3b8; color: #fff; font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .user-badge.online .avatar { background: #16a34a; }
+  .user-badge .uname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header button.conv-credit-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 999px;
+    border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  header button.conv-credit-badge:hover, header button.conv-credit-badge:focus-visible {
+    background: #dbeafe; border-color: #3b82f6; outline: none;
+  }
+  .conv-credit-badge .cr-label { font-weight: 500; color: #3b82f6; }
+  .conv-credit-badge .cr-turns {
+    font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+    background: #dbeafe; color: #1e40af;
+  }
   .agent-picker { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
   .agent-picker select {
     max-width: 230px; padding: 5px 8px; border: 1px solid #aaa; border-radius: 4px;
@@ -311,6 +340,15 @@
   <header>
     <h1>Knowledge Agent (D2E)</h1>
     <span class="status" id="status">Connecting…</span>
+    <span class="user-badge" id="userBadge" title="当前尚未登录 Entra ID">
+      <span class="avatar" id="userAvatar">?</span>
+      <span class="uname" id="userName">未登录</span>
+    </span>
+    <button type="button" class="conv-credit-badge" id="convCreditBadge" aria-haspopup="dialog" title="点击查看本次 Conversation 累计 Credit 计算明细">
+      <span class="cr-label">⚡ 本次会话</span>
+      <span id="convCreditValue">~0.0 Cr</span>
+      <span class="cr-turns" id="convCreditTurns">0 轮</span>
+    </button>
     <label class="agent-picker">Agent
       <select id="agentSelect">
         <option value="classic">Knowledge Agent (classic)</option>
@@ -482,6 +520,7 @@ How do Adaptive Refresh Rate, Smart Noise Canceling, and Eye Care Mode enhance t
 
 <script type="module">
 import {
+  buildConversationCreditExplanationMarkdown,
   buildCreditExplanationMarkdown,
   estimateTurnCredits,
   getStreamInfo,
@@ -489,6 +528,7 @@ import {
   getToolCallEvents,
   mergeAgenticSnapshot,
   mergeReasoningText,
+  summarizeConversationCredits,
 } from '../src/utils/streamingActivity.js';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -536,6 +576,80 @@ function log(msg, cls = 'dim') {
 }
 function setStatus(html) { $('status').innerHTML = html; }
 
+// ── Header badges: current logged-in user + cumulative conversation credits ──
+function getUserInitials(label) {
+  const clean = String(label || '').trim();
+  if (!clean) return '?';
+  const words = clean.split(/[\s.@_-]+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return clean.slice(0, 2).toUpperCase();
+}
+
+function getCurrentUserLabel() {
+  if (!account) return '未登录';
+  return account.name || account.username || 'Signed-in User';
+}
+
+function updateUserBadge() {
+  const badge = $('userBadge');
+  const avatar = $('userAvatar');
+  const uname = $('userName');
+  if (!badge || !avatar || !uname) return;
+  if (!account) {
+    badge.classList.remove('online');
+    avatar.textContent = '?';
+    uname.textContent = '未登录';
+    badge.title = '当前尚未登录，点击 “+ New conversation” 登录 Entra ID';
+    return;
+  }
+  const display = account.name || account.username || 'User';
+  const upn = account.username || '';
+  badge.classList.add('online');
+  avatar.textContent = getUserInitials(display);
+  uname.textContent = display;
+  badge.title = [
+    `当前登录用户: ${display}`,
+    upn && upn !== display ? `UPN: ${upn}` : null,
+    account.localAccountId ? `OID: ${account.localAccountId}` : null,
+  ].filter(Boolean).join('\n');
+}
+
+const conversationTurnCredits = new Map();
+let turnSeq = 0;
+
+function getConversationCreditSummary() {
+  return summarizeConversationCredits(Array.from(conversationTurnCredits.values()));
+}
+
+function updateConversationCreditBadge() {
+  const summary = getConversationCreditSummary();
+  const valEl = $('convCreditValue');
+  const turnsEl = $('convCreditTurns');
+  const btn = $('convCreditBadge');
+  if (valEl) valEl.textContent = `~${summary.estimatedCredits.toFixed(1)} Cr`;
+  if (turnsEl) turnsEl.textContent = `${summary.turnCount} 轮`;
+  if (btn) {
+    btn.title = summary.turnCount > 0
+      ? `本次 Conversation 累计预估 ~${summary.estimatedCredits.toFixed(2)} Cr (${summary.turnCount} 轮，参考区间 ${summary.rangeLow.toFixed(1)}–${summary.rangeHigh.toFixed(1)} Cr) · 点击查看汇总公式与占比`
+      : '本次 Conversation 尚无消耗 · 点击查看说明';
+  }
+}
+
+function resetConversationCredits() {
+  conversationTurnCredits.clear();
+  updateConversationCreditBadge();
+}
+
+function recordTurnCredit(turn, est) {
+  if (!turn || !est || !Number.isFinite(est.estimatedCredits)) return;
+  conversationTurnCredits.set(turn.id, {
+    turnId: turn.id,
+    question: turn.userText || '(开场/卡片交互)',
+    estimate: est,
+  });
+  updateConversationCreditBadge();
+}
+
 // ── URL construction (mirrors @microsoft/agents-copilotstudio-client, Prod) ──
 function environmentHost(environmentId) {
   const id = environmentId.toLowerCase().replaceAll('-', '');
@@ -568,11 +682,12 @@ async function ensureMsal() {
   await msal.initialize();
   const accts = msal.getAllAccounts();
   if (accts.length > 0) account = accts[0];
+  updateUserBadge();
   return msal;
 }
 async function autoLogin({ interactive = false } = {}) {
   const pca = await ensureMsal();
-  if (account) return;
+  if (account) { updateUserBadge(); return; }
   // Prefer non-interactive SSO. A popup must be triggered by a user gesture
   // (browsers block programmatic popups), so only open it when interactive.
   // COOP warnings from MSAL's popup polling are benign — sign-in still completes.
@@ -584,15 +699,18 @@ async function autoLogin({ interactive = false } = {}) {
     const r = await pca.loginPopup({ scopes: [POWER_PLATFORM_SCOPE] });
     account = r.account;
   }
+  updateUserBadge();
 }
 async function getToken() {
   const pca = await ensureMsal();
   try {
     const r = await pca.acquireTokenSilent({ scopes: [POWER_PLATFORM_SCOPE], account });
+    if (r.account) { account = r.account; updateUserBadge(); }
     return r.accessToken;
   } catch {
     const r = await pca.acquireTokenPopup({ scopes: [POWER_PLATFORM_SCOPE] });
     account = r.account;
+    updateUserBadge();
     return r.accessToken;
   }
 }
@@ -717,13 +835,15 @@ function closeCreditModal() {
   creditBackdrop.classList.remove('open');
 }
 
-function openCreditModal(est) {
-  if (!est || !Number.isFinite(est.estimatedCredits)) return;
-  creditModalMode.textContent = est.mode || 'M2-Harness';
-  creditModalTotal.textContent = `~${est.estimatedCredits.toFixed(2)} Cr`;
-  creditShareRange.textContent = `参考区间 ${est.rangeLow.toFixed(2)} – ${est.rangeHigh.toFixed(2)} Cr (±${est.bandPct || 50}%)`;
+function renderCreditModal({ title, mode, estimatedCredits, rangeLow, rangeHigh, bandPct, components, markdown, showShareCard = true }) {
+  $('creditModalTitle').textContent = title;
+  creditModalMode.textContent = mode;
+  creditModalTotal.textContent = `~${estimatedCredits.toFixed(2)} Cr`;
+  const shareCard = $('creditShareCard');
+  if (shareCard) shareCard.style.display = showShareCard ? '' : 'none';
+  creditShareRange.textContent = `参考区间 ${rangeLow.toFixed(2)} – ${rangeHigh.toFixed(2)} Cr (±${bandPct || 50}%)`;
 
-  const comps = Array.isArray(est.components) ? est.components : [];
+  const comps = Array.isArray(components) ? components : [];
   creditShareBar.innerHTML = '';
   creditShareLegend.innerHTML = '';
   for (const c of comps) {
@@ -747,10 +867,46 @@ function openCreditModal(est) {
     creditShareLegend.appendChild(item);
   }
 
-  activeCreditMarkdown = buildCreditExplanationMarkdown(est);
+  activeCreditMarkdown = markdown;
   renderMarkdownWithMath(creditModalMarkdown, activeCreditMarkdown);
   creditBackdrop.classList.add('open');
 }
+
+function openCreditModal(est) {
+  if (!est || !Number.isFinite(est.estimatedCredits)) return;
+  renderCreditModal({
+    title: '单轮 Credit 预估计算详情',
+    mode: est.mode || 'M2-Harness',
+    estimatedCredits: est.estimatedCredits,
+    rangeLow: est.rangeLow,
+    rangeHigh: est.rangeHigh,
+    bandPct: est.bandPct || 50,
+    components: est.components,
+    markdown: buildCreditExplanationMarkdown(est),
+    showShareCard: true,
+  });
+}
+
+function openConversationCreditModal() {
+  const summary = getConversationCreditSummary();
+  const userLabel = account ? (account.name ? `${account.name} (${account.username})` : account.username) : '未登录';
+  renderCreditModal({
+    title: `本次 Conversation 总 Credit (${summary.turnCount} 轮)`,
+    mode: summary.mode,
+    estimatedCredits: summary.estimatedCredits,
+    rangeLow: summary.rangeLow,
+    rangeHigh: summary.rangeHigh,
+    bandPct: summary.bandPct,
+    components: summary.components,
+    markdown: buildConversationCreditExplanationMarkdown(summary, {
+      conversationId,
+      userLabel,
+    }),
+    showShareCard: summary.turnCount > 0,
+  });
+}
+
+$('convCreditBadge').onclick = openConversationCreditModal;
 
 document.getElementById('creditModalCloseX').onclick = closeCreditModal;
 document.getElementById('creditModalCloseBtn').onclick = closeCreditModal;
@@ -841,6 +997,7 @@ function beginTurn(userText = '') {
   const answer = document.createElement('div'); answer.className = 'turn-answer';
   root.append(progress, answer);
   activeTurn = {
+    id: ++turnSeq,
     root, progress, answer, mounted: false, answerState: null, startedAt: Date.now(),
     work: null, reasoningText: '', stages: new Map(), concluded: false,
     userText: String(userText || ''), activities: [], creditEstimate: null,
@@ -858,6 +1015,7 @@ function computeTurnCreditEstimate(answerText = '') {
     isHarness: activeAgentKey === 'new',
   });
   turn.creditEstimate = est;
+  recordTurnCredit(turn, est);
   return est;
 }
 
@@ -1297,6 +1455,7 @@ async function consumeSSE(response) {
 async function startConversation() {
   conversationId = null;
   messagesEl.innerHTML = '';
+  resetConversationCredits();
   beginTurn();
   setStatus(`Starting ${activeAgent().label}…`);
   const url = conversationsUrl();
@@ -1593,7 +1752,8 @@ async function runDeterministicFixture() {
     fetch('./fixtures/new-agent-3p-expected.json').then(response => response.json()),
   ]);
   messagesEl.innerHTML = '';
-  beginTurn();
+  resetConversationCredits();
+  beginTurn('Fixture replay');
   turnStart = Date.now(); ttft = null;
   for (const activity of fixture.activities) applyActivity(activity);
   for (const state of uniqueStreamStates()) {
