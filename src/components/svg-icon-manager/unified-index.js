@@ -12,6 +12,7 @@ import * as IconUtils from './lib/IconUtils.js';
 import { IconThemes, ThemeManager, themeManager } from './themes/IconThemes.js';
 
 // === ICON DATA ===
+import { SVGIcons, getIconCategory } from './icons/SVGIconCollection.js';
 export {
     SVGIcons,
     CoreIcons,
@@ -57,6 +58,7 @@ export class IconManager {
             enableAnimations: this.config.enableAnimations
         });
 
+        this.library.seedCollection(SVGIcons, getIconCategory);
         this.ensureDefaultIcons();
     }
 

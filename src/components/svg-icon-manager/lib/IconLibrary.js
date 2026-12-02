@@ -1,40 +1,50 @@
 /**
  * IconLibrary.js
- * 
+ *
  * Core icon library management system that handles icon storage, retrieval,
- * and organization. Supports variants, metadata, and efficient caching.
+ * and organization. Supports variants, metadata, and efficient caching
+ * without upward imports into application icon collections.
  */
-
-import { SVGIcons, getIconCategory } from '../icons/SVGIconCollection.js';
 
 /**
  * IconLibrary class manages the central repository of all SVG icons
  * with support for variants, themes, and metadata
  */
 export class IconLibrary {
-    constructor() {
+    /**
+     * @param {Record<string, string>} [initialIcons] - Optional map of icon name -> SVG markup
+     * @param {(name: string) => string|null} [categoryResolver] - Optional category lookup callback
+     */
+    constructor(initialIcons = null, categoryResolver = null) {
         this.icons = new Map();
         this.variants = new Map();
         this.metadata = new Map();
         this.cache = new Map();
         this.loadTime = Date.now();
-        
-        // Initialize with existing icons from legacy system
-        this.initializeLegacyIcons();
+
+        if (initialIcons && typeof initialIcons === 'object') {
+            this.seedCollection(initialIcons, categoryResolver);
+        }
     }
 
     /**
-     * Initialize library with icons from the icon collection
+     * Seed the library with an external icon collection injected by an upper layer
+     * @param {Record<string, string>} collection - Map of icon name -> SVG markup
+     * @param {(name: string) => string|null} [categoryResolver] - Optional category resolver
      */
-    initializeLegacyIcons() {
-        Object.entries(SVGIcons).forEach(([name, svgData]) => {
+    seedCollection(collection = {}, categoryResolver = null) {
+        if (!collection || typeof collection !== 'object') return this;
+        const resolveCategory = typeof categoryResolver === 'function' ? categoryResolver : null;
+        Object.entries(collection).forEach(([name, svgData]) => {
+            if (typeof svgData !== 'string' || !svgData.trim()) return;
             this.addIcon(name, svgData, {
                 source: 'collection',
-                category: getIconCategory(name) || this.categorizeIcon(name),
+                category: (resolveCategory && resolveCategory(name)) || this.categorizeIcon(name),
                 size: this.extractSizeFromSVG(svgData),
                 imported: true
             });
         });
+        return this;
     }
 
     /**
@@ -155,6 +165,14 @@ export class IconLibrary {
      */
     getIconNames() {
         return Array.from(this.variants.keys()).sort();
+    }
+
+    /**
+     * Alias for getIconNames() preserved for unified IconManager callers
+     * @returns {Array<string>} Array of icon names
+     */
+    getAvailableIcons() {
+        return this.getIconNames();
     }
 
     /**

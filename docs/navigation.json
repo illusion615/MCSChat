@@ -233,6 +233,102 @@
       "order": 20,
       "children": [
         {
+          "id": "docs-requirements-specification",
+          "title": "MCSChat 需求规格说明书 (SRS)",
+          "order": 2,
+          "path": "docs/REQUIREMENTS_SPECIFICATION.md",
+          "audience": "human",
+          "doc_class": "requirements_spec",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine",
+            "workbench-orchestrator",
+            "d2e-router-http-gateway"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "companion-workbench",
+            "local-d2e-router",
+            "mod-browser-transports"
+          ]
+        },
+        {
+          "id": "docs-module-contracts",
+          "title": "MCSChat 模块与接口契约 (LLD)",
+          "order": 4,
+          "path": "docs/MODULE_CONTRACTS.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine",
+            "workbench-orchestrator",
+            "router-turn-lifecycle-core",
+            "browser-encrypted-storage"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "companion-workbench",
+            "local-d2e-router",
+            "mod-browser-transports"
+          ]
+        },
+        {
+          "id": "docs-zh-development-reuse-guide",
+          "title": "复用 Custom Agent UX 模式指南 (ZH)",
+          "order": 6,
+          "path": "docs/zh/development/reuse-guide.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "mod-browser-transports"
+          ]
+        },
+        {
+          "id": "docs-en-development-reuse-guide",
+          "title": "Custom Agent UX Reuse Guide (EN)",
+          "order": 8,
+          "path": "docs/en/development/reuse-guide.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "mod-browser-transports"
+          ]
+        },
+        {
           "id": "src-components-directline-readme",
           "title": "通信组件现行基线与事件契约 (DirectLine & D2E)",
           "order": 10,

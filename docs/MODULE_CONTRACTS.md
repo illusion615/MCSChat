@@ -42,9 +42,14 @@
 - **`CompanionSpeechController`（`src/ai/companionSpeechController.js`）**：承接语音服务商切换、多语种识别配置、麦克风录音状态反馈及消息朗读进度控制，`AICompanion` 保留同名薄代理方法维持外部调用兼容。
 - **`ModelRegistry` 与 `AutoQAEngine`**：分别管理多厂商评测模型的增删改查、词元计量，以及多性格多维度自动质检轮次状态机。
 
-### 4. 双通道浏览器连接器（`src/components/directline/`）
+### 4. 双通道浏览器连接器与分层共享原语（`src/components/directline/` · `gateway/src/shared/` · `src/components/svg-icon-manager/`）
 
 `DirectLineService` 与 `DirectEngineConnector` 对外暴露一致的事件订阅契约（`statusChange`、`typing`、`messageChunk`、`streamCancelled`、`message`、`greeting`、`error`）。上层控制器通过 `getConnectorForAgent(agent)` 动态选取当前智能体对应的传输实例，不直接耦合底层轮询或事件流套接字细节。
+
+为保障公共基础层在独立部署与按需复用时的单向边界清晰，共享与底座模块遵守严格无反向依赖契约：
+
+- **`gateway/src/shared/streamingActivity.js`**：作为本机路由网关内部自包含的纯函数解析底座，仅向 `D2ETurnReducer` 导出无副作用的流元数据提取（`getStreamInfo`）、推理与工具事件提取（`getThoughtTexts`、`getToolCallEvents`）及累计快照合并（`mergeAgenticSnapshot`），不跨进程边界导入浏览器侧 `src/utils/`。
+- **`src/components/svg-icon-manager/lib/IconLibrary.js`**：纯内存图标仓储与变体索引底座，不直接导入上层 `icons/SVGIconCollection.js`；内置图标集与分类器由门面层 `unified-index.js` 在初始化阶段通过 `seedCollection(collection, categoryResolver)` 单向注入。
 
 ## 异常与错误语义
 
@@ -58,5 +63,5 @@
 |---|---|---|
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
-| 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器及管理控制台排空生命周期。 |
+| 本机网关与分层隔离回归 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器、管理控制台排空生命周期及公共层零反向导入契约。 |
 | 浏览器实机多视口核验 | 主工作台 `:5000` 桌面宽屏、窄屏与双语切换 | 验证主页卡片交互、外观侧栏实时生效、设置弹窗按需唤醒伴侣模块及窄屏无横向截断。 |
