@@ -42,3 +42,15 @@ legacy/
 
 # Batch archives pending user confirmation
 .archive-batch-*/
+
+# Delivery Board transient runtime isolation
+.pi/
+**/.pi/
+.project-data/
+**/.project-data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
