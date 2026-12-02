@@ -8,16 +8,20 @@
 import { DOMUtils } from '../utils/domUtils.js';
 import { i18n } from '../utils/i18n.js';
 
-const THEME_GRADIENTS = {
-    default: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    ocean: 'linear-gradient(135deg, #2E86AB 0%, #A23B72 100%)',
-    sunset: 'linear-gradient(135deg, #F18701 0%, #F35B04 100%)',
-    forest: 'linear-gradient(135deg, #134E5E 0%, #71B280 100%)',
-    cosmic: 'linear-gradient(135deg, #434343 0%, #000000 100%)',
-    aurora: 'linear-gradient(135deg, #00C9FF 0%, #92FE9D 100%)',
-    minimal: 'linear-gradient(135deg, #f7f7f7 0%, #e0e0e0 100%)',
-    dark: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)'
+export const THEME_PRESETS = {
+    default: { background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', tone: 'dark' },
+    ocean: { background: 'linear-gradient(135deg, #2E86AB 0%, #A23B72 100%)', tone: 'dark' },
+    sunset: { background: 'linear-gradient(135deg, #F18701 0%, #F35B04 100%)', tone: 'dark' },
+    forest: { background: 'linear-gradient(135deg, #134E5E 0%, #71B280 100%)', tone: 'dark' },
+    cosmic: { background: 'linear-gradient(135deg, #434343 0%, #000000 100%)', tone: 'dark' },
+    aurora: { background: 'linear-gradient(135deg, #00C9FF 0%, #92FE9D 100%)', tone: 'light' },
+    minimal: { background: 'linear-gradient(135deg, #f7f7f7 0%, #e0e0e0 100%)', tone: 'light' },
+    dark: { background: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)', tone: 'dark' }
 };
+
+export function resolveThemePreset(themeName) {
+    return THEME_PRESETS[themeName] || THEME_PRESETS.default;
+}
 
 export class AppearanceController {
     /**
@@ -94,10 +98,7 @@ export class AppearanceController {
             el.appearanceThemeGallery.addEventListener('click', (e) => {
                 const themeOption = e.target.closest('.theme-option');
                 if (themeOption) {
-                    const theme = themeOption.dataset.theme;
-                    this.selectColorTheme(theme);
-                    el.appearanceThemeGallery.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
-                    themeOption.classList.add('active');
+                    this.selectColorTheme(themeOption.dataset.theme);
                 }
             });
         }
@@ -271,11 +272,7 @@ export class AppearanceController {
         }
 
         const savedTheme = localStorage.getItem('selectedColorTheme') || 'default';
-        if (el.appearanceThemeGallery) {
-            el.appearanceThemeGallery.querySelectorAll('.theme-option').forEach(opt => {
-                opt.classList.toggle('active', opt.dataset.theme === savedTheme);
-            });
-        }
+        this.syncThemeOptionSelection(savedTheme);
 
         if (el.streamingStyleSelect) {
             el.streamingStyleSelect.value = localStorage.getItem('streamingStyle') || 'typewriter';
@@ -388,38 +385,34 @@ export class AppearanceController {
         }
     }
 
-    selectColorTheme(themeName) {
-        const themeOptions = document.querySelectorAll('.theme-option');
-        themeOptions.forEach(option => {
-            option.classList.remove('selected');
-            if (option.getAttribute('data-theme') === themeName) {
-                option.classList.add('selected');
-            }
+    syncThemeOptionSelection(themeName) {
+        const resolved = THEME_PRESETS[themeName] ? themeName : 'default';
+        document.querySelectorAll('.theme-option').forEach(option => {
+            const isSelected = option.getAttribute('data-theme') === resolved;
+            option.classList.toggle('selected', isSelected);
+            option.classList.toggle('active', isSelected);
         });
+    }
 
-        this.applyColorTheme(themeName);
-        localStorage.setItem('selectedColorTheme', themeName);
-        this.app.state.currentTheme = themeName;
+    selectColorTheme(themeName) {
+        const resolved = THEME_PRESETS[themeName] ? themeName : 'default';
+        this.syncThemeOptionSelection(resolved);
+        this.applyColorTheme(resolved);
+        localStorage.setItem('selectedColorTheme', resolved);
+        this.app.state.currentTheme = resolved;
     }
 
     applyColorTheme(themeName) {
-        const gradient = THEME_GRADIENTS[themeName] || THEME_GRADIENTS.default;
-        document.documentElement.style.setProperty('--theme-background', gradient);
+        const preset = resolveThemePreset(themeName);
+        const root = document.documentElement;
+        root.style.setProperty('--theme-background', preset.background);
+        root.dataset.themeTone = preset.tone;
+        root.dataset.colorTheme = THEME_PRESETS[themeName] ? themeName : 'default';
     }
 
     loadColorThemeSetting() {
         const savedTheme = localStorage.getItem('selectedColorTheme') || 'default';
-        this.app.state.currentTheme = savedTheme;
-
-        const themeOptions = document.querySelectorAll('.theme-option');
-        themeOptions.forEach(option => {
-            option.classList.remove('selected');
-            if (option.getAttribute('data-theme') === savedTheme) {
-                option.classList.add('selected');
-            }
-        });
-
-        this.applyColorTheme(savedTheme);
+        this.selectColorTheme(savedTheme);
         this.applyHomeBgImage();
     }
 
@@ -470,14 +463,7 @@ export class AppearanceController {
     }
 
     updateThemeUISelection() {
-        const currentTheme = this.getCurrentTheme();
-        const themeOptions = document.querySelectorAll('.theme-option');
-        themeOptions.forEach(option => {
-            option.classList.remove('selected');
-            if (option.getAttribute('data-theme') === currentTheme) {
-                option.classList.add('selected');
-            }
-        });
+        this.syncThemeOptionSelection(this.getCurrentTheme());
     }
 
     getCurrentTheme() {

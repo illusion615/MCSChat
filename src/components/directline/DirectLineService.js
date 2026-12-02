@@ -4,11 +4,13 @@
  * Single-file implementation with unified MessageEntry model.
  * Replaces all previous DirectLine implementations.
  * 
- * @version 1.0.0
+ * @version 1.2.1
  */
 
 import {
     getStreamInfo,
+    getThoughtTexts,
+    getToolCallEvents,
 } from '../../utils/streamingActivity.js';
 import { StreamAssembler } from './StreamAssembler.js';
 
@@ -77,12 +79,13 @@ export class MessageEntry {
 }
 
 // ============================================================
-// EventEmitter — lightweight internal pub/sub
+// EventEmitter — lightweight shared transport pub/sub
 // ============================================================
 
-class EventEmitter {
-    constructor() {
+export class EventEmitter {
+    constructor(label = 'DirectLineService') {
         this._handlers = {};
+        this._emitterLabel = label;
     }
 
     on(event, handler) {
@@ -103,9 +106,57 @@ class EventEmitter {
             try {
                 handler(data);
             } catch (err) {
-                console.error(`[DirectLineService] Error in '${event}' handler:`, err);
+                console.error(`[${this._emitterLabel}] Error in '${event}' handler:`, err);
             }
         }
+    }
+
+    /**
+     * Emit standardized reasoning and toolCall events extracted from an activity
+     * @param {Object} activity
+     * @param {Object} stream - Parsed stream metadata
+     * @protected
+     */
+    _emitActivityMetadataEvents(activity, stream) {
+        for (const text of getThoughtTexts(activity)) {
+            const reasoning = { text, chunkType: stream.chunkType, timestamp: activity.timestamp };
+            this.emit('reasoning', reasoning);
+            this.emit('informative', { ...reasoning, kind: 'thought' });
+        }
+        for (const toolCall of getToolCallEvents(activity)) {
+            this.emit('toolCall', { ...toolCall, timestamp: activity.timestamp });
+        }
+    }
+
+    /**
+     * Dispatch terminal message, greeting, conversationUpdate, or event activities
+     * shared across DirectLineService and DirectEngineConnector.
+     * @param {Object} activity
+     * @returns {boolean} True when the activity was handled
+     * @protected
+     */
+    _dispatchNonStreamingActivity(activity) {
+        if (activity.type === 'message') {
+            const entry = new MessageEntry(activity);
+            if (!this._greetingReceived && entry.text && entry.text.trim().length > 0) {
+                this._greetingReceived = true;
+                entry.isGreeting = true;
+                this.emit('greeting', entry);
+            }
+            this._entries.push(entry);
+            entry.markComplete();
+            this.emit('message', entry);
+            return true;
+        }
+        if (activity.type === 'conversationUpdate') {
+            this.emit('conversationUpdate', activity);
+            return true;
+        }
+        if (activity.type === 'event') {
+            this.emit('event', activity);
+            return true;
+        }
+        return false;
     }
 }
 
@@ -113,7 +164,7 @@ class EventEmitter {
 // DirectLineService — main component
 // ============================================================
 
-const SERVICE_VERSION = '1.1.0';
+const SERVICE_VERSION = '1.2.1';
 
 // Connection status constants (mirrors DirectLine SDK)
 const ConnectionStatus = {
@@ -126,8 +177,13 @@ const ConnectionStatus = {
 };
 
 export class DirectLineService extends EventEmitter {
-    constructor() {
-        super();
+    constructor({ credentialType = 'secret', enableStreaming = true } = {}) {
+        super('DirectLineService');
+        if (!['secret', 'token'].includes(credentialType)) throw new Error('DirectLine credentialType must be secret or token');
+        if (typeof enableStreaming !== 'boolean') throw new Error('DirectLine enableStreaming must be a boolean');
+        this._credentialType = credentialType;
+        this._enableStreaming = enableStreaming;
+        this._userId = 'user';
         this._directLine = null;
         this._status = 'disconnected'; // 'disconnected' | 'connecting' | 'connected' | 'error'
         this._entries = [];            // MessageEntry[]
@@ -145,13 +201,13 @@ export class DirectLineService extends EventEmitter {
     // ── Public API ──────────────────────────────────────────
 
     /**
-     * Connect to a bot via DirectLine secret.
-     * @param {string} secret — DirectLine secret key
-     * @returns {Promise<boolean>} — true if connection succeeded
+     * Connect using the credential type selected at construction (secret by default).
+     * @param {string} credential — DirectLine secret or conversation token
+     * @returns {Promise<boolean>} — true if connection setup was accepted
      */
-    async connect(secret) {
-        if (!secret || typeof secret !== 'string') {
-            this.emit('error', new Error('DirectLine secret is required'));
+    async connect(credential) {
+        if (typeof credential !== 'string' || !credential.trim()) {
+            this.emit('error', new Error('A DirectLine credential is required'));
             return false;
         }
 
@@ -164,10 +220,12 @@ export class DirectLineService extends EventEmitter {
         }
 
         try {
+            this._userId = this._credentialType === 'token'
+                ? this._readTokenUserId(credential.trim()) : 'user';
             this._setStatus('connecting');
 
             this._directLine = new DirectLine.DirectLine({
-                secret,
+                [this._credentialType]: credential.trim(),
                 webSocket: true,
                 timeout: 20000,
                 pollingInterval: 1000,
@@ -194,13 +252,14 @@ export class DirectLineService extends EventEmitter {
         this._greetingReceived = false;
         this._streamAssembler.reset();
         this._streamEntries.clear();
+        this._userId = 'user';
         this._setStatus('disconnected');
     }
 
     /** Disconnect then reconnect with same or new secret. */
-    async reconnect(secret) {
+    async reconnect(credential) {
         this.disconnect();
-        return this.connect(secret);
+        return this.connect(credential);
     }
 
     /**
@@ -217,8 +276,8 @@ export class DirectLineService extends EventEmitter {
         const activity = {
             type: 'message',
             text,
-            from: { id: 'user' },
-            deliveryMode: 'stream',
+            from: { id: this._userId },
+            ...(this._enableStreaming ? { deliveryMode: 'stream' } : {}),
             attachments: attachments || [],
         };
 
@@ -246,10 +305,10 @@ export class DirectLineService extends EventEmitter {
         }
         const activity = {
             type: 'message',
-            from: { id: 'user' },
+            from: { id: this._userId },
             value: value || {},
             text: '',
-            deliveryMode: 'stream',
+            ...(this._enableStreaming ? { deliveryMode: 'stream' } : {}),
         };
         return new Promise((resolve, reject) => {
             this._directLine.postActivity(activity).subscribe(
@@ -288,13 +347,12 @@ export class DirectLineService extends EventEmitter {
         }
 
         const domain = this._directLine.domain || 'https://directline.botframework.com/v3/directline';
-        const uploadUrl = `${domain}/conversations/${encodeURIComponent(conversationId)}/upload?userId=user`;
+        const uploadUrl = `${domain}/conversations/${encodeURIComponent(conversationId)}/upload?userId=${encodeURIComponent(this._userId)}`;
 
         // ═══ DIAGNOSTIC LOG ═══
         console.group('📤 [FILE UPLOAD DIAGNOSTIC]');
         console.log('Upload URL:', uploadUrl);
         console.log('ConversationId:', conversationId);
-        console.log('Auth token (first 20 chars):', secret?.substring(0, 20) + '...');
         console.log('Domain:', domain);
         console.log('Files:', files.map(f => ({ name: f.name, size: f.size, type: f.type })));
         console.log('Text:', text);
@@ -314,7 +372,7 @@ export class DirectLineService extends EventEmitter {
                 if (fileText && fileText.trim()) {
                     const activityJson = JSON.stringify({
                         type: 'message',
-                        from: { id: 'user' },
+                        from: { id: this._userId },
                         text: fileText
                     });
                     const activityBlob = new Blob([activityJson], { type: 'application/vnd.microsoft.activity' });
@@ -401,8 +459,8 @@ export class DirectLineService extends EventEmitter {
         // Method 1: conversationUpdate (standard)
         this._postQuietly({
             type: 'conversationUpdate',
-            from: { id: 'user' },
-            membersAdded: [{ id: 'user' }],
+            from: { id: this._userId },
+            membersAdded: [{ id: this._userId }],
         });
 
         // Method 2: startConversation event (backup, 500ms delay)
@@ -411,8 +469,8 @@ export class DirectLineService extends EventEmitter {
             this._postQuietly({
                 type: 'event',
                 name: 'startConversation',
-                from: { id: 'user' },
-                deliveryMode: 'stream',
+                from: { id: this._userId },
+                ...(this._enableStreaming ? { deliveryMode: 'stream' } : {}),
                 entities: [{
                     type: 'ClientCapabilities',
                     requiresBotState: true,
@@ -486,12 +544,30 @@ export class DirectLineService extends EventEmitter {
 
     // ── Private: Activity handling ──────────────────────────
 
+    _readTokenUserId(token) {
+        try {
+            const payload = token.split('.')[1];
+            if (!payload) throw new SyntaxError('No JWT payload');
+            const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+            const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), char => char.charCodeAt(0));
+            const claims = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+            if (!claims || typeof claims !== 'object' || Array.isArray(claims)) throw new TypeError('Invalid token claims');
+            if (claims?.user === undefined) return 'user';
+            if (typeof claims.user === 'string' && claims.user.trim()) return claims.user;
+            throw new TypeError('Invalid token user identity');
+        } catch (error) {
+            if (!(error instanceof SyntaxError || error instanceof TypeError || error.name === 'InvalidCharacterError')) throw error;
+            console.warn('[DirectLineService] Token user identity is unreadable; using the default client identity. Channel authentication still validates the credential.');
+            return 'user';
+        }
+    }
+
     _handleActivity(activity) {
-        // Skip user echo
-        if (activity.from && activity.from.id === 'user') return;
+        if (activity.from?.role === 'user' || activity.from?.id === this._userId || activity.from?.id === 'user') return;
 
         // Parse livestreaming metadata (channelData OR entities[type="streaminfo"])
         const stream = getStreamInfo(activity);
+        this._emitActivityMetadataEvents(activity, stream);
 
         // Diagnostic: log ALL bot activities with streaming-relevant fields.
         // Includes RAW channelData + entities so we can verify whether the bot
@@ -528,6 +604,7 @@ export class DirectLineService extends EventEmitter {
             || (activity.type === 'typing' && activity.text);
 
         if (isStreamingChunk) {
+            if (!activity.text) return;
             this._handleStreamingChunk(activity, stream);
             return;
         }
@@ -550,34 +627,7 @@ export class DirectLineService extends EventEmitter {
         if (activity.id && this._seenIds.has(activity.id)) return;
         if (activity.id) this._seenIds.add(activity.id);
 
-        // Message
-        if (activity.type === 'message') {
-            const entry = new MessageEntry(activity);
-
-            // Greeting detection
-            if (!this._greetingReceived && entry.text && entry.text.trim().length > 0) {
-                this._greetingReceived = true;
-                entry.isGreeting = true;
-                this.emit('greeting', entry);
-            }
-
-            this._entries.push(entry);
-            entry.markComplete();
-            this.emit('message', entry);
-            return;
-        }
-
-        // Conversation update
-        if (activity.type === 'conversationUpdate') {
-            this.emit('conversationUpdate', activity);
-            return;
-        }
-
-        // Event activity
-        if (activity.type === 'event') {
-            this.emit('event', activity);
-            return;
-        }
+        this._dispatchNonStreamingActivity(activity);
     }
 
     // ── Private: Streaming chunk handling ────────────────────
@@ -762,9 +812,9 @@ export class DirectLineService extends EventEmitter {
     _friendlyError(err) {
         const msg = err.message || '';
         if (msg.includes('401') || msg.includes('Unauthorized'))
-            return new Error('Invalid DirectLine secret. Check configuration.');
+            return new Error('Invalid DirectLine credential. Check the secret or conversation token.');
         if (msg.includes('403') || msg.includes('Forbidden'))
-            return new Error('DirectLine secret lacks permission. Check Azure Bot config.');
+            return new Error('DirectLine credential lacks permission. Check channel configuration.');
         if (msg.includes('network') || msg.includes('fetch'))
             return new Error('Network error. Check your internet connection.');
         return err;

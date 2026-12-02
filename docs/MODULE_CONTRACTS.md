@@ -24,8 +24,8 @@
 主控制器 `Application` 仅保留核心生命周期、连接器事件编排、会话路由与分析标签页切换，其余交互子域通过显式组合委托给三个独立控制器，并对可选重型服务执行缓存式动态导入：
 
 - **`Application.ensureAICompanion()` / `Application.ensureKnowledgeHub()`**：唯一合法的可选能力按需加载入口，内部缓存同一个异步加载承诺，确保并发点击设置面板、开启伴侣开关或打开知识库弹窗时只触发一次模块下载与初始化。
-- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
-- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题背景切换、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
+- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、默认可见且具备双语无障碍标签与键盘激活能力的卡片编辑/删除操作按钮、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
+- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题预设（通过 `THEME_PRESETS` 与 `resolveThemePreset` 同步 `--theme-background` 及 `data-theme-tone` 亮/暗表面前景色契约）、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
 - **`FileUploadController`（`src/core/fileUploadController.js`）**：封装附件选择、聊天窗拖拽投放、剪贴板图像提取、单文件 4 MB 体积门禁、待发预览列表及带进度回调的多部分表单上传。
 
 ### 2. 单一主消息渲染器（`src/ui/messageRenderer.js`）
@@ -36,15 +36,16 @@
 - **`handleStreamingMessageDirect(entry)` / `finalizeStreamingMessage(activity)`**：消费连接器发出的累计流式分块并复用同一气泡节点，终态到达时原位补齐附件、建议操作与首字延迟统计，杜绝流式转终态重复生成气泡。
 - **`renderCompanionMessage(sender, content, options)`**：供伴侣分析、知识基准对比与自动质检报告直接调用的标准渲染入口，自动注入伴侣身份标识与来源徽标，无需额外维护独立聊天渲染管线。
 
-### 3. 伴侣分析与语音控制（`src/ai/`）
+### 3. 伴侣分析、语音控制与基础工具底座（`src/ai/`、`src/services/`、`src/utils/`）
 
-- **`AICompanion`（`src/ai/aiCompanion.js`）**：构造函数仅同步基础配置与实时事件监听，不在模块导入阶段抢跑语音引擎初始化；显式调用 `initialize()` 时通过幂等守卫执行一次面板与语音就绪流程。
-- **`CompanionSpeechController`（`src/ai/companionSpeechController.js`）**：承接语音服务商切换、多语种识别配置、麦克风录音状态反馈及消息朗读进度控制，`AICompanion` 保留同名薄代理方法维持外部调用兼容。
+- **`AICompanion`（`src/ai/aiCompanion.js`）**：构造函数仅同步基础配置与实时事件监听，不在模块导入阶段抢跑语音引擎初始化；显式调用 `initialize()` 时通过幂等守卫执行一次面板与语音就绪流程。内部通过 `_ensureMainChatThinkingContainer()` 单一入口挂载主画布思考气泡、通过 `_applyPanelExpandedState()` 统一同步双栏展开态与无障碍属性、通过 `_consumeSSEChatStream()` 与 `_streamEvaluationPrompt()` 收敛多厂商流式响应消费与基准评测管线。
+- **`CompanionSpeechController`（`src/ai/companionSpeechController.js`）与 `Utils.cleanTextForSpeech`（`src/utils/helpers.js`）**：控制器承接语音服务商切换、多语种识别配置、麦克风录音状态反馈及消息朗读进度控制；`Utils.cleanTextForSpeech(text, { stripHtmlTags })` 作为唯一权威纯函数供 `SpeechEngine`、`MessageRenderer` 与 `CompanionSpeechController` 复用，杜绝朗读清洗规则分叉。
+- **`BaseLoggingManager`（`src/services/simpleLoggingManager.js`）**：统一承载日志级别与分类归一化、环形缓冲区截断、浏览器本地存储读写、错误序列化与控制台分级输出；`simpleLoggingManager.js` 与 `loggingManager.js` 均继承该底座，避免两套日志管理器行为漂移。
 - **`ModelRegistry` 与 `AutoQAEngine`**：分别管理多厂商评测模型的增删改查、词元计量，以及多性格多维度自动质检轮次状态机。
 
 ### 4. 双通道浏览器连接器（`src/components/directline/`）
 
-`DirectLineService` 与 `DirectEngineConnector` 对外暴露一致的事件订阅契约（`statusChange`、`typing`、`messageChunk`、`streamCancelled`、`message`、`greeting`、`error`）。上层控制器通过 `getConnectorForAgent(agent)` 动态选取当前智能体对应的传输实例，不直接耦合底层轮询或事件流套接字细节。
+`DirectLineService` 导出共享 `EventEmitter` 基类与 `MessageEntry` 模型，`DirectEngineConnector` 直接继承 `EventEmitter` 并复用 `_emitActivityMetadataEvents(activity, stream)` 与 `_dispatchNonStreamingActivity(activity)` 处理推理片段、工具调用、首条欢迎语检测、终态消息入列及控制事件，对外暴露一致的事件订阅契约（`statusChange`、`typing`、`messageChunk`、`streamCancelled`、`message`、`greeting`、`error`）。`DirectEngineConnector` 内部通过 `_sendTurnActivity()` 统一发送普通文本与自适应卡片回传。上层控制器通过 `getConnectorForAgent(agent)` 动态选取当前智能体对应的传输实例，不直接耦合底层轮询或事件流套接字细节。
 
 ### 5. 本地开发静态服务与受控代理（`chat-server.js` / `ollama-proxy.js`）
 
@@ -63,6 +64,7 @@
 | 验证层级 | 测试入口与目标模块 | 覆盖契约不变量 |
 |---|---|---|
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
+| 跨模块单真源去重单测 | `node --test tests/deduplicationConvergence.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、双日志底座继承一致性与伴侣内部流式/思考容器单入口收敛。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
 | 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器、管理控制台排空生命周期，以及本地开发静态服务路径防穿越、SSRF 内网阻断与回环 CORS 边界。 |
 | 浏览器实机多视口核验 | 主工作台 `:5000` 桌面宽屏、窄屏与双语切换 | 验证主页卡片交互、外观侧栏实时生效、设置弹窗按需唤醒伴侣模块及窄屏无横向截断。 |

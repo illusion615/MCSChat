@@ -233,6 +233,81 @@
       "order": 20,
       "children": [
         {
+          "id": "docs-requirements-specification",
+          "title": "MCSChat 需求规格说明书 (SRS)",
+          "order": 5,
+          "path": "docs/REQUIREMENTS_SPECIFICATION.md",
+          "audience": "human",
+          "doc_class": "requirements_spec",
+          "diataxis": [
+            "reference",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "directline-transport",
+            "browser-d2e-connector",
+            "ai-companion-qa-engine"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit",
+            "ai-companion-evaluation",
+            "local-d2e-router"
+          ]
+        },
+        {
+          "id": "docs-architecture-blueprint",
+          "title": "MCSChat 系统概要架构与运行时视图 (HLD)",
+          "order": 7,
+          "path": "docs/ARCHITECTURE_BLUEPRINT.md",
+          "audience": "human",
+          "doc_class": "high_level_design",
+          "diataxis": [
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "rich-message-renderer",
+            "directline-transport",
+            "browser-d2e-connector",
+            "ai-companion-qa-engine"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit",
+            "ai-companion-evaluation"
+          ]
+        },
+        {
+          "id": "docs-module-contracts",
+          "title": "MCSChat 模块与接口契约 (LLD)",
+          "order": 8,
+          "path": "docs/MODULE_CONTRACTS.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "rich-message-renderer",
+            "directline-transport",
+            "browser-d2e-connector",
+            "ai-companion-qa-engine",
+            "speech-knowledge-services",
+            "browser-encrypted-storage"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit",
+            "ai-companion-evaluation"
+          ]
+        },
+        {
           "id": "src-components-directline-readme",
           "title": "通信组件现行基线与事件契约 (DirectLine & D2E)",
           "order": 10,

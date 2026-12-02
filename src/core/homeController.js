@@ -10,8 +10,35 @@ import { sessionManager } from '../managers/sessionManager.js';
 import { directLineService } from '../components/directline/DirectLineService.js';
 import { directEngineConnector } from '../components/directline/DirectEngineConnector.js';
 import { messageRenderer } from '../ui/messageRenderer.js';
+import { Icon } from '../components/svg-icon-manager/index.js';
 import { Utils } from '../utils/helpers.js';
 import { i18n } from '../utils/i18n.js';
+
+function createCardIconButton({ className, label, iconName, onClick }) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `icon-button home-agent-action-btn ${className}`;
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.appendChild(Icon.create(iconName, { size: '16px', color: 'currentColor' }));
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onClick();
+    });
+    return btn;
+}
+
+function attachCardKeyboardActivation(element, onActivate) {
+    element.tabIndex = 0;
+    element.setAttribute('role', 'button');
+    element.addEventListener('keydown', (e) => {
+        if (e.target !== element) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onActivate();
+        }
+    });
+}
 
 export class HomeController {
     /**
@@ -154,6 +181,8 @@ export class HomeController {
             card.className = 'home-agent-card';
             card.draggable = true;
             card.dataset.agentId = agentId;
+            card.setAttribute('aria-label', agent.name);
+            attachCardKeyboardActivation(card, () => this.onHomeAgentCardClick(agentId));
             const descriptionHtml = agent.description
                 ? `<p class="home-agent-card-description">${Utils.escapeHtml(agent.description)}</p>`
                 : '';
@@ -187,25 +216,18 @@ export class HomeController {
                 </div>
             `;
 
-            const settingsBtn = document.createElement('button');
-            settingsBtn.className = 'home-agent-settings-btn';
-            settingsBtn.title = 'Agent settings';
-            settingsBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
-            settingsBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.showAgentEditOverlay(agentId);
-            });
-            card.appendChild(settingsBtn);
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'home-agent-delete-btn';
-            deleteBtn.title = 'Delete agent';
-            deleteBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-            deleteBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.showDeleteAgentOverlay(agentId, agent.name);
-            });
-            card.appendChild(deleteBtn);
+            card.appendChild(createCardIconButton({
+                className: 'home-agent-settings-btn',
+                label: i18n.t('home.editAgent', { name: agent.name }),
+                iconName: 'settings',
+                onClick: () => this.showAgentEditOverlay(agentId)
+            }));
+            card.appendChild(createCardIconButton({
+                className: 'home-agent-delete-btn',
+                label: i18n.t('home.deleteAgent', { name: agent.name }),
+                iconName: 'delete',
+                onClick: () => this.showDeleteAgentOverlay(agentId, agent.name)
+            }));
 
             card.addEventListener('click', () => this.onHomeAgentCardClick(agentId));
             grid.appendChild(card);
@@ -213,9 +235,12 @@ export class HomeController {
 
         const addCard = document.createElement('div');
         addCard.className = 'home-add-card';
+        const addLabel = i18n.t('home.addAgent');
+        addCard.setAttribute('aria-label', addLabel);
+        attachCardKeyboardActivation(addCard, () => this.showAddAgentOverlay());
         addCard.innerHTML = `
-            <div class="home-add-icon">+</div>
-            <div class="home-add-label">${i18n.t('home.addAgent')}</div>
+            <div class="home-add-icon" aria-hidden="true">+</div>
+            <div class="home-add-label">${addLabel}</div>
         `;
         addCard.addEventListener('click', () => this.showAddAgentOverlay());
         grid.appendChild(addCard);
