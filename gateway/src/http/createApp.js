@@ -39,10 +39,14 @@ const ADMIN_CONSOLE_PAGE = fileURLToPath(new URL('../../public/admin.html', impo
 const PROTOTYPE_ASSETS = Object.freeze({
     'marked.min.js': path.join(DEFAULT_ASSET_ROOT, 'marked.min.js'),
     'purify.min.js': path.join(DEFAULT_ASSET_ROOT, 'purify.min.js'),
+    'katex.min.css': path.join(DEFAULT_ASSET_ROOT, 'katex.min.css'),
+    'katex.min.js': path.join(DEFAULT_ASSET_ROOT, 'katex.min.js'),
     'streamingActivity.js': fileURLToPath(new URL('../../../src/utils/streamingActivity.js', import.meta.url)),
     'fixtures/new-agent-3p-replay.json': fileURLToPath(new URL('../../../examples/fixtures/new-agent-3p-replay.json', import.meta.url)),
     'fixtures/new-agent-3p-expected.json': fileURLToPath(new URL('../../../examples/fixtures/new-agent-3p-expected.json', import.meta.url)),
 });
+
+const KATEX_FONT_PATTERN = /^KaTeX_[A-Za-z0-9_-]+\.(?:woff2|woff|ttf)$/;
 
 // The verification page renders Adaptive Cards from a CDN; the relaxation is
 // applied per response so the admin console keeps the strict global policy.
@@ -50,6 +54,7 @@ const PROTOTYPE_CSP = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://unpkg.com",
     "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     "connect-src 'self'",
     "img-src 'self' data: https:",
 ].join('; ');
@@ -307,6 +312,17 @@ export function createApp({
             });
         });
     }
+
+    app.get('/prototype-assets/fonts/:fontFile', (request, response, next) => {
+        const fontFile = String(request.params.fontFile || '');
+        if (!KATEX_FONT_PATTERN.test(fontFile)) {
+            response.status(404).end();
+            return;
+        }
+        response.sendFile(path.join(DEFAULT_ASSET_ROOT, 'fonts', fontFile), error => {
+            if (error) next(error);
+        });
+    });
 
     app.post('/v1/conversations', businessRateLimit, authenticateCaller, asyncRoute(async (request, response) => {
         const agentId = String(request.body?.agentId || 'knowledge-new');

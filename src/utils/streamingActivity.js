@@ -343,29 +343,156 @@ export function estimateTurnCredits(input = {}) {
     }
 
     const tools = seenToolIds.size + anonymousToolCount;
-    const tokInNew = estimateBilingualTokens(userText) + tokToolOut;
+    const tokUser = estimateBilingualTokens(userText);
+    const tokAnswer = estimateBilingualTokens(answerText);
+    const tokInNew = tokUser + tokToolOut;
     const tokThinking = reasoningText ? estimateBilingualTokens(reasoningText) : tokThinkingFromEvents;
-    const tokOut = tokThinking + tokToolIn + estimateBilingualTokens(answerText);
+    const tokOut = tokThinking + tokToolIn + tokAnswer;
     const hasHarness = sawHarnessSignal || loops > 0 || tokThinking > 0;
 
     let rawCredits;
     let mode;
+    let classic = 0;
+    let floorApplied = false;
+    const rawComponents = [];
+
     if (hasHarness) {
         mode = 'M2-Harness';
-        rawCredits =
-            tools * 5.0
-            + hooksFlows * 0.13
-            + (tokInNew * 1.5 + tokOut * 4.5) / 1000.0
-            + loops * 3.0
-            + 2.0;
+        const cTools = tools * 5.0;
+        const cHooks = hooksFlows * 0.13;
+        const cTokens = (tokInNew * 1.5 + tokOut * 4.5) / 1000.0;
+        const cLoops = loops * 3.0;
+        const cBase = 2.0;
+        rawCredits = cTools + cHooks + cTokens + cLoops + cBase;
+        rawComponents.push(
+            {
+                id: 'tools',
+                label: '工具调用 (Tools)',
+                latexSymbol: '5 \\cdot N_{\\text{tool}}',
+                quantity: `${tools} 次`,
+                unitRate: '5.00 Cr / 次',
+                credits: cTools,
+                color: '#2563eb',
+            },
+            {
+                id: 'loops',
+                label: '推理循环 (Reasoning Loops)',
+                latexSymbol: '3 \\cdot N_{\\text{loop}}',
+                quantity: `${loops} 轮`,
+                unitRate: '3.00 Cr / 轮',
+                credits: cLoops,
+                color: '#7c3aed',
+            },
+            {
+                id: 'base',
+                label: '基础轮次开销 (Base Turn)',
+                latexSymbol: '2 \\cdot N_{\\text{turn}}',
+                quantity: '1 轮',
+                unitRate: '2.00 Cr / 轮',
+                credits: cBase,
+                color: '#0891b2',
+            },
+            {
+                id: 'tokens',
+                label: '可见 Token 计费 (Visible Tokens)',
+                latexSymbol: '\\frac{1.5\\,T_{\\text{in}} + 4.5\\,T_{\\text{out}}}{1000}',
+                quantity: `${Math.round(tokInNew)} in / ${Math.round(tokOut)} out`,
+                unitRate: '1.5 / 4.5 Cr / 1k tok',
+                credits: cTokens,
+                color: '#16a34a',
+            },
+            {
+                id: 'hooks',
+                label: 'Hook / Flow 执行',
+                latexSymbol: '0.13 \\cdot N_{\\text{hook}}',
+                quantity: `${hooksFlows} 次`,
+                unitRate: '0.13 Cr / 次',
+                credits: cHooks,
+                color: '#d97706',
+            }
+        );
     } else {
         mode = 'M1-Standard';
-        const classic = answerText && !hasAiActivity && genAnswers === 0 ? 1 : 0;
-        rawCredits = Math.max(
-            1.0,
-            classic * 1.0 + genAnswers * 2.0 + tools * 5.0 + graphGroundings * 10.0 + hooksFlows * 0.13
+        classic = answerText && !hasAiActivity && genAnswers === 0 ? 1 : 0;
+        const cClassic = classic * 1.0;
+        const cGen = genAnswers * 2.0;
+        const cTools = tools * 5.0;
+        const cGraph = graphGroundings * 10.0;
+        const cFlows = hooksFlows * 0.13;
+        const sumBeforeFloor = cClassic + cGen + cTools + cGraph + cFlows;
+        floorApplied = sumBeforeFloor < 1.0;
+        rawCredits = Math.max(1.0, sumBeforeFloor);
+        rawComponents.push(
+            {
+                id: 'graph',
+                label: 'Tenant Graph Grounding',
+                latexSymbol: '10 \\cdot N_{\\text{graph}}',
+                quantity: `${graphGroundings} 次`,
+                unitRate: '10.00 Cr / 次',
+                credits: cGraph,
+                color: '#9333ea',
+            },
+            {
+                id: 'tools',
+                label: 'Agent 工具动作 (Actions)',
+                latexSymbol: '5 \\cdot N_{\\text{tool}}',
+                quantity: `${tools} 次`,
+                unitRate: '5.00 Cr / 次',
+                credits: cTools,
+                color: '#2563eb',
+            },
+            {
+                id: 'gen',
+                label: '生成式回答 (Generative)',
+                latexSymbol: '2 \\cdot N_{\\text{gen}}',
+                quantity: `${genAnswers} 次`,
+                unitRate: '2.00 Cr / 次',
+                credits: cGen,
+                color: '#0891b2',
+            },
+            {
+                id: 'classic',
+                label: '经典应答 (Classic)',
+                latexSymbol: '1 \\cdot N_{\\text{classic}}',
+                quantity: `${classic} 次`,
+                unitRate: '1.00 Cr / 次',
+                credits: cClassic,
+                color: '#16a34a',
+            },
+            {
+                id: 'flows',
+                label: 'Agent Flow 执行',
+                latexSymbol: '0.13 \\cdot N_{\\text{flow}}',
+                quantity: `${hooksFlows} 次`,
+                unitRate: '0.13 Cr / 次',
+                credits: cFlows,
+                color: '#d97706',
+            }
         );
+        if (floorApplied) {
+            rawComponents.push({
+                id: 'floor',
+                label: '最低计费保底 (Min Floor)',
+                latexSymbol: '\\max(1, \\cdot)',
+                quantity: '保底补差',
+                unitRate: '≥ 1.00 Cr',
+                credits: Math.max(0, 1.0 - sumBeforeFloor),
+                color: '#64748b',
+            });
+        }
     }
+
+    const denominator = rawCredits > 0 ? rawCredits : 1;
+    const components = rawComponents.map((item) => {
+        const scaled = Math.round(item.credits * alpha * 1000) / 1000;
+        const sharePct = Math.round((item.credits / denominator) * 1000) / 10;
+        return {
+            ...item,
+            rawCredits: Math.round(item.credits * 1000) / 1000,
+            credits: scaled,
+            sharePct,
+        };
+    });
 
     const estimatedCredits = Math.round(rawCredits * alpha * 100) / 100;
     const band = isWarm ? 0.35 : 0.5;
@@ -378,7 +505,7 @@ export function estimateTurnCredits(input = {}) {
         + `(参考区间 ${rangeLow.toFixed(1)}–${rangeHigh.toFixed(1)} Cr) · `
         + `${loops} loops · ${tools} tools · ${visibleTokens} vis tokens`
         + (hooksFlows > 0 ? ` · ${hooksFlows} flows/hooks` : '')
-        + ` · 权威账单次日以 PPAC 为准`;
+        + ` · 点击查看公式与占比详情`;
 
     return {
         mode,
@@ -386,10 +513,108 @@ export function estimateTurnCredits(input = {}) {
         estimatedCredits,
         rangeLow,
         rangeHigh,
+        alpha,
+        isWarm,
+        bandPct: Math.round(band * 100),
+        floorApplied,
         loops,
         tools,
         hooksFlows,
+        classic,
+        genAnswers,
+        graphGroundings,
         visibleTokens,
+        tokens: {
+            inNew: Math.round(tokInNew),
+            out: Math.round(tokOut),
+            user: Math.round(tokUser),
+            toolOut: Math.round(tokToolOut),
+            thinking: Math.round(tokThinking),
+            toolIn: Math.round(tokToolIn),
+            answer: Math.round(tokAnswer),
+        },
+        components,
         breakdownText,
     };
+}
+
+/**
+ * Build a Markdown + LaTeX explanation for a turn's Credit estimate.
+ * Intended for interactive inspection popovers with KaTeX + Markdown rendering.
+ *
+ * @param {ReturnType<typeof estimateTurnCredits>} est
+ * @returns {string}
+ */
+export function buildCreditExplanationMarkdown(est) {
+    if (!est || !Number.isFinite(est.estimatedCredits)) {
+        return '暂无本轮 Credit 预估数据。';
+    }
+
+    const comps = Array.isArray(est.components) ? est.components : [];
+    const t = est.tokens || { inNew: 0, out: 0, user: 0, toolOut: 0, thinking: 0, toolIn: 0, answer: 0 };
+    const alpha = Number.isFinite(est.alpha) ? est.alpha : 1.0;
+    const alphaNote = Math.abs(alpha - 1.0) > 1e-6 ? ` × 校准系数 $\\tilde{\\alpha} = ${alpha.toFixed(3)}$` : '';
+
+    const formulaBlock = est.mode === 'M2-Harness'
+        ? [
+            '$$',
+            '\\begin{aligned}',
+            '\\widehat{C}_{\\text{M2}} &= 5\\,N_{\\text{tool}} + 0.13\\,N_{\\text{hook}} + \\frac{1.5\\,T_{\\text{in}} + 4.5\\,T_{\\text{out}}}{1000} + 3\\,N_{\\text{loop}} + 2\\,N_{\\text{turn}} \\\\',
+            `&= 5 \\times ${est.tools} + 0.13 \\times ${est.hooksFlows} + \\frac{1.5 \\times ${t.inNew} + 4.5 \\times ${t.out}}{1000} + 3 \\times ${est.loops} + 2 \\times 1 \\\\`,
+            `&= ${est.rawCredits.toFixed(2)}\\text{ Cr}` + (Math.abs(alpha - 1.0) > 1e-6 ? ` \\xrightarrow{\\times\\,${alpha.toFixed(3)}} ${est.estimatedCredits.toFixed(2)}\\text{ Cr}` : ''),
+            '\\end{aligned}',
+            '$$',
+        ].join('\n')
+        : [
+            '$$',
+            '\\begin{aligned}',
+            '\\widehat{C}_{\\text{M1}} &= \\max\\!\\left(1,\\; 1\\,N_{\\text{classic}} + 2\\,N_{\\text{gen}} + 5\\,N_{\\text{tool}} + 10\\,N_{\\text{graph}} + 0.13\\,N_{\\text{flow}}\\right) \\\\',
+            `&= \\max\\!\\left(1,\\; 1 \\times ${est.classic || 0} + 2 \\times ${est.genAnswers || 0} + 5 \\times ${est.tools} + 10 \\times ${est.graphGroundings || 0} + 0.13 \\times ${est.hooksFlows}\\right) \\\\`,
+            `&= ${est.rawCredits.toFixed(2)}\\text{ Cr}` + (Math.abs(alpha - 1.0) > 1e-6 ? ` \\xrightarrow{\\times\\,${alpha.toFixed(3)}} ${est.estimatedCredits.toFixed(2)}\\text{ Cr}` : ''),
+            '\\end{aligned}',
+            '$$',
+        ].join('\n');
+
+    const tableRows = comps.map((c) => {
+        const pct = `${c.sharePct.toFixed(1)}%`;
+        const val = `${c.credits.toFixed(2)} Cr`;
+        return `| ${c.label} | $${c.latexSymbol}$ | ${c.quantity} | ${c.unitRate} | **${val}** | **${pct}** |`;
+    });
+
+    const tokenSection = est.mode === 'M2-Harness'
+        ? [
+            '### 可见 Token 估算明细',
+            '',
+            '双语 Token 近似公式：$T \\approx \\dfrac{N_{\\text{CJK}}}{1.5} + \\dfrac{N_{\\text{other}}}{4.0}$',
+            '',
+            `- **输入侧 $T_{\\text{in}} = ${t.inNew}$ tok**：用户提问 \`${t.user}\` + 工具返回结果 \`${t.toolOut}\``,
+            `- **输出侧 $T_{\\text{out}} = ${t.out}$ tok**：推理思维链 \`${t.thinking}\` + 工具入参 \`${t.toolIn}\` + 最终回答 \`${t.answer}\``,
+        ].join('\n')
+        : [
+            '### 观测到的流式信号',
+            '',
+            `- 当前未检测到 Copilot Harness 推理事件（\`ThinkingTrace\` / \`thought\`），自动采用 **Standard Harness 费率卡 (M1)**。`,
+            `- 可见文本约 \`${est.visibleTokens}\` tokens（输入 \`${t.inNew}\` / 输出 \`${t.out}\`），作为参考信息不叠加 Token 计费。`,
+        ].join('\n');
+
+    return [
+        `### 计算模型与本轮代入（\`${est.mode}\`${alphaNote}）`,
+        '',
+        formulaBlock,
+        '',
+        `> **预估结果**：**\`~${est.estimatedCredits.toFixed(2)} Cr\`**（${est.isWarm ? '历史校准暖态 ±35%' : '冷启动 ±50%'}参考区间：**\`${est.rangeLow.toFixed(2)} – ${est.rangeHigh.toFixed(2)} Cr\`**）`,
+        '',
+        '### 各要素 Credit 预估构成与占比',
+        '',
+        '| 计费要素 | 公式项 | 本轮观测值 | 参考单价 | 预估 Credit | 占比 |',
+        '|---|---|---|---|---:|---:|',
+        ...tableRows,
+        '',
+        tokenSection,
+        '',
+        '### 财务核销边界说明',
+        '',
+        '- Direct-to-Engine (D2E) 流式响应**不直接返回**服务端计费 Token 或官方扣费 Credit；本弹窗基于本轮实时 SSE 事件与 79 组生产切片回测模型实时估算（与 Copilot Studio Preview 右下角提示类似）。',
+        '- 隐式系统提示词与未透出的缓存命中无法从客户端完全观测，**正式结算与部门分账请以次日 PPAC `BillingDetailsPerEnvironment` / `FeatureDetailsPerResource` 权威账单为准**。',
+    ].join('\n');
 }

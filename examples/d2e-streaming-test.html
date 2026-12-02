@@ -9,6 +9,9 @@
 <!-- Markdown rendering (local libs) -->
 <script src="../lib/marked.min.js"></script>
 <script src="../lib/purify.min.js"></script>
+<!-- LaTeX / KaTeX rendering (local libs) -->
+<link rel="stylesheet" href="../lib/katex.min.css" />
+<script src="../lib/katex.min.js"></script>
 <!-- Adaptive Cards rendering -->
 <script src="https://unpkg.com/adaptivecards@2.11.1/dist/adaptivecards.min.js"></script>
 <style>
@@ -107,14 +110,22 @@
   .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #9aa0a6; padding: 0 4px; }
   .meta .sp { color: #c4c8cc; }
   .meta .credit-est {
-    color: #0f6cbd; font-weight: 500; cursor: help;
-    border-bottom: 1px dotted #93c5fd;
+    color: #0f6cbd; font-weight: 600; cursor: pointer;
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px;
+    padding: 1px 7px; font-size: 11px; line-height: 1.45;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
   }
-  .meta button {
+  .meta .credit-est:hover, .meta .credit-est:focus-visible {
+    background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; outline: none;
+  }
+  .meta .credit-est .sp { color: #3b82f6; font-weight: 500; }
+  .meta .credit-est .info-dot { font-size: 10px; opacity: .75; }
+  .meta button:not(.credit-est) {
     background: none; border: none; cursor: pointer; color: #6b7280; font-size: 11px;
     padding: 1px 4px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;
   }
-  .meta button:hover { background: #00000010; color: #2563eb; }
+  .meta button:not(.credit-est):hover { background: #00000010; color: #2563eb; }
   /* Suggested actions */
   .suggested { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 8px; max-width: 78%; }
   .suggested button {
@@ -198,6 +209,95 @@
   #log .final { color: #ffa657; }
   #log .err { color: #ff7b72; }
   #log .dim { color: #6e7681; }
+
+  /* Credit breakdown modal popover (Markdown + KaTeX) */
+  .credit-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .credit-backdrop.open { display: flex; }
+  .credit-modal {
+    width: min(760px, 100%); max-height: min(86vh, 820px);
+    background: #fff; color: #111827; border: 1px solid #d1d5db;
+    border-radius: 14px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .credit-modal-head {
+    display: flex; align-items: center; gap: 10px; padding: 14px 18px;
+    border-bottom: 1px solid #e5e7eb; background: #f8fafc;
+  }
+  .credit-modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+  .credit-badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: #dbeafe; color: #1d4ed8;
+  }
+  .credit-badge.total { background: #dcfce7; color: #15803d; }
+  .credit-modal-head .spacer { flex: 1; }
+  .credit-close-btn {
+    border: 1px solid #d1d5db; background: #fff; color: #4b5563;
+    border-radius: 7px; width: 28px; height: 28px; cursor: pointer;
+    font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .credit-close-btn:hover { background: #f3f4f6; color: #111; }
+  .credit-modal-body {
+    flex: 1; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .credit-share-card {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;
+  }
+  .credit-share-title {
+    font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .credit-share-bar {
+    height: 12px; border-radius: 999px; overflow: hidden; background: #e2e8f0;
+    display: flex; gap: 1px;
+  }
+  .credit-share-seg { height: 100%; min-width: 3px; transition: width .2s ease; }
+  .credit-share-legend {
+    display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 11.5px; color: #334155;
+  }
+  .credit-share-item { display: inline-flex; align-items: center; gap: 5px; }
+  .credit-share-dot { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 9px; }
+  .credit-md { font-size: 13px; line-height: 1.65; color: #1f2937; }
+  .credit-md h3 { font-size: 13.5px; font-weight: 700; margin: 14px 0 8px; color: #0f172a; }
+  .credit-md h3:first-child { margin-top: 0; }
+  .credit-md p { margin: 0 0 10px; }
+  .credit-md ul { margin: 6px 0 10px; padding-left: 20px; }
+  .credit-md li { margin: 4px 0; }
+  .credit-md blockquote {
+    margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid #2563eb;
+    background: #eff6ff; border-radius: 0 8px 8px 0; color: #1e3a8a;
+  }
+  .credit-md blockquote p { margin: 0; }
+  .credit-md code {
+    background: #f1f5f9; padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+  }
+  .credit-md table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 12px; }
+  .credit-md th, .credit-md td { border: 1px solid #e2e8f0; padding: 6px 8px; }
+  .credit-md th { background: #f8fafc; font-weight: 600; color: #334155; text-align: left; }
+  .credit-md .katex-block-slot {
+    overflow-x: auto; padding: 10px 12px; margin: 8px 0 12px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+  }
+  .credit-md .katex-display { margin: 0; }
+  .credit-modal-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 18px; border-top: 1px solid #e5e7eb; background: #f8fafc;
+    font-size: 11px; color: #64748b;
+  }
+  .credit-modal-foot .actions { display: flex; gap: 8px; }
+  .credit-modal-foot button {
+    padding: 5px 11px; border-radius: 7px; border: 1px solid #cbd5e1;
+    background: #fff; color: #334155; font-size: 12px; cursor: pointer;
+  }
+  .credit-modal-foot button:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .credit-modal-foot button.primary {
+    background: #2563eb; border-color: #2563eb; color: #fff;
+  }
+  .credit-modal-foot button.primary:hover { background: #1d4ed8; }
 
   @media (max-width: 980px) {
     main { flex-direction: column; }
@@ -349,8 +449,40 @@ How do Adaptive Refresh Rate, Smart Noise Canceling, and Eye Care Mode enhance t
     <div id="log"></div>
   </div>
 
+  <!-- Interactive Credit estimation breakdown popover (Markdown + KaTeX) -->
+  <div class="credit-backdrop" id="creditBackdrop" role="dialog" aria-modal="true" aria-labelledby="creditModalTitle">
+    <div class="credit-modal">
+      <div class="credit-modal-head">
+        <h3 id="creditModalTitle">Credit 预估计算详情</h3>
+        <span class="credit-badge" id="creditModalMode">M2-Harness</span>
+        <span class="credit-badge total" id="creditModalTotal">~0.00 Cr</span>
+        <span class="spacer"></span>
+        <button type="button" class="credit-close-btn" id="creditModalCloseX" aria-label="Close">✕</button>
+      </div>
+      <div class="credit-modal-body">
+        <div class="credit-share-card" id="creditShareCard">
+          <div class="credit-share-title">
+            <span>各要素 Credit 预估占比</span>
+            <span id="creditShareRange"></span>
+          </div>
+          <div class="credit-share-bar" id="creditShareBar"></div>
+          <div class="credit-share-legend" id="creditShareLegend"></div>
+        </div>
+        <div class="credit-md" id="creditModalMarkdown"></div>
+      </div>
+      <div class="credit-modal-foot">
+        <span>支持 Markdown 与 LaTeX 公式渲染 · 按 Esc 或点击遮罩关闭</span>
+        <div class="actions">
+          <button type="button" id="creditCopyMdBtn">⧉ Copy Markdown</button>
+          <button type="button" class="primary" id="creditModalCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <script type="module">
 import {
+  buildCreditExplanationMarkdown,
   estimateTurnCredits,
   getStreamInfo,
   getThoughtTexts,
@@ -501,6 +633,139 @@ function renderMarkdown(el, text) {
   el.textContent = text;
 }
 
+// Render Markdown with protected LaTeX math ($$...$$, \[...\], \(...\), $...$) via KaTeX.
+// Math tokens are extracted before marked.parse and rendered directly into DOM placeholders
+// after DOMPurify.sanitize so neither Markdown nor sanitizer mangles TeX syntax.
+function renderMarkdownWithMath(el, text) {
+  const source = String(text || '');
+  const codeTokens = [];
+  const mathTokens = [];
+
+  // 1. Protect fenced code blocks and inline code spans
+  let work = source.replace(/```[\s\S]*?```|`[^`\n]+`/g, (match) => {
+    const idx = codeTokens.length;
+    codeTokens.push(match);
+    return `@@CODE_TOKEN_${idx}@@`;
+  });
+
+  // 2. Extract display math: $$...$$ and \[...\]
+  work = work.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+    const idx = mathTokens.length;
+    mathTokens.push({ tex: tex.trim(), displayMode: true });
+    return `\n\n@@MATH_BLOCK_${idx}@@\n\n`;
+  });
+  work = work.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => {
+    const idx = mathTokens.length;
+    mathTokens.push({ tex: tex.trim(), displayMode: true });
+    return `\n\n@@MATH_BLOCK_${idx}@@\n\n`;
+  });
+
+  // 3. Extract inline math: \(...\) and $...$ (avoid currency like $5 or $ 10)
+  work = work.replace(/\\\((.+?)\\\)/g, (_, tex) => {
+    const idx = mathTokens.length;
+    mathTokens.push({ tex: tex.trim(), displayMode: false });
+    return `@@MATH_INLINE_${idx}@@`;
+  });
+  work = work.replace(/(^|[^\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g, (full, prefix, tex) => {
+    const idx = mathTokens.length;
+    mathTokens.push({ tex: tex.trim(), displayMode: false });
+    return `${prefix}@@MATH_INLINE_${idx}@@`;
+  });
+
+  // 4. Restore code spans before Markdown parsing
+  work = work.replace(/@@CODE_TOKEN_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] ?? '');
+
+  try {
+    if (window.marked && window.DOMPurify) {
+      let html = window.marked.parse(tidyMarkdown(work), { breaks: true, gfm: true });
+      html = window.DOMPurify.sanitize(html);
+      html = html.replace(/<p>\s*@@MATH_BLOCK_(\d+)@@\s*<\/p>/g, '<div class="katex-block-slot" data-math-idx="$1"></div>');
+      html = html.replace(/@@MATH_BLOCK_(\d+)@@/g, '<div class="katex-block-slot" data-math-idx="$1"></div>');
+      html = html.replace(/@@MATH_INLINE_(\d+)@@/g, '<span class="katex-inline-slot" data-math-idx="$1"></span>');
+      el.innerHTML = html;
+      el.querySelectorAll('[data-math-idx]').forEach((slot) => {
+        const item = mathTokens[Number(slot.getAttribute('data-math-idx'))];
+        if (!item) return;
+        if (window.katex && typeof window.katex.render === 'function') {
+          try {
+            window.katex.render(item.tex, slot, { displayMode: item.displayMode, throwOnError: false });
+            return;
+          } catch { /* fall through */ }
+        }
+        const fallback = document.createElement('code');
+        fallback.textContent = item.displayMode ? `$$${item.tex}$$` : `$${item.tex}$`;
+        slot.replaceChildren(fallback);
+      });
+      return;
+    }
+  } catch { /* fall through to plain text */ }
+  el.textContent = source;
+}
+
+// ── Interactive Credit Breakdown Modal ──
+const creditBackdrop = document.getElementById('creditBackdrop');
+const creditModalMode = document.getElementById('creditModalMode');
+const creditModalTotal = document.getElementById('creditModalTotal');
+const creditShareRange = document.getElementById('creditShareRange');
+const creditShareBar = document.getElementById('creditShareBar');
+const creditShareLegend = document.getElementById('creditShareLegend');
+const creditModalMarkdown = document.getElementById('creditModalMarkdown');
+const creditCopyMdBtn = document.getElementById('creditCopyMdBtn');
+let activeCreditMarkdown = '';
+
+function closeCreditModal() {
+  creditBackdrop.classList.remove('open');
+}
+
+function openCreditModal(est) {
+  if (!est || !Number.isFinite(est.estimatedCredits)) return;
+  creditModalMode.textContent = est.mode || 'M2-Harness';
+  creditModalTotal.textContent = `~${est.estimatedCredits.toFixed(2)} Cr`;
+  creditShareRange.textContent = `参考区间 ${est.rangeLow.toFixed(2)} – ${est.rangeHigh.toFixed(2)} Cr (±${est.bandPct || 50}%)`;
+
+  const comps = Array.isArray(est.components) ? est.components : [];
+  creditShareBar.innerHTML = '';
+  creditShareLegend.innerHTML = '';
+  for (const c of comps) {
+    if (c.sharePct > 0) {
+      const seg = document.createElement('div');
+      seg.className = 'credit-share-seg';
+      seg.style.width = `${c.sharePct}%`;
+      seg.style.background = c.color || '#2563eb';
+      seg.title = `${c.label}: ${c.credits.toFixed(2)} Cr (${c.sharePct.toFixed(1)}%)`;
+      creditShareBar.appendChild(seg);
+    }
+    const item = document.createElement('span');
+    item.className = 'credit-share-item';
+    const dot = document.createElement('i');
+    dot.className = 'credit-share-dot';
+    dot.style.background = c.color || '#2563eb';
+    const label = document.createElement('span');
+    label.textContent = `${c.label}: ${c.credits.toFixed(2)} Cr (${c.sharePct.toFixed(1)}%)`;
+    if (c.credits <= 0) label.style.opacity = '0.5';
+    item.append(dot, label);
+    creditShareLegend.appendChild(item);
+  }
+
+  activeCreditMarkdown = buildCreditExplanationMarkdown(est);
+  renderMarkdownWithMath(creditModalMarkdown, activeCreditMarkdown);
+  creditBackdrop.classList.add('open');
+}
+
+document.getElementById('creditModalCloseX').onclick = closeCreditModal;
+document.getElementById('creditModalCloseBtn').onclick = closeCreditModal;
+creditBackdrop.addEventListener('click', (e) => {
+  if (e.target === creditBackdrop) closeCreditModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && creditBackdrop.classList.contains('open')) closeCreditModal();
+});
+creditCopyMdBtn.onclick = () => {
+  copyText(activeCreditMarkdown);
+  creditCopyMdBtn.textContent = '✓ Copied';
+  setTimeout(() => { creditCopyMdBtn.textContent = '⧉ Copy Markdown'; }, 1200);
+};
+
 // ── Per-turn timing (TTFT + total response time) ──
 let turnStart = 0;        // ms when the user message was sent
 let ttft = null;          // ms to first content chunk/message
@@ -528,10 +793,13 @@ function buildMeta(opts) {
     const t1 = document.createElement('span'); t1.innerHTML = `<span class="sp">TTFT</span> ${fmtMs(opts.ttft)}`; parts.push(t1);
     const t2 = document.createElement('span'); t2.innerHTML = `<span class="sp">Total</span> ${fmtMs(opts.total)}`; parts.push(t2);
     if (opts.creditEst && Number.isFinite(opts.creditEst.estimatedCredits)) {
-      const cr = document.createElement('span');
+      const cr = document.createElement('button');
+      cr.type = 'button';
       cr.className = 'credit-est';
-      cr.title = opts.creditEst.breakdownText || '';
-      cr.innerHTML = `<span class="sp">Est.</span> ~${opts.creditEst.estimatedCredits.toFixed(1)} Cr`;
+      cr.setAttribute('aria-haspopup', 'dialog');
+      cr.title = opts.creditEst.breakdownText || '点击查看 Credit 预估计算逻辑与占比';
+      cr.innerHTML = `<span class="sp">Est.</span> ~${opts.creditEst.estimatedCredits.toFixed(1)} Cr <span class="info-dot">ⓘ</span>`;
+      cr.onclick = () => openCreditModal(opts.creditEst);
       parts.push(cr);
     }
   } else {
