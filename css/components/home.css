@@ -46,6 +46,20 @@
     background: rgba(0, 0, 0, 0.25);
 }
 
+.home-page.has-bg-image {
+    --home-fg-primary: #ffffff;
+    --home-fg-muted: rgba(255, 255, 255, 0.85);
+    --home-fg-subtle: rgba(255, 255, 255, 0.68);
+    --home-glass-bg: rgba(255, 255, 255, 0.15);
+    --home-glass-bg-hover: rgba(255, 255, 255, 0.25);
+    --home-glass-border: rgba(255, 255, 255, 0.22);
+    --home-add-border: rgba(255, 255, 255, 0.42);
+    --home-add-border-hover: rgba(255, 255, 255, 0.68);
+    --home-add-icon-bg: rgba(255, 255, 255, 0.2);
+    --home-logo-shadow: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
+    --home-drag-outline: rgba(255, 255, 255, 0.7);
+}
+
 .home-page.has-bg-image > *:not(.home-bg-image) {
     z-index: 1;
 }
@@ -123,38 +137,39 @@
 .home-header {
     text-align: center;
     margin-bottom: 40px;
-    color: white;
+    color: var(--home-fg-primary, #ffffff);
 }
 
 .home-logo {
     width: 80px;
     height: 80px;
     margin: 0 auto 16px;
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--home-glass-bg, rgba(255, 255, 255, 0.15));
     border-radius: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--home-glass-border, rgba(255, 255, 255, 0.2));
 }
 
 .home-logo svg {
-    color: white;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
+    color: var(--home-fg-primary, #ffffff);
+    filter: var(--home-logo-shadow, drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2)));
 }
 
 .home-title {
     font-size: 2rem;
-    font-weight: 300;
+    font-weight: 400;
+    color: var(--home-fg-primary, #ffffff);
     margin: 0 0 8px 0;
     letter-spacing: -0.5px;
 }
 
 .home-subtitle {
     font-size: 1rem;
-    opacity: 0.8;
+    color: var(--home-fg-muted, rgba(255, 255, 255, 0.8));
     margin: 0;
 }
 
@@ -195,10 +210,16 @@
 }
 
 .home-card-drag-over {
-    outline: 2px dashed rgba(255, 255, 255, 0.7);
+    outline: 2px dashed var(--home-drag-outline, rgba(255, 255, 255, 0.7));
     outline-offset: 4px;
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.home-agent-card:focus-visible,
+.home-add-card:focus-visible {
+    outline: 2px solid var(--color-primary, #0078d4);
+    outline-offset: 3px;
 }
 
 .home-agent-card:active {
@@ -210,6 +231,7 @@
     font-weight: 600;
     color: #1a1a1a;
     margin: 0;
+    padding-right: 68px;
 }
 
 .home-agent-card-description {
@@ -281,57 +303,78 @@
     margin-left: auto;
 }
 
-/* Delete button on agent card */
-.home-agent-delete-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 28px;
-    height: 28px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #999;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    opacity: 0;
-}
-
-/* Settings button on agent card */
+/* Action buttons on agent card (settings + delete) */
+.home-agent-action-btn,
+.home-agent-delete-btn,
 .home-agent-settings-btn {
     position: absolute;
     top: 10px;
-    right: 42px;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #999;
+    border-radius: var(--radius-sm, 6px);
+    background: rgba(15, 23, 42, 0.04);
+    color: var(--color-text-secondary, #605e5c);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
-    opacity: 0;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    opacity: 0.78;
+}
+
+.home-agent-delete-btn {
+    right: 10px;
+}
+
+.home-agent-settings-btn {
+    right: 46px;
 }
 
 .home-agent-card:hover .home-agent-delete-btn,
-.home-agent-card:hover .home-agent-settings-btn {
+.home-agent-card:hover .home-agent-settings-btn,
+.home-agent-card:focus-within .home-agent-delete-btn,
+.home-agent-card:focus-within .home-agent-settings-btn {
     opacity: 1;
 }
 
-.home-agent-delete-btn:hover {
-    background: rgba(220, 38, 38, 0.1);
+.home-agent-delete-btn:hover,
+.home-agent-delete-btn:focus-visible {
+    background: rgba(220, 38, 38, 0.12);
     color: #dc2626;
+    opacity: 1;
 }
 
-.home-agent-settings-btn:hover {
-    background: rgba(0, 120, 212, 0.1);
-    color: #0078d4;
+.home-agent-settings-btn:hover,
+.home-agent-settings-btn:focus-visible {
+    background: rgba(0, 120, 212, 0.12);
+    color: var(--color-primary, #0078d4);
+    opacity: 1;
+}
+
+.home-agent-action-btn:focus-visible,
+.home-agent-delete-btn:focus-visible,
+.home-agent-settings-btn:focus-visible {
+    outline: 2px solid var(--color-primary, #0078d4);
+    outline-offset: 2px;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .home-agent-action-btn,
+    .home-agent-delete-btn,
+    .home-agent-settings-btn {
+        width: 36px;
+        height: 36px;
+        opacity: 1;
+    }
+
+    .home-agent-settings-btn {
+        right: 50px;
+    }
+
+    .home-agent-card-name {
+        padding-right: 76px;
+    }
 }
 
 /* Delete confirmation overlay */
@@ -348,8 +391,8 @@
 
 /* Add Agent Card */
 .home-add-card {
-    background: rgba(255, 255, 255, 0.15);
-    border: 2px dashed rgba(255, 255, 255, 0.4);
+    background: var(--home-glass-bg, rgba(255, 255, 255, 0.15));
+    border: 2px dashed var(--home-add-border, rgba(255, 255, 255, 0.4));
     border-radius: 16px;
     padding: 24px;
     cursor: pointer;
@@ -360,12 +403,12 @@
     justify-content: center;
     gap: 12px;
     min-height: 180px;
-    color: white;
+    color: var(--home-fg-primary, #ffffff);
 }
 
 .home-add-card:hover {
-    background: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.6);
+    background: var(--home-glass-bg-hover, rgba(255, 255, 255, 0.25));
+    border-color: var(--home-add-border-hover, rgba(255, 255, 255, 0.6));
     transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
@@ -374,7 +417,8 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--home-add-icon-bg, rgba(255, 255, 255, 0.2));
+    color: var(--home-fg-primary, #ffffff);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -385,7 +429,7 @@
 .home-add-label {
     font-size: 14px;
     font-weight: 500;
-    opacity: 0.9;
+    color: var(--home-fg-primary, #ffffff);
 }
 
 /* Agent Splash Overlay */
@@ -550,7 +594,7 @@
     right: var(--spacing-xxl, 24px);
     bottom: var(--spacing-xl, 16px);
     text-align: right;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--home-fg-subtle, rgba(255, 255, 255, 0.62));
     font-size: var(--font-size-xs, 12px);
     display: flex;
     justify-content: flex-end;

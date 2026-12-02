@@ -24,8 +24,8 @@
 主控制器 `Application` 仅保留核心生命周期、连接器事件编排、会话路由与分析标签页切换，其余交互子域通过显式组合委托给三个独立控制器，并对可选重型服务执行缓存式动态导入：
 
 - **`Application.ensureAICompanion()` / `Application.ensureKnowledgeHub()`**：唯一合法的可选能力按需加载入口，内部缓存同一个异步加载承诺，确保并发点击设置面板、开启伴侣开关或打开知识库弹窗时只触发一次模块下载与初始化。
-- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
-- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题背景切换、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
+- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、默认可见且具备双语无障碍标签与键盘激活能力的卡片编辑/删除操作按钮、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
+- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题预设（通过 `THEME_PRESETS` 与 `resolveThemePreset` 同步 `--theme-background` 及 `data-theme-tone` 亮/暗表面前景色契约）、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
 - **`FileUploadController`（`src/core/fileUploadController.js`）**：封装附件选择、聊天窗拖拽投放、剪贴板图像提取、单文件 4 MB 体积门禁、待发预览列表及带进度回调的多部分表单上传。
 
 ### 2. 单一主消息渲染器（`src/ui/messageRenderer.js`）
