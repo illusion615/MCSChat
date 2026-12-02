@@ -46,6 +46,12 @@
 
 `DirectLineService` 与 `DirectEngineConnector` 对外暴露一致的事件订阅契约（`statusChange`、`typing`、`messageChunk`、`streamCancelled`、`message`、`greeting`、`error`）。上层控制器通过 `getConnectorForAgent(agent)` 动态选取当前智能体对应的传输实例，不直接耦合底层轮询或事件流套接字细节。
 
+### 5. 本地开发静态服务与受控代理（`chat-server.js` / `ollama-proxy.js`）
+
+- **回环绑定与共享本地源白名单**：`chat-server.js`、`ollama-proxy.js` 与模拟路由脚本统一默认绑定 `127.0.0.1`；两者共享 `applyLocalCorsHeaders` 单一真源校验器，仅向 `localhost`、`127.0.0.1` 与 `[::1]` 来源回写精确的 `Access-Control-Allow-Origin` 头，拒绝任意外部站点跨域读取。
+- **根目录路径归一化与隐藏资产隔离**：`resolveSafeStaticPath` 在 URL 规范化折叠前拦截 `..`、反斜杠、空字节及双重编码片段，禁止读取 `.env*`、`.git` 等点前缀路径，并通过 `fs.realpathSync` 校验真实目标位于静态根目录内，阻断符号链接逃逸。
+- **公网目标解析绑定与重定向复核**：`/api/proxy` 经由 `resolvePublicTarget` 与 `fetchPublicPage` 校验目标主机与全部 DNS 解析记录，拒绝回环、RFC1918 私网、CGNAT、`169.254.0.0/16` 链路本地与云元数据、IPv6 本地及 IPv4 映射内网地址，将验证通过的公网 IP 绑定至底层套接字防止 DNS 重绑定，并对最多 3 跳重定向逐跳复验；`ollama-proxy.js` 同时将转发路径收敛至 `/api/*`。
+
 ## 异常与错误语义
 
 1. **流式传输中断与撤回**：当连接器在长回答生成中途发生网络断开时，发送承诺显式拒绝并触发主控制器清理等待指示器与思考模拟状态，向用户展示可重试提示；当上游返回空终态撤回流式草稿时，触发 `streamCancelled` 立即移除对应临时气泡。
@@ -58,5 +64,5 @@
 |---|---|---|
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
-| 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器及管理控制台排空生命周期。 |
+| 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器、管理控制台排空生命周期，以及本地开发静态服务路径防穿越、SSRF 内网阻断与回环 CORS 边界。 |
 | 浏览器实机多视口核验 | 主工作台 `:5000` 桌面宽屏、窄屏与双语切换 | 验证主页卡片交互、外观侧栏实时生效、设置弹窗按需唤醒伴侣模块及窄屏无横向截断。 |

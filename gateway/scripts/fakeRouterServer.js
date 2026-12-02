@@ -77,6 +77,6 @@ const app = createApp({
     logger: console,
 });
 
-const server = app.listen(8090);
+const server = app.listen(8090, '127.0.0.1');
 await once(server, 'listening');
 console.log('Fake Router listening at http://127.0.0.1:8090/prototype');
