@@ -31,6 +31,17 @@
 
     /* Theme background gradient - can be dynamically changed */
     --theme-background: linear-gradient(135deg, #434343 0%, #000000 100%);
+    --home-fg-primary: #ffffff;
+    --home-fg-muted: rgba(255, 255, 255, 0.8);
+    --home-fg-subtle: rgba(255, 255, 255, 0.62);
+    --home-glass-bg: rgba(255, 255, 255, 0.15);
+    --home-glass-bg-hover: rgba(255, 255, 255, 0.25);
+    --home-glass-border: rgba(255, 255, 255, 0.22);
+    --home-add-border: rgba(255, 255, 255, 0.42);
+    --home-add-border-hover: rgba(255, 255, 255, 0.68);
+    --home-add-icon-bg: rgba(255, 255, 255, 0.2);
+    --home-logo-shadow: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
+    --home-drag-outline: rgba(255, 255, 255, 0.7);
 
     /* UNIFIED: Common spacing and sizing variables */
     --spacing-xs: 4px;
@@ -161,4 +172,18 @@
     --color-companion-dark: #744c9e;
     --color-companion-light: rgba(139, 95, 191, 0.1);
     --color-companion-border: rgba(139, 95, 191, 0.3);
+}
+
+:root[data-theme-tone="light"] {
+    --home-fg-primary: #1a1a1a;
+    --home-fg-muted: #4a5568;
+    --home-fg-subtle: rgba(26, 26, 26, 0.66);
+    --home-glass-bg: rgba(255, 255, 255, 0.65);
+    --home-glass-bg-hover: rgba(255, 255, 255, 0.88);
+    --home-glass-border: rgba(15, 23, 42, 0.14);
+    --home-add-border: rgba(15, 23, 42, 0.34);
+    --home-add-border-hover: rgba(0, 120, 212, 0.65);
+    --home-add-icon-bg: rgba(15, 23, 42, 0.08);
+    --home-logo-shadow: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.12));
+    --home-drag-outline: rgba(0, 120, 212, 0.65);
 }

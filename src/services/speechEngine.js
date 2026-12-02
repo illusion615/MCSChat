@@ -11,6 +11,7 @@
  */
 
 import { languageDetector } from '../utils/languageDetector.js';
+import { Utils } from '../utils/helpers.js';
 
 const SPEECH_ENGINE_VERSION = '2.0.0';
 console.log(`🎤 [SpeechEngine] Version ${SPEECH_ENGINE_VERSION} loaded`);
@@ -979,25 +980,7 @@ class EnhancedWebSpeechProvider {
     }
 
     cleanTextForSpeech(text) {
-        return text
-            .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold markdown
-            .replace(/\*(.*?)\*/g, '$1')     // Remove italic markdown
-            .replace(/`(.*?)`/g, '$1')       // Remove code markdown
-            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert links to text
-            .replace(/#{1,6}\s*/g, '')       // Remove heading markers
-            .replace(/^\s*[-*+]\s+/gm, '')   // Remove list markers
-            .replace(/^\s*\d+\.\s+/gm, '')   // Remove numbered list markers
-            // Remove standalone URLs (http/https/ftp)
-            .replace(/https?:\/\/[^\s<>"{}|\\^`\[\]]+/gi, '')
-            .replace(/ftp:\/\/[^\s<>"{}|\\^`\[\]]+/gi, '')
-            // Remove www URLs
-            .replace(/www\.[^\s<>"{}|\\^`\[\]]+/gi, '')
-            // Remove email addresses
-            .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi, '')
-            .replace(/\n{2,}/g, '. ')        // Convert multiple newlines to periods
-            .replace(/\n/g, ' ')             // Convert single newlines to spaces
-            .replace(/\s{2,}/g, ' ')         // Normalize multiple spaces
-            .trim();
+        return Utils.cleanTextForSpeech(text);
     }
 
     async recognize(options = {}) {
