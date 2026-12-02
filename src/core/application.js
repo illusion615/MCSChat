@@ -16,8 +16,6 @@ import { directLineService } from '../components/directline/DirectLineService.js
 // Direct-to-Engine connector — alternative streaming transport (isolated, opt-in per agent)
 import { directEngineConnector } from '../components/directline/DirectEngineConnector.js';
 import { messageRenderer } from '../ui/messageRenderer.js';
-import { aiCompanion } from '../ai/aiCompanion.js';
-import { getKnowledgeHub } from '../services/knowledgeHub.js';
 import { DOMUtils } from '../utils/domUtils.js';
 import { Utils } from '../utils/helpers.js';
 import { SecureStorage } from '../utils/secureStorage.js';
@@ -26,20 +24,25 @@ import { mobileUtils } from '../utils/mobileUtils.js';
 import { statusIndicator } from '../utils/statusIndicator.js';
 import { i18n } from '../utils/i18n.js';
 import LoggingManager from '../services/simpleLoggingManager.js';
+import { HomeController } from './homeController.js';
+import { AppearanceController } from './appearanceController.js';
+import { FileUploadController, MAX_FILE_SIZE } from './fileUploadController.js';
 
-import { MessageIntegration } from '../ui/messageIntegration.js';
-
-// Import adaptive card modal for global use
-import { globalAdaptiveCardModal } from '../components/AdaptiveCardModal.js';
-
-const APPLICATION_VERSION = '2.0.0';
+const APPLICATION_VERSION = '2.1.0';
 console.log(`⚙️ [Application] Version ${APPLICATION_VERSION} loaded`);
 
 export class Application {
+    static MAX_FILE_SIZE = MAX_FILE_SIZE;
+
     constructor() {
         this.isInitialized = false;
         this.elements = {};
         this.selectedFiles = [];
+        this.aiCompanion = null;
+        this._aiCompanionPromise = null;
+        this.knowledgeHub = null;
+        this._knowledgeHubPromise = null;
+        this.messageRenderer = messageRenderer;
         this.state = {
             isConnected: false,
             currentSession: null,
@@ -55,11 +58,6 @@ export class Application {
         this.isEvaluatingThinkingSimulation = false;
 
         // Single source of truth for the "waiting for agent" turn state.
-        // Set true when the user sends a message (turn opens), cleared when the
-        // agent's first content arrives (chunk / informative / final). The
-        // waiting indicator's visibility is derived solely from this flag, so
-        // rendering actions (e.g. drawing the user's own bubble) can never
-        // accidentally show or hide it.
         this._awaitingAgentResponse = false;
 
         // Initialize enhanced typing indicator
@@ -68,15 +66,13 @@ export class Application {
         // Initialize mobile utilities
         this.mobileUtils = mobileUtils;
 
-        // UNIFIED MESSAGE SYSTEM: Initialize the unified message system
-        this.messageIntegration = new MessageIntegration();
-        this.mobileUtils = mobileUtils;
-
-        // DirectLineService is a singleton import — no instantiation needed
+        // Focused domain controllers extracted from Application monolith
+        this.homeController = new HomeController(this);
+        this.appearanceController = new AppearanceController(this);
+        this.fileUploadController = new FileUploadController(this);
 
         // Initialize logging system - using simpler version
         this.loggingManager = new LoggingManager();
-        // this.loggingUIManager = null; // Will be initialized after DOM is ready
 
         // Set up global logging manager for other modules
         window.globalLoggingManager = this.loggingManager;
@@ -131,27 +127,22 @@ export class Application {
             this.updateInitializationIndicator('Loading agent configurations...');
             await this.initializeManagers();
 
-            // Initialize AI companion
-            this.updateInitializationIndicator('Initializing AI companion...');
-            await aiCompanion.initialize();
-            this.aiCompanion = aiCompanion; // Assign to instance for access throughout the class
+            // Lazy-load AI Companion / speech only when enabled in user preferences
+            if (this.shouldAutoLoadCompanionSubsystem()) {
+                this.updateInitializationIndicator('Initializing AI companion...');
+                await this.ensureAICompanion();
+            } else {
+                this.applyInitialDisabledCompanionLayout();
+            }
 
             // Initialize application icons that need the full icon collection
             this.updateInitializationIndicator('Setting up application icons...');
             await this.initializeApplicationIcons();
 
-            // UNIFIED MESSAGE SYSTEM: Initialize the unified message system
-            this.updateInitializationIndicator('Setting up unified message system...');
-            await this.initializeUnifiedMessageSystem();
-
             // Update AI companion toggle visibility after initialization
-            setTimeout(() => {
-                this.updateAICompanionToggleVisibility();
-            }, 100); // Small delay to ensure AI companion is fully initialized
+            this.updateAICompanionToggleVisibility();
 
-            // Initialize Knowledge Hub
-            this.updateInitializationIndicator('Initializing Knowledge Hub...');
-            this.knowledgeHub = getKnowledgeHub();
+            // Knowledge Hub is lazy-loaded on demand via ensureKnowledgeHub()
 
             // Initialize mobile utilities
             this.updateInitializationIndicator('Setting up mobile interface...');
@@ -163,17 +154,18 @@ export class Application {
             this.updateInitializationIndicator('Loading user preferences...');
             this.loadUIState();
 
-            // Load agents and try to connect (moved to after agentManager is initialized)
+            // Load agents and show Home page
             this.updateInitializationIndicator('Connecting to agent...');
             await this.loadAndConnectAgent();
 
             this.isInitialized = true;
             console.log('Application initialized successfully');
 
-            // Log successful initialization
+            const loadedModules = ['agentManager', 'sessionManager', 'directLineService', 'messageRenderer'];
+            if (this.aiCompanion) loadedModules.push('aiCompanion');
             this.loggingManager.info('system', 'Application initialization completed successfully', {
                 initializationTime: Date.now() - this.initStartTime,
-                modulesLoaded: ['agentManager', 'sessionManager', 'directLineManager (NEW component)', 'messageRenderer', 'aiCompanion'],
+                modulesLoaded: loadedModules,
                 uiState: this.uiState
             });
 
@@ -312,6 +304,7 @@ export class Application {
 
             // New UI elements for UX improvements
             leftPanel: DOMUtils.getElementById('leftPanel'),
+            messageIconToggle: DOMUtils.getElementById('messageIconToggle'),
 
             // Appearance side panel
             appearanceButton: DOMUtils.getElementById('appearanceButton'),
@@ -518,1056 +511,99 @@ export class Application {
     }
 
     /**
-     * Initialize the unified message system
-     * @private
+     * Check whether AI Companion or voice features require startup loading
+     * @returns {boolean}
      */
-    async initializeUnifiedMessageSystem() {
-        try {
-            console.log('Initializing unified message system...');
+    shouldAutoLoadCompanionSubsystem() {
+        return localStorage.getItem('enableLLM') === 'true' ||
+            localStorage.getItem('speechAutoSpeak') === 'true' ||
+            localStorage.getItem('speechVoiceInput') === 'true';
+    }
 
-            // Get the chat windows
-            const agentChatWindow = DOMUtils.getElementById('chatWindow');
-            const aiCompanionChatWindow = DOMUtils.getElementById('llmChatWindow');
-
-            if (!agentChatWindow && !aiCompanionChatWindow) {
-                console.warn('No chat windows found, unified message system not initialized');
-                return;
-            }
-
-            // Configuration for the unified system
-            const config = {
-                enableQueue: true,
-                enableMetadata: true,
-                professionalMode: this.state.professionalMode || false,
-                migrationMode: false, // Disable migration mode to use unified system by default
-                fontSize: {
-                    agent: this.uiState?.agentChatFontSize || 15,
-                    companion: this.uiState?.companionChatFontSize || 14
-                }
-            };
-
-            // Initialize the unified message system
-            const success = await this.messageIntegration.initialize(
-                agentChatWindow,
-                aiCompanionChatWindow,
-                config
-            );
-
-            if (success) {
-                console.log('Unified message system initialized successfully');
-
-                // Set up legacy compatibility bridges
-                this.messageIntegration.setupLegacyBridge();
-
-                // Store reference to the API for easy access
-                this.unifiedMessageAPI = this.messageIntegration.getAPI();
-
-                // Initialize global adaptive card modal
-                globalAdaptiveCardModal.init();
-                console.log('Global adaptive card modal initialized');
-
-                // Log initialization
-                this.loggingManager.info('system', 'Unified message system initialized', {
-                    config,
-                    agentChatWindow: !!agentChatWindow,
-                    aiCompanionChatWindow: !!aiCompanionChatWindow
-                });
-
-                // Migrate existing messages if any
-                if (agentChatWindow && agentChatWindow.children.length > 0) {
-                    const migrated = this.messageIntegration.migrateLegacyMessages(agentChatWindow);
-                    console.log(`Migrated ${migrated} legacy agent messages`);
-                }
-
-                if (aiCompanionChatWindow && aiCompanionChatWindow.children.length > 0) {
-                    const migrated = this.messageIntegration.migrateLegacyMessages(aiCompanionChatWindow);
-                    console.log(`Migrated ${migrated} legacy AI companion messages`);
-                }
-
-            } else {
-                console.warn('Failed to initialize unified message system, using legacy renderers');
-                this.loggingManager.warn('system', 'Unified message system initialization failed, falling back to legacy');
-            }
-
-        } catch (error) {
-            console.error('Error initializing unified message system:', error);
-            this.loggingManager.error('system', 'Unified message system initialization error', { error: error.message });
+    /**
+     * Apply clean layout state when AI Companion is disabled so no bundle download is needed
+     */
+    applyInitialDisabledCompanionLayout() {
+        const llmPanel = document.getElementById('llmAnalysisPanel');
+        if (llmPanel) {
+            DOMUtils.addClass(llmPanel, 'collapsed');
+        }
+        const agentChatPanel = document.getElementById('agentChatPanel');
+        if (agentChatPanel) {
+            DOMUtils.addClass(agentChatPanel, 'companion-hidden');
+            DOMUtils.removeClass(agentChatPanel, 'companion-expanded');
+        }
+        const companionStatusPanel = document.getElementById('companionStatusPanel');
+        if (companionStatusPanel) {
+            companionStatusPanel.style.display = 'none';
         }
     }
 
     /**
-     * Load agents and try to connect to current agent
-     * @private
+     * Lazily import and initialize AI Companion on demand (cached promise)
      */
+    async ensureAICompanion() {
+        if (this.aiCompanion) {
+            return this.aiCompanion;
+        }
+        if (!this._aiCompanionPromise) {
+            this._aiCompanionPromise = import('../ai/aiCompanion.js')
+                .then(async ({ aiCompanion }) => {
+                    await aiCompanion.initialize();
+                    this.aiCompanion = aiCompanion;
+                    return aiCompanion;
+                })
+                .catch((err) => {
+                    this._aiCompanionPromise = null;
+                    throw err;
+                });
+        }
+        return this._aiCompanionPromise;
+    }
+
+    /**
+     * Lazily import and return Knowledge Hub service on demand (cached promise)
+     */
+    async ensureKnowledgeHub() {
+        if (this.knowledgeHub) {
+            return this.knowledgeHub;
+        }
+        if (!this._knowledgeHubPromise) {
+            this._knowledgeHubPromise = import('../services/knowledgeHub.js')
+                .then(({ getKnowledgeHub }) => {
+                    this.knowledgeHub = getKnowledgeHub();
+                    return this.knowledgeHub;
+                })
+                .catch((err) => {
+                    this._knowledgeHubPromise = null;
+                    throw err;
+                });
+        }
+        return this._knowledgeHubPromise;
+    }
+
     async loadAndConnectAgent() {
-        // Always show Home page — no auto-connect
         document.dispatchEvent(new CustomEvent('app:init:complete', { detail: { hasAgent: false } }));
         this.hideInitializationIndicator();
         this.showHomePage();
     }
 
-    /**
-     * Show the Home page with agent cards
-     */
-    showHomePage() {
-        const homePage = document.getElementById('homePage');
-        if (!homePage) return;
-
-        homePage.style.display = 'flex';
-
-        // Hide back-to-home button when on home page
-        const backBtn = document.getElementById('backToHomeButton');
-        if (backBtn) backBtn.style.display = 'none';
-
-        this.renderHomeAgentCards();
-        console.log('[Application] Home page displayed');
-    }
-
-    /**
-     * Hide the Home page and show the main app
-     */
-    hideHomePage() {
-        const homePage = document.getElementById('homePage');
-        if (homePage) homePage.style.display = 'none';
-
-        // Show back-to-home button when leaving home page
-        const backBtn = document.getElementById('backToHomeButton');
-        if (backBtn) backBtn.style.display = 'flex';
-    }
-
-    /**
-     * Render agent cards on the Home page
-     */
-    /**
-     * Get saved card order from localStorage, sorted with new agents appended at end
-     */
-    _getOrderedAgentIds(agentIds) {
-        try {
-            const saved = JSON.parse(localStorage.getItem('homeCardOrder') || '[]');
-            const ordered = saved.filter(id => agentIds.includes(id));
-            const newIds = agentIds.filter(id => !ordered.includes(id));
-            return [...ordered, ...newIds];
-        } catch {
-            return agentIds;
-        }
-    }
-
-    /**
-     * Save card order to localStorage
-     */
-    _saveCardOrder(grid) {
-        const ids = Array.from(grid.querySelectorAll('.home-agent-card'))
-            .map(card => card.dataset.agentId)
-            .filter(Boolean);
-        localStorage.setItem('homeCardOrder', JSON.stringify(ids));
-    }
-
-    /**
-     * Set up drag-and-drop handlers on the agent card grid
-     */
-    _setupCardDragAndDrop(grid) {
-        let draggedCard = null;
-
-        grid.addEventListener('dragstart', (e) => {
-            const card = e.target.closest('.home-agent-card');
-            if (!card) return;
-            draggedCard = card;
-            card.classList.add('home-card-dragging');
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', card.dataset.agentId);
-        });
-
-        grid.addEventListener('dragend', (e) => {
-            const card = e.target.closest('.home-agent-card');
-            if (card) card.classList.remove('home-card-dragging');
-            grid.querySelectorAll('.home-card-drag-over').forEach(el => el.classList.remove('home-card-drag-over'));
-            draggedCard = null;
-        });
-
-        grid.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            const target = e.target.closest('.home-agent-card');
-            if (!target || target === draggedCard) return;
-            grid.querySelectorAll('.home-card-drag-over').forEach(el => el.classList.remove('home-card-drag-over'));
-            target.classList.add('home-card-drag-over');
-        });
-
-        grid.addEventListener('dragleave', (e) => {
-            const target = e.target.closest('.home-agent-card');
-            if (target) target.classList.remove('home-card-drag-over');
-        });
-
-        grid.addEventListener('drop', (e) => {
-            e.preventDefault();
-            const target = e.target.closest('.home-agent-card');
-            if (!target || !draggedCard || target === draggedCard) return;
-            target.classList.remove('home-card-drag-over');
-
-            // Determine insertion position based on relative position
-            const cards = Array.from(grid.querySelectorAll('.home-agent-card'));
-            const dragIdx = cards.indexOf(draggedCard);
-            const dropIdx = cards.indexOf(target);
-            if (dragIdx < dropIdx) {
-                target.after(draggedCard);
-            } else {
-                target.before(draggedCard);
-            }
-
-            this._saveCardOrder(grid);
-        });
-    }
-
-    renderHomeAgentCards() {
-        const grid = document.getElementById('homeAgentGrid');
-        if (!grid) return;
-
-        const agents = agentManager.getAllAgents();
-        const agentIds = this._getOrderedAgentIds(Object.keys(agents));
-
-        grid.innerHTML = '';
-
-        // Render each agent card
-        agentIds.forEach(agentId => {
-            const agent = agents[agentId];
-            const stats = this._computeAgentStats(agentId);
-            const hasParams = agentManager.agentHasInitParams(agentId);
-            const isWebsite = agent.agentType === 'website';
-
-            const card = document.createElement('div');
-            card.className = 'home-agent-card';
-            card.draggable = true;
-            card.dataset.agentId = agentId;
-            const descriptionHtml = agent.description
-                ? `<p class="home-agent-card-description">${Utils.escapeHtml(agent.description)}</p>`
-                : '';
-            const statusLabel = isWebsite ? i18n.t('home.website') : i18n.t('home.ready');
-            const paramsHtml = (!isWebsite && hasParams) ? `<span class="home-agent-params-badge">${agent.initParams.length} ${i18n.t('home.params')}</span>` : '';
-            card.innerHTML = `
-                <h3 class="home-agent-card-name">${Utils.escapeHtml(agent.name)}</h3>
-                <div class="home-agent-card-status">
-                    <span class="status-dot${isWebsite ? ' status-dot-website' : ''}"></span>
-                    <span>${statusLabel}</span>
-                    ${paramsHtml}
-                </div>
-                ${descriptionHtml}
-                <div class="home-agent-card-stats">
-                    <div class="home-agent-stat">
-                        <span class="home-agent-stat-value">${stats.sessionCount}</span>
-                        <span class="home-agent-stat-label">${i18n.t('home.conversations')}</span>
-                    </div>
-                    <div class="home-agent-stat">
-                        <span class="home-agent-stat-value">${stats.totalDuration}</span>
-                        <span class="home-agent-stat-label">${i18n.t('home.totalTime')}</span>
-                    </div>
-                    <div class="home-agent-stat">
-                        <span class="home-agent-stat-value">${stats.messageCount}</span>
-                        <span class="home-agent-stat-label">${i18n.t('home.messages')}</span>
-                    </div>
-                    <div class="home-agent-stat">
-                        <span class="home-agent-stat-value">${stats.lastInteraction}</span>
-                        <span class="home-agent-stat-label">${i18n.t('home.lastActive')}</span>
-                    </div>
-                </div>
-            `;
-            // Settings button
-            const settingsBtn = document.createElement('button');
-            settingsBtn.className = 'home-agent-settings-btn';
-            settingsBtn.title = 'Agent settings';
-            settingsBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
-            settingsBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.showAgentEditOverlay(agentId);
-            });
-            card.appendChild(settingsBtn);
-
-            // Delete button (stop propagation so card click doesn't fire)
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'home-agent-delete-btn';
-            deleteBtn.title = 'Delete agent';
-            deleteBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-            deleteBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.showDeleteAgentOverlay(agentId, agent.name);
-            });
-            card.appendChild(deleteBtn);
-
-            card.addEventListener('click', () => this.onHomeAgentCardClick(agentId));
-            grid.appendChild(card);
-        });
-
-        // Add "+" card
-        const addCard = document.createElement('div');
-        addCard.className = 'home-add-card';
-        addCard.innerHTML = `
-            <div class="home-add-icon">+</div>
-            <div class="home-add-label">${i18n.t('home.addAgent')}</div>
-        `;
-        addCard.addEventListener('click', () => this.showAddAgentOverlay());
-        grid.appendChild(addCard);
-
-        // Set up drag-and-drop reordering
-        this._setupCardDragAndDrop(grid);
-    }
-
-    /**
-     * Show confirmation overlay before leaving to home page
-     */
-    showLeaveConfirmOverlay() {
-        let overlay = document.getElementById('leaveConfirmOverlay');
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'leaveConfirmOverlay';
-            overlay.className = 'init-params-overlay';
-            overlay.innerHTML = `
-                <div class="init-params-card">
-                    <h3>${i18n.t('leave.title')}</h3>
-                    <p class="init-params-desc">${i18n.t('leave.message')}</p>
-                    <div class="init-params-actions">
-                        <button type="button" id="leaveConfirmCancelBtn" class="btn btn-secondary">${i18n.t('leave.cancel')}</button>
-                        <button type="button" id="leaveConfirmOkBtn" class="btn btn-primary">${i18n.t('leave.confirm')}</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(overlay);
-        }
-
-        overlay.style.display = 'flex';
-
-        const cancelBtn = overlay.querySelector('#leaveConfirmCancelBtn');
-        const okBtn = overlay.querySelector('#leaveConfirmOkBtn');
-
-        const cleanup = () => { overlay.style.display = 'none'; };
-
-        cancelBtn.onclick = cleanup;
-        okBtn.onclick = () => {
-            cleanup();
-            this.cleanupWebsiteAgent();
-            directLineService.disconnect();
-            this.state.isConnected = false;
-            this.showHomePage();
-        };
-    }
-
-    /**
-     * Show delete agent confirmation overlay
-     * @param {string} agentId
-     * @param {string} agentName
-     */
-    showDeleteAgentOverlay(agentId, agentName) {
-        // Create overlay dynamically
-        let overlay = document.getElementById('deleteAgentOverlay');
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'deleteAgentOverlay';
-            overlay.className = 'init-params-overlay';
-            overlay.innerHTML = `
-                <div class="init-params-card">
-                    <h3>${i18n.t('delete.title')}</h3>
-                    <p class="init-params-desc">${i18n.t('delete.message')}</p>
-                    <p class="delete-agent-name-display"></p>
-                    <div class="form-group">
-                        <input type="text" id="deleteAgentConfirmInput" placeholder="${i18n.t('delete.placeholder')}" />
-                    </div>
-                    <div class="init-params-actions">
-                        <button type="button" id="deleteAgentCancelBtn" class="btn btn-secondary">${i18n.t('delete.cancel')}</button>
-                        <button type="button" id="deleteAgentConfirmBtn" class="btn btn-danger" disabled>${i18n.t('delete.confirm')}</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(overlay);
-        }
-
-        const nameDisplay = overlay.querySelector('.delete-agent-name-display');
-        const confirmInput = overlay.querySelector('#deleteAgentConfirmInput');
-        const confirmBtn = overlay.querySelector('#deleteAgentConfirmBtn');
-        const cancelBtn = overlay.querySelector('#deleteAgentCancelBtn');
-
-        nameDisplay.textContent = agentName;
-        confirmInput.value = '';
-        confirmBtn.disabled = true;
-        overlay.style.display = 'flex';
-
-        // Enable button only when name matches
-        const onInput = () => {
-            confirmBtn.disabled = confirmInput.value.trim() !== agentName;
-        };
-        confirmInput.removeEventListener('input', onInput);
-        confirmInput.addEventListener('input', onInput);
-
-        // Clone buttons to clear old listeners
-        const newConfirmBtn = confirmBtn.cloneNode(true);
-        confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
-        const newCancelBtn = cancelBtn.cloneNode(true);
-        cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
-
-        // Re-attach input listener to new confirm button
-        newConfirmBtn.disabled = true;
-        confirmInput.addEventListener('input', () => {
-            newConfirmBtn.disabled = confirmInput.value.trim() !== agentName;
-        });
-
-        newCancelBtn.addEventListener('click', () => {
-            overlay.style.display = 'none';
-        });
-
-        newConfirmBtn.addEventListener('click', async () => {
-            if (confirmInput.value.trim() !== agentName) return;
-            await agentManager.deleteAgent(agentId);
-            // Also remove agent stats
-            localStorage.removeItem(`agentStats_${agentId}`);
-            overlay.style.display = 'none';
-            this.renderHomeAgentCards();
-        });
-    }
-
-    /**
-     * Compute stats for an agent from stored usage data
-     * @private
-     */
-    _computeAgentStats(agentId, chatHistory) {
-        // Load per-agent stats from localStorage
-        try {
-            const statsRaw = localStorage.getItem(`agentStats_${agentId}`);
-            if (statsRaw) {
-                const stats = JSON.parse(statsRaw);
-                return {
-                    sessionCount: stats.sessionCount || 0,
-                    messageCount: stats.messageCount || 0,
-                    totalDuration: this._formatDurationShort(stats.totalDurationMs || 0),
-                    lastInteraction: stats.lastInteractionTs ? this._formatRelativeTime(stats.lastInteractionTs) : 'Never'
-                };
-            }
-        } catch (_) { /* ignore */ }
-
-        return {
-            sessionCount: 0,
-            messageCount: 0,
-            totalDuration: '0m',
-            lastInteraction: 'Never'
-        };
-    }
-
-    /**
-     * Update stored stats for the current agent (called after messages)
-     * @private
-     */
-    _updateCurrentAgentStats() {
-        const agent = agentManager.getCurrentAgent();
-        if (!agent) return;
-
-        const key = `agentStats_${agent.id}`;
-        let stats;
-        try {
-            stats = JSON.parse(localStorage.getItem(key) || '{}');
-        } catch (_) {
-            stats = {};
-        }
-
-        stats.messageCount = (stats.messageCount || 0) + 1;
-        stats.lastInteractionTs = Date.now();
-
-        // Session count: increment if this is a new session we haven't counted
-        const currentSession = localStorage.getItem('currentSession');
-        if (currentSession && stats.lastSessionId !== currentSession) {
-            stats.sessionCount = (stats.sessionCount || 0) + 1;
-            stats.lastSessionId = currentSession;
-            stats.sessionStartTs = Date.now();
-        }
-
-        // Duration: accumulate time from session start
-        if (stats.sessionStartTs) {
-            stats.totalDurationMs = (stats.totalDurationMs || 0) + (Date.now() - (stats.lastDurationCheckTs || stats.sessionStartTs));
-            stats.lastDurationCheckTs = Date.now();
-        }
-
-        localStorage.setItem(key, JSON.stringify(stats));
-    }
-
-    /**
-     * Format milliseconds to short duration string
-     * @private
-     */
-    _formatDurationShort(ms) {
-        if (ms < 60000) return '<1m';
-        const minutes = Math.floor(ms / 60000);
-        if (minutes < 60) return `${minutes}m`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ${minutes % 60}m`;
-        const days = Math.floor(hours / 24);
-        return `${days}d`;
-    }
-
-    /**
-     * Format timestamp to relative time
-     * @private
-     */
-    _formatRelativeTime(ts) {
-        const diff = Date.now() - ts;
-        if (diff < 60000) return i18n.t('stats.justNow');
-        if (diff < 3600000) return i18n.t('stats.minutesAgo', { n: Math.floor(diff / 60000) });
-        if (diff < 86400000) return i18n.t('stats.hoursAgo', { n: Math.floor(diff / 3600000) });
-        if (diff < 604800000) return i18n.t('stats.daysAgo', { n: Math.floor(diff / 86400000) });
-        return new Date(ts).toLocaleDateString();
-    }
-
-    /**
-     * Handle click on a Home page agent card
-     */
-    onHomeAgentCardClick(agentId) {
-        const agent = agentManager.agents[agentId];
-        if (!agent) return;
-
-        if (agent.agentType === 'website') {
-            this.openWebsiteAgent(agentId, agent);
-            return;
-        }
-
-        const hasParams = agentManager.agentHasInitParams(agentId);
-        this.showAgentSplashOverlay(agentId, hasParams);
-    }
-
-    /**
-     * Open a website-type agent by embedding its URL in the chat area
-     */
-    openWebsiteAgent(agentId, agent) {
-        if (!agent.websiteUrl) return;
-
-        agentManager.setCurrentAgent(agentId);
-        this.state.currentAgent = agent;
-        this.state.isConnected = true;
-
-        this.hideHomePage();
-        this.updateAgentStatus('connected', agent.name);
-
-        const chatWindow = document.getElementById('chatWindow');
-        const inputContainer = document.getElementById('inputContainer');
-        const suggestedActions = document.getElementById('suggestedActionsContainer');
-
-        // Hide text input and suggested actions — not needed for website agents
-        if (inputContainer) inputContainer.style.display = 'none';
-        if (suggestedActions) suggestedActions.style.display = 'none';
-
-        // Replace chat window content with iframe
-        if (chatWindow) {
-            chatWindow.innerHTML = '';
-            chatWindow.classList.add('website-agent-mode');
-
-            const iframe = document.createElement('iframe');
-            iframe.className = 'website-agent-frame';
-            iframe.src = agent.websiteUrl;
-            iframe.title = agent.name;
-            iframe.setAttribute('allow', 'accelerometer; gyroscope; autoplay; clipboard-write; encrypted-media; fullscreen');
-
-            // On load, try to extract content for AI Companion
-            iframe.addEventListener('load', () => {
-                this._extractWebsiteContent(iframe, agent);
-            });
-
-            chatWindow.appendChild(iframe);
-        }
-    }
-
-    /**
-     * Extract text content from the website agent iframe for AI Companion analysis.
-     * Tries same-origin DOM access first, then falls back to fetch().
-     * @private
-     */
-    async _extractWebsiteContent(iframe, agent) {
-        let textContent = '';
-        let pageTitle = '';
-
-        // Attempt 1: Same-origin DOM access
-        try {
-            const doc = iframe.contentDocument || iframe.contentWindow?.document;
-            if (doc && doc.body) {
-                pageTitle = doc.title || '';
-                textContent = doc.body.innerText || '';
-                console.log('[WebsiteAgent] Extracted content via DOM:', textContent.length, 'chars');
-            }
-        } catch (e) {
-            console.log('[WebsiteAgent] Cross-origin, trying proxy/fetch fallback');
-        }
-
-        // Attempt 2: Server-side proxy (works when chat-server.js is running)
-        if (!textContent && agent.websiteUrl) {
-            // Try same-origin proxy first, then known chat-server port
-            const proxyBases = [
-                window.location.origin,
-                'http://localhost:8080'
-            ];
-            // Deduplicate if already on 8080
-            const uniqueBases = [...new Set(proxyBases)];
-
-            for (const base of uniqueBases) {
-                if (textContent) break;
-                try {
-                    const proxyUrl = `${base}/api/proxy?url=${encodeURIComponent(agent.websiteUrl)}`;
-                    const resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(5000) });
-                    if (resp.ok) {
-                        const html = await resp.text();
-                        const result = this._parseHtmlToText(html);
-                        pageTitle = result.title;
-                        textContent = result.text;
-                        console.log(`[WebsiteAgent] Extracted content via proxy (${base}):`, textContent.length, 'chars');
-                    }
-                } catch (proxyError) {
-                    console.log(`[WebsiteAgent] Proxy at ${base} not available`);
-                }
-            }
-        }
-
-        // Attempt 3: Direct fetch (may fail due to CORS on GitHub Pages)
-        if (!textContent && agent.websiteUrl) {
-            try {
-                const resp = await fetch(agent.websiteUrl, { mode: 'cors' });
-                if (resp.ok) {
-                    const html = await resp.text();
-                    const result = this._parseHtmlToText(html);
-                    pageTitle = result.title;
-                    textContent = result.text;
-                    console.log('[WebsiteAgent] Extracted content via direct fetch:', textContent.length, 'chars');
-                }
-            } catch (fetchError) {
-                console.warn('[WebsiteAgent] Direct fetch failed (likely CORS):', fetchError.message);
-            }
-        }
-
-        // Store extracted content for AI Companion
-        this._websiteContent = {
-            url: agent.websiteUrl,
-            title: pageTitle || agent.name,
-            text: textContent,
-            extractedAt: new Date().toISOString()
-        };
-
-        // Dispatch event so AI Companion can pick it up
-        window.dispatchEvent(new CustomEvent('websiteContentExtracted', {
-            detail: this._websiteContent
-        }));
-    }
-
-    /**
-     * Parse HTML string to extract title and text content
-     * @private
-     */
-    _parseHtmlToText(html) {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-        const title = doc.title || '';
-        doc.querySelectorAll('script, style, noscript').forEach(el => el.remove());
-        const text = doc.body?.innerText || '';
-        return { title, text };
-    }
-
-    /**
-     * Get the currently extracted website content (for AI Companion)
-     * @returns {Object|null}
-     */
-    getWebsiteContent() {
-        return this._websiteContent || null;
-    }
-
-    /**
-     * Clean up website agent mode when leaving
-     */
-    cleanupWebsiteAgent() {
-        const chatWindow = document.getElementById('chatWindow');
-        const inputContainer = document.getElementById('inputContainer');
-        const suggestedActions = document.getElementById('suggestedActionsContainer');
-
-        if (chatWindow) {
-            chatWindow.classList.remove('website-agent-mode');
-            // Remove iframe if present
-            const iframe = chatWindow.querySelector('.website-agent-frame');
-            if (iframe) {
-                iframe.src = 'about:blank';
-                iframe.remove();
-            }
-        }
-
-        // Restore chat input UI
-        if (inputContainer) inputContainer.style.display = '';
-        if (suggestedActions) suggestedActions.style.display = '';
-
-        // Clear stored website content
-        this._websiteContent = null;
-    }
-
-    /**
-     * Show the Agent Splash overlay (params + progress)
-     */
-    showAgentSplashOverlay(agentId, hasParams) {
-        const overlay = document.getElementById('agentSplashOverlay');
-        const paramsSection = document.getElementById('agentSplashParams');
-        const progressSection = document.getElementById('agentSplashProgress');
-        const actionsSection = document.getElementById('agentSplashActions');
-        const cancelProgressSection = document.getElementById('agentSplashCancelProgress');
-        const startBtn = document.getElementById('agentSplashStartBtn');
-        const cancelBtn = document.getElementById('agentSplashCancelBtn');
-        const cancelProgressBtn = document.getElementById('agentSplashCancelProgressBtn');
-        const titleEl = document.getElementById('agentSplashTitle');
-        if (!overlay) return;
-
-        const agent = agentManager.agents[agentId];
-        titleEl.textContent = agent?.name || agentId;
-
-        // Reset state
-        progressSection.style.display = 'none';
-        actionsSection.style.display = 'flex';
-        cancelProgressSection.style.display = 'none';
-        paramsSection.style.display = '';
-
-        if (hasParams) {
-            const params = agentManager.getInitParams(agentId);
-            paramsSection.innerHTML = `
-                <p class="params-description">This agent requires the following information before starting.</p>
-                ${params.map(p => `
-                    <div class="form-group">
-                        <label for="splash_${p.name}">${Utils.escapeHtml(p.displayName)}:</label>
-                        <input type="text" id="splash_${p.name}" name="${Utils.escapeHtml(p.name)}"
-                               placeholder="Enter ${Utils.escapeHtml(p.displayName)}" required />
-                    </div>
-                `).join('')}
-            `;
-            startBtn.textContent = 'Start Session';
-        } else {
-            // No params — hide form and buttons, will auto-connect below
-            paramsSection.innerHTML = '';
-            paramsSection.style.display = 'none';
-            actionsSection.style.display = 'none';
-        }
-
-        overlay.style.display = 'flex';
-
-        // Clone buttons to remove old listeners
-        const newStartBtn = startBtn.cloneNode(true);
-        startBtn.parentNode.replaceChild(newStartBtn, startBtn);
-        const newCancelBtn = cancelBtn.cloneNode(true);
-        cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
-        const newCancelProgressBtn = cancelProgressBtn.cloneNode(true);
-        cancelProgressBtn.parentNode.replaceChild(newCancelProgressBtn, cancelProgressBtn);
-
-        let connectionAborted = false;
-
-        newCancelBtn.addEventListener('click', () => {
-            overlay.style.display = 'none';
-        });
-
-        newCancelProgressBtn.addEventListener('click', () => {
-            connectionAborted = true;
-            directLineService.disconnect();
-            directEngineConnector.disconnect();
-            this.state.isConnected = false;
-            // Reset overlay
-            progressSection.style.display = 'none';
-            cancelProgressSection.style.display = 'none';
-            paramsSection.style.display = '';
-            actionsSection.style.display = 'flex';
-            document.getElementById('agentSplashStatus').textContent = 'Connecting...';
-            this.showHomePage();
-        });
-
-        newStartBtn.addEventListener('click', async () => {
-            await this._doAgentConnect(agentId, agent, hasParams, overlay, paramsSection, progressSection, actionsSection, cancelProgressSection, newCancelProgressBtn, connectionAborted, () => connectionAborted);
-        });
-
-        // Auto-connect immediately for agents without params
-        if (!hasParams) {
-            // Small delay to let overlay render
-            setTimeout(() => {
-                this._doAgentConnect(agentId, agent, false, overlay, paramsSection, progressSection, actionsSection, cancelProgressSection, newCancelProgressBtn, connectionAborted, () => connectionAborted);
-            }, 100);
-        }
-    }
-
-    /**
-     * Internal: execute agent connection from splash overlay
-     * @private
-     */
-    async _doAgentConnect(agentId, agent, hasParams, overlay, paramsSection, progressSection, actionsSection, cancelProgressSection, cancelProgressBtn, _unused, isAborted) {
-        if (isAborted()) return;
-
-        // Pick the transport for this agent (classic DirectLine vs Direct-to-Engine streaming)
-        const connector = this.getConnectorForAgent(agent);
-
-        // Validate params
-        if (hasParams) {
-            const inputs = paramsSection.querySelectorAll('input[required]');
-            let valid = true;
-            inputs.forEach(input => {
-                if (!input.value.trim()) { input.classList.add('input-error'); valid = false; }
-                else { input.classList.remove('input-error'); }
-            });
-            if (!valid) return;
-
-            const context = {};
-            inputs.forEach(input => { context[input.name] = input.value.trim(); });
-            connector.setInitContext(context);
-        }
-
-        // Show progress in-place
-        actionsSection.style.display = 'none';
-        paramsSection.style.display = 'none';
-        progressSection.style.display = 'block';
-        cancelProgressSection.style.display = 'flex';
-        const statusEl = document.getElementById('agentSplashStatus');
-        statusEl.textContent = 'Connecting to ' + agent.name + '...';
-        statusEl.classList.remove('breathing');
-
-        try {
-            await agentManager.setCurrentAgent(agentId);
-
-            // Clear chat window for fresh session
-            messageRenderer.clearMessages();
-            messageRenderer.setTargetWindow('chatWindow');
-
-            const success = agent.agentType === 'directengine'
-                ? await connector.connect(agent.directEngine || {})
-                : await connector.connect(agent.secret);
-            if (isAborted()) return;
-
-            if (success) {
-                statusEl.textContent = 'Initializing conversation, please wait...';
-                statusEl.classList.add('breathing');
-                this.state.isConnected = true;
-                this.state.currentAgent = agent;
-
-                // Set agent context on session manager for filtering
-                sessionManager.setCurrentAgentId(agentId);
-
-                this.initializeSession();
-                this.updateAgentStatus('connected', agent.name);
-
-                // Keep overlay AND home visible — fade both out on first bot message
-                const fadeOutOnFirstMessage = (entry) => {
-                    if (isAborted()) return;
-                    connector.off('message', fadeOutOnFirstMessage);
-
-                    // Fade out overlay
-                    overlay.style.transition = 'opacity 0.4s ease';
-                    overlay.style.opacity = '0';
-
-                    // Fade out home page
-                    const homePage = document.getElementById('homePage');
-                    if (homePage && homePage.style.display !== 'none') {
-                        homePage.style.transition = 'opacity 0.4s ease';
-                        homePage.style.opacity = '0';
-                    }
-
-                    setTimeout(() => {
-                        overlay.style.display = 'none';
-                        overlay.style.opacity = '';
-                        overlay.style.transition = '';
-                        this.hideHomePage();
-                        if (homePage) {
-                            homePage.style.opacity = '';
-                            homePage.style.transition = '';
-                        }
-                    }, 400);
-                };
-                connector.on('message', fadeOutOnFirstMessage);
-
-                // Safety timeout: close overlay after 15s even if no message
-                setTimeout(() => {
-                    if (overlay.style.display !== 'none') {
-                        connector.off('message', fadeOutOnFirstMessage);
-                        overlay.style.display = 'none';
-                        this.hideHomePage();
-                    }
-                }, 15000);
-            } else {
-                statusEl.textContent = 'Connection failed. Please try again.';
-                statusEl.classList.remove('breathing');
-                cancelProgressBtn.textContent = 'Back';
-                this.showHomePage();
-            }
-        } catch (error) {
-            if (isAborted()) return;
-            statusEl.textContent = 'Error: ' + error.message;
-            statusEl.classList.remove('breathing');
-            cancelProgressBtn.textContent = 'Back';
-            this.showHomePage();
-        }
-    }
-
-    /**
-     * Show Agent Edit/Add overlay
-     * @param {string|null} agentId - null for new agent, string for editing
-     */
-    showAgentEditOverlay(agentId = null) {
-        const overlay = document.getElementById('agentEditOverlay');
-        const titleEl = document.getElementById('agentEditTitle');
-        const nameInput = document.getElementById('agentEditName');
-        const secretInput = document.getElementById('agentEditSecret');
-        const descriptionInput = document.getElementById('agentEditDescription');
-        const paramsList = document.getElementById('agentEditParamsList');
-        const addParamBtn = document.getElementById('agentEditAddParamBtn');
-        const saveBtn = document.getElementById('agentEditSaveBtn');
-        const cancelBtn = document.getElementById('agentEditCancelBtn');
-        const typeSelect = document.getElementById('agentEditType');
-        const secretGroup = document.getElementById('agentEditSecretGroup');
-        const urlGroup = document.getElementById('agentEditUrlGroup');
-        const urlInput = document.getElementById('agentEditUrl');
-        const paramsSection = document.getElementById('agentEditParamsSection');
-        if (!overlay) return;
-
-        const isEdit = agentId !== null;
-        const agent = isEdit ? agentManager.agents[agentId] : null;
-
-        titleEl.textContent = isEdit ? 'Edit Agent' : 'Add New Agent';
-        nameInput.value = isEdit ? agent.name : '';
-        secretInput.value = isEdit ? agent.secret : '';
-        if (descriptionInput) {
-            descriptionInput.value = isEdit ? (agent.description || '') : '';
-        }
-
-        // Agent type
-        const agentType = isEdit ? (agent.agentType || 'copilot') : 'copilot';
-        if (typeSelect) typeSelect.value = agentType;
-        if (urlInput) urlInput.value = isEdit ? (agent.websiteUrl || '') : '';
-
-        // Direct-to-Engine config fields
-        const d2eGroup = document.getElementById('agentEditD2EGroup');
-        const d2eAppClientId = document.getElementById('agentEditAppClientId');
-        const d2eTenantId = document.getElementById('agentEditTenantId');
-        const d2eEnvironmentId = document.getElementById('agentEditEnvironmentId');
-        const d2eSchemaName = document.getElementById('agentEditSchemaName');
-        const d2e = isEdit ? (agent.directEngine || {}) : {};
-        if (d2eAppClientId) d2eAppClientId.value = d2e.appClientId || '';
-        if (d2eTenantId) d2eTenantId.value = d2e.tenantId || '';
-        if (d2eEnvironmentId) d2eEnvironmentId.value = d2e.environmentId || '';
-        if (d2eSchemaName) d2eSchemaName.value = d2e.schemaName || '';
-
-        // Toggle fields based on agent type
-        const updateTypeFields = (type) => {
-            const isCopilot = type === 'copilot';
-            const isDirectEngine = type === 'directengine';
-            const isWebsite = type === 'website';
-            if (secretGroup) secretGroup.style.display = isCopilot ? '' : 'none';
-            if (d2eGroup) d2eGroup.style.display = isDirectEngine ? '' : 'none';
-            if (urlGroup) urlGroup.style.display = isWebsite ? '' : 'none';
-            if (paramsSection) paramsSection.style.display = (isCopilot || isDirectEngine) ? '' : 'none';
-            if (secretInput) secretInput.required = isCopilot;
-        };
-        updateTypeFields(agentType);
-
-        // Listen for type changes
-        if (typeSelect) {
-            const newTypeSelect = typeSelect.cloneNode(true);
-            typeSelect.parentNode.replaceChild(newTypeSelect, typeSelect);
-            newTypeSelect.value = agentType;
-            newTypeSelect.addEventListener('change', (e) => updateTypeFields(e.target.value));
-        }
-
-        // Render params
-        const params = isEdit ? agentManager.getInitParams(agentId) : [];
-        this._renderEditParams(paramsList, params);
-
-        overlay.style.display = 'flex';
-
-        // Clone buttons
-        const newAddParamBtn = addParamBtn.cloneNode(true);
-        addParamBtn.parentNode.replaceChild(newAddParamBtn, addParamBtn);
-        const newSaveBtn = saveBtn.cloneNode(true);
-        saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
-        const newCancelBtn = cancelBtn.cloneNode(true);
-        cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
-
-        newAddParamBtn.addEventListener('click', () => {
-            const row = this._createParamRow('', '');
-            paramsList.appendChild(row);
-        });
-
-        newCancelBtn.addEventListener('click', () => {
-            overlay.style.display = 'none';
-        });
-
-        newSaveBtn.addEventListener('click', async () => {
-            const name = nameInput.value.trim();
-            const currentType = document.getElementById('agentEditType')?.value || 'copilot';
-            const secret = secretInput.value.trim();
-            const websiteUrl = document.getElementById('agentEditUrl')?.value.trim() || '';
-
-            // Direct-to-Engine config
-            const d2eConfig = {
-                appClientId: document.getElementById('agentEditAppClientId')?.value.trim() || '',
-                tenantId: document.getElementById('agentEditTenantId')?.value.trim() || '',
-                environmentId: document.getElementById('agentEditEnvironmentId')?.value.trim() || '',
-                schemaName: document.getElementById('agentEditSchemaName')?.value.trim() || '',
-            };
-
-            if (!name) return;
-            if (currentType === 'copilot' && !secret) return;
-            if (currentType === 'website' && !websiteUrl) return;
-            if (currentType === 'directengine') {
-                if (!d2eConfig.appClientId || !d2eConfig.tenantId || !d2eConfig.environmentId || !d2eConfig.schemaName) {
-                    return; // all four D2E fields required
-                }
-            }
-
-            // Collect params (for copilot + directengine types)
-            const rows = paramsList.querySelectorAll('.param-row');
-            const initParams = [];
-            if (currentType === 'copilot' || currentType === 'directengine') {
-                rows.forEach(row => {
-                    const key = row.querySelector('.param-key-input')?.value.trim();
-                    const display = row.querySelector('.param-display-input')?.value.trim();
-                    if (key) initParams.push({ name: key, displayName: display || key });
-                });
-            }
-
-            const savedId = await agentManager.addOrUpdateAgent(agentId, name, currentType === 'copilot' ? secret : '');
-            // Save params, description, type, URL, and Direct-to-Engine config
-            agentManager.agents[savedId].initParams = initParams;
-            agentManager.agents[savedId].agentType = currentType;
-            agentManager.agents[savedId].websiteUrl = currentType === 'website' ? websiteUrl : '';
-            agentManager.agents[savedId].directEngine = currentType === 'directengine' ? d2eConfig : null;
-            const descEl = document.getElementById('agentEditDescription');
-            if (descEl) {
-                agentManager.agents[savedId].description = descEl.value.trim().substring(0, 200);
-            }
-            agentManager.agents[savedId].updatedAt = new Date().toISOString();
-            await agentManager.saveAgents();
-
-            overlay.style.display = 'none';
-            this.renderHomeAgentCards();
-        });
-    }
-
-    /**
-     * Show Add Agent overlay (convenience wrapper)
-     */
-    showAddAgentOverlay() {
-        this.showAgentEditOverlay(null);
-    }
-
-    /**
-     * Render param rows in the edit overlay
-     * @private
-     */
-    _renderEditParams(container, params) {
-        container.innerHTML = '';
-        params.forEach(p => {
-            container.appendChild(this._createParamRow(p.name, p.displayName));
-        });
-    }
-
-    /**
-     * Create a single param row element
-     * @private
-     */
-    _createParamRow(key, displayName) {
-        const row = document.createElement('div');
-        row.className = 'param-row';
-        row.innerHTML = `
-            <input type="text" class="param-key-input" value="${Utils.escapeHtml(key)}" placeholder="Parameter key" />
-            <input type="text" class="param-display-input" value="${Utils.escapeHtml(displayName)}" placeholder="Display name" />
-            <button type="button" class="agent-btn agent-btn-delete param-remove-btn" title="Remove">×</button>
-        `;
-        row.querySelector('.param-remove-btn').addEventListener('click', () => row.remove());
-        return row;
-    }
+    // ── Home & Agent Hub delegations (implemented in HomeController) ──
+
+    showHomePage() { return this.homeController.showHomePage(); }
+    hideHomePage() { return this.homeController.hideHomePage(); }
+    renderHomeAgentCards() { return this.homeController.renderHomeAgentCards(); }
+    showLeaveConfirmOverlay() { return this.homeController.showLeaveConfirmOverlay(); }
+    showDeleteAgentOverlay(agentId, agentName) { return this.homeController.showDeleteAgentOverlay(agentId, agentName); }
+    _computeAgentStats(agentId) { return this.homeController.computeAgentStats(agentId); }
+    _updateCurrentAgentStats() { return this.homeController.updateCurrentAgentStats(); }
+    onHomeAgentCardClick(agentId) { return this.homeController.onHomeAgentCardClick(agentId); }
+    openWebsiteAgent(agentId, agent) { return this.homeController.openWebsiteAgent(agentId, agent); }
+    getWebsiteContent() { return this.homeController.getWebsiteContent(); }
+    cleanupWebsiteAgent() { return this.homeController.cleanupWebsiteAgent(); }
+    showAgentSplashOverlay(agentId, hasParams) { return this.homeController.showAgentSplashOverlay(agentId, hasParams); }
+    showAgentEditOverlay(agentId = null) { return this.homeController.showAgentEditOverlay(agentId); }
+    showAddAgentOverlay() { return this.homeController.showAddAgentOverlay(); }
 
     /**
      * Try to migrate legacy single-agent configuration
@@ -1671,9 +707,10 @@ export class Application {
             this.sendMessage();
         });
 
-        // Voice input
-        DOMUtils.addEventListener(this.elements.voiceInputBtn, 'click', () => {
-            this.aiCompanion.startVoiceInput();
+        // Voice input (lazy-load companion speech subsystem on demand)
+        DOMUtils.addEventListener(this.elements.voiceInputBtn, 'click', async () => {
+            const companion = await this.ensureAICompanion();
+            companion.startVoiceInput();
         });
 
         // AI Companion toggle — click toggles mode directly
@@ -1751,166 +788,8 @@ export class Application {
             this.showSetupModal();
         });
 
-        // Appearance side panel toggle
-        DOMUtils.addEventListener(this.elements.appearanceButton, 'click', () => {
-            this.toggleAppearancePanel();
-        });
-        DOMUtils.addEventListener(this.elements.closeAppearancePanel, 'click', () => {
-            this.toggleAppearancePanel(false);
-        });
-        // Appearance panel: message icon toggle
-        if (this.elements.appearanceMessageIconToggle) {
-            DOMUtils.addEventListener(this.elements.appearanceMessageIconToggle, 'change', (e) => {
-                this.toggleMessageIcons(e.target.checked);
-                this.uiState.messageIconsEnabled = e.target.checked;
-                localStorage.setItem('messageIconsEnabled', e.target.checked.toString());
-                // Sync the settings modal checkbox
-                if (this.elements.messageIconToggle) {
-                    this.elements.messageIconToggle.checked = e.target.checked;
-                }
-            });
-        }
-        if (this.elements.appearanceShowUserMessagesToggle) {
-            DOMUtils.addEventListener(this.elements.appearanceShowUserMessagesToggle, 'change', (e) => {
-                this.toggleUserMessagesVisibility(e.target.checked);
-            });
-        }
-        if (this.elements.appearanceShowMetricsToggle) {
-            DOMUtils.addEventListener(this.elements.appearanceShowMetricsToggle, 'change', (e) => {
-                this.toggleMetricsVisibility(e.target.checked);
-            });
-        }
-        if (this.elements.appearanceAutoHideMetadataToggle) {
-            DOMUtils.addEventListener(this.elements.appearanceAutoHideMetadataToggle, 'change', (e) => {
-                this.toggleAutoHideMetadata(e.target.checked);
-            });
-        }
-        if (this.elements.appearanceAutoHideSidebarToggle) {
-            DOMUtils.addEventListener(this.elements.appearanceAutoHideSidebarToggle, 'change', (e) => {
-                this.toggleAutoHideSidebar(e.target.checked);
-            });
-        }
-        // Appearance panel: font size controls
-        if (this.elements.appearanceAgentFontSize) {
-            DOMUtils.addEventListener(this.elements.appearanceAgentFontSize, 'input', (e) => {
-                this.updateAgentFontSize(e.target.value);
-                if (this.elements.appearanceAgentFontSizeValue) {
-                    this.elements.appearanceAgentFontSizeValue.textContent = e.target.value + 'px';
-                }
-            });
-        }
-        if (this.elements.appearanceCompanionFontSize) {
-            DOMUtils.addEventListener(this.elements.appearanceCompanionFontSize, 'input', (e) => {
-                this.updateCompanionFontSize(e.target.value);
-                if (this.elements.appearanceCompanionFontSizeValue) {
-                    this.elements.appearanceCompanionFontSizeValue.textContent = e.target.value + 'px';
-                }
-            });
-        }
-        // Appearance panel: theme selection
-        if (this.elements.appearanceThemeGallery) {
-            this.elements.appearanceThemeGallery.addEventListener('click', (e) => {
-                const themeOption = e.target.closest('.theme-option');
-                if (themeOption) {
-                    const theme = themeOption.dataset.theme;
-                    this.applyColorTheme(theme);
-                    localStorage.setItem('selectedColorTheme', theme);
-                    // Update active state in the gallery
-                    this.elements.appearanceThemeGallery.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
-                    themeOption.classList.add('active');
-                }
-            });
-        }
-        // Appearance panel: home background image upload
-        if (this.elements.homeBgFileInput) {
-            this.elements.homeBgFileInput.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                if (file.size > 5 * 1024 * 1024) {
-                    alert('Image size must be under 5 MB');
-                    e.target.value = '';
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    localStorage.setItem('homeBgImage', ev.target.result);
-                    this.applyHomeBgImage();
-                    this._syncHomeBgPreview();
-                };
-                reader.readAsDataURL(file);
-                e.target.value = '';
-            });
-        }
-        if (this.elements.homeBgRemoveBtn) {
-            this.elements.homeBgRemoveBtn.addEventListener('click', () => {
-                this.removeHomeBgImage();
-            });
-        }
-        // Home title & subtitle inputs
-        if (this.elements.homeTitleInput) {
-            this.elements.homeTitleInput.addEventListener('input', (e) => {
-                const val = e.target.value.trim();
-                const title = document.querySelector('.home-title');
-                if (title) title.textContent = val || i18n.t('home.defaultTitle');
-                if (val) {
-                    localStorage.setItem('homeTitle', val);
-                } else {
-                    localStorage.removeItem('homeTitle');
-                }
-            });
-        }
-        if (this.elements.homeSubtitleInput) {
-            this.elements.homeSubtitleInput.addEventListener('input', (e) => {
-                const val = e.target.value.trim();
-                const subtitle = document.querySelector('.home-subtitle');
-                if (subtitle) subtitle.textContent = val || i18n.t('home.defaultSubtitle');
-                if (val) {
-                    localStorage.setItem('homeSubtitle', val);
-                } else {
-                    localStorage.removeItem('homeSubtitle');
-                }
-            });
-        }
-        // Language selector
-        if (this.elements.languageSelect) {
-            this.elements.languageSelect.addEventListener('change', (e) => {
-                i18n.setLanguage(e.target.value);
-                // Re-apply custom title/subtitle or defaults
-                const savedTitle = localStorage.getItem('homeTitle');
-                const savedSubtitle = localStorage.getItem('homeSubtitle');
-                const titleEl = document.querySelector('.home-title');
-                const subtitleEl = document.querySelector('.home-subtitle');
-                if (titleEl && !savedTitle) titleEl.textContent = i18n.t('home.defaultTitle');
-                if (subtitleEl && !savedSubtitle) subtitleEl.textContent = i18n.t('home.defaultSubtitle');
-                // Re-render home cards for translated labels
-                this.renderHomeAgentCards();
-            });
-        }
-        // Streaming style and speed controls
-        if (this.elements.streamingStyleSelect) {
-            DOMUtils.addEventListener(this.elements.streamingStyleSelect, 'change', (e) => {
-                localStorage.setItem('streamingStyle', e.target.value);
-                console.log('Streaming style set to:', e.target.value);
-            });
-        }
-        if (this.elements.streamingSpeedSelect) {
-            DOMUtils.addEventListener(this.elements.streamingSpeedSelect, 'change', (e) => {
-                localStorage.setItem('streamingSpeed', e.target.value);
-                console.log('Streaming speed set to:', e.target.value);
-            });
-        }
-        if (this.elements.suggestedActionsPositionSelect) {
-            DOMUtils.addEventListener(this.elements.suggestedActionsPositionSelect, 'change', (e) => {
-                localStorage.setItem('suggestedActionsPosition', e.target.value);
-                console.log('Suggested actions position set to:', e.target.value);
-            });
-        }
-        if (this.elements.thinkingDotStyleSelect) {
-            DOMUtils.addEventListener(this.elements.thinkingDotStyleSelect, 'change', (e) => {
-                localStorage.setItem('thinkingDotStyle', e.target.value);
-                console.log('Thinking dot style set to:', e.target.value);
-            });
-        }
+        // Appearance side panel & display preferences (AppearanceController)
+        this.appearanceController.attachListeners();
 
         // Conversations button (toggle left panel)
         DOMUtils.addEventListener(this.elements.conversationsButton, 'click', () => {
@@ -2102,12 +981,7 @@ export class Application {
         return filters;
     }
     attachUXEnhancementListeners() {
-        // Message icon toggle
-        if (this.elements.messageIconToggle) {
-            DOMUtils.addEventListener(this.elements.messageIconToggle, 'change', (e) => {
-                this.toggleMessageIcons(e.target.checked);
-            });
-        }
+        // Handled centrally by AppearanceController.attachListeners()
     }
 
     /**
@@ -2115,36 +989,7 @@ export class Application {
      * @private
      */
     attachFileUploadListeners() {
-        // File selection
-        DOMUtils.addEventListener(this.elements.attachButton, 'click', () => {
-            this.elements.fileInput.click();
-        });
-
-        DOMUtils.addEventListener(this.elements.fileInput, 'change', (e) => {
-            this.handleFileSelection(e);
-        });
-
-        DOMUtils.addEventListener(this.elements.removeFileButton, 'click', () => {
-            this.removeAllSelectedFiles();
-        });
-
-        // Drag and drop
-        DOMUtils.addEventListener(this.elements.chatWindow, 'dragover', (e) => {
-            this.handleDragOver(e);
-        });
-
-        DOMUtils.addEventListener(this.elements.chatWindow, 'dragleave', (e) => {
-            this.handleDragLeave(e);
-        });
-
-        DOMUtils.addEventListener(this.elements.chatWindow, 'drop', (e) => {
-            this.handleFileDrop(e);
-        });
-
-        // Clipboard paste (image from screenshot / web copy)
-        DOMUtils.addEventListener(this.elements.userInput, 'paste', (e) => {
-            this.handlePasteImage(e);
-        });
+        this.fileUploadController.attachListeners();
     }
 
     /**
@@ -2206,26 +1051,33 @@ export class Application {
                 if (targetElement) {
                     targetElement.classList.add('active');
                 }
+
+                // Lazy-load AI Companion when user inspects TTS/STT or AI Companion settings
+                if (targetSection === 'ai-companion-section' || targetSection === 'tts-stt-section') {
+                    this.ensureAICompanion().then((companion) => {
+                        if (targetSection === 'ai-companion-section') {
+                            companion.renderRegisteredModelsTable();
+                        }
+                    }).catch((err) => console.error('Failed to lazy-load AI Companion for settings:', err));
+                }
             });
         });
 
         // AI Companion checkbox
         if (this.elements.enableLLMCheckbox) {
-            DOMUtils.addEventListener(this.elements.enableLLMCheckbox, 'change', (e) => {
-                this.toggleAICompanionSection(e.target.checked);
-                // Save the setting
-                localStorage.setItem('enableLLM', e.target.checked.toString());
-
-                // Update AI companion status immediately
-                if (this.aiCompanion) {
-                    if (e.target.checked) {
-                        this.aiCompanion.enable();
-                    } else {
-                        this.aiCompanion.disable();
-                    }
-                    // Update AI companion toggle visibility
-                    this.updateAICompanionToggleVisibility();
+            DOMUtils.addEventListener(this.elements.enableLLMCheckbox, 'change', async (e) => {
+                const enabled = e.target.checked;
+                localStorage.setItem('enableLLM', enabled.toString());
+                if (enabled) {
+                    const companion = await this.ensureAICompanion();
+                    companion.enable();
+                    this.toggleAICompanionSection(true);
+                } else if (this.aiCompanion) {
+                    this.aiCompanion.disable();
+                } else {
+                    this.applyInitialDisabledCompanionLayout();
                 }
+                this.updateAICompanionToggleVisibility();
             });
         }
 
@@ -2249,41 +1101,7 @@ export class Application {
         // ── Model Registration Form ──
         this._setupModelRegistrationHandlers();
 
-        // Streaming checkbox
-        if (this.elements.enableStreamingCheckbox) {
-            DOMUtils.addEventListener(this.elements.enableStreamingCheckbox, 'change', (e) => {
-                localStorage.setItem('enableStreaming', e.target.checked.toString());
-            });
-        }
 
-        // Side Browser checkbox
-        if (this.elements.enableSideBrowserCheckbox) {
-            DOMUtils.addEventListener(this.elements.enableSideBrowserCheckbox, 'change', (e) => {
-                localStorage.setItem('enableSideBrowser', e.target.checked.toString());
-            });
-        }
-
-        // Auto-open citations checkbox
-        if (this.elements.autoOpenCitationsCheckbox) {
-            DOMUtils.addEventListener(this.elements.autoOpenCitationsCheckbox, 'change', (e) => {
-                localStorage.setItem('autoOpenCitations', e.target.checked.toString());
-            });
-        }
-
-        // Open attachments in side browser checkbox
-        if (this.elements.openAttachmentsSideBrowserCheckbox) {
-            DOMUtils.addEventListener(this.elements.openAttachmentsSideBrowserCheckbox, 'change', (e) => {
-                localStorage.setItem('openAttachmentsSideBrowser', e.target.checked.toString());
-            });
-        }
-
-        // Full Width Messages checkbox
-        if (this.elements.fullWidthMessagesCheckbox) {
-            DOMUtils.addEventListener(this.elements.fullWidthMessagesCheckbox, 'change', (e) => {
-                localStorage.setItem('fullWidthMessages', e.target.checked.toString());
-                this.toggleFullWidthMessages(e.target.checked);
-            });
-        }
 
         // API provider selection
         if (this.elements.apiProviderSelect) {
@@ -2474,18 +1292,7 @@ export class Application {
             });
         }
 
-        // Font size controls
-        if (this.elements.appearanceAgentFontSize) {
-            DOMUtils.addEventListener(this.elements.appearanceAgentFontSize, 'input', (e) => {
-                this.updateAgentFontSize(e.target.value);
-            });
-        }
 
-        if (this.elements.appearanceCompanionFontSize) {
-            DOMUtils.addEventListener(this.elements.appearanceCompanionFontSize, 'input', (e) => {
-                this.updateCompanionFontSize(e.target.value);
-            });
-        }
 
         console.log('Setup modal event listeners attached');
     }
@@ -3006,6 +1813,7 @@ export class Application {
      * @returns {Promise} Promise that resolves when the message is processed
      */
     async sendMessageToAICompanion(messageText) {
+        await this.ensureAICompanion();
         if (!window.aiCompanion || !window.aiCompanion.isEnabled) {
             throw new Error('AI Companion is not available or enabled');
         }
@@ -3947,19 +2755,17 @@ export class Application {
     /**
      * Open Knowledge Hub modal
      */
-    openKnowledgeHub() {
+    async openKnowledgeHub() {
         try {
             console.log('Opening Knowledge Hub...');
-            const knowledgeHub = getKnowledgeHub();
+            const knowledgeHub = await this.ensureKnowledgeHub();
             knowledgeHub.showModal();
 
-            // Log the action
             this.loggingManager.info('ui', 'Knowledge Hub opened', {
                 timestamp: new Date().toISOString()
             });
         } catch (error) {
             console.error('Error opening Knowledge Hub:', error);
-            // Show error notification if available
             if (window.unifiedNotificationManager) {
                 window.unifiedNotificationManager.show('error', 'Failed to open Knowledge Hub. Please try again.');
             }
@@ -4376,109 +3182,9 @@ export class Application {
         }
     }
 
-    /**
-     * Toggle full width messages display
-     * @param {boolean} enabled - Whether to enable full width messages
-     */
-    toggleFullWidthMessages(enabled) {
-        const chatWindow = this.elements.chatWindow;
-        if (chatWindow) {
-            if (enabled) {
-                DOMUtils.addClass(chatWindow, 'full-width-messages');
-            } else {
-                DOMUtils.removeClass(chatWindow, 'full-width-messages');
-            }
-        }
-    }
-
-    /**
-     * Toggle the Appearance side panel
-     * @param {boolean} [forceState] - Optional force open/close
-     */
-    toggleAppearancePanel(forceState) {
-        const panel = this.elements.appearanceSidePanel;
-        if (!panel) return;
-
-        const isOpen = panel.classList.contains('open');
-        const shouldOpen = forceState !== undefined ? forceState : !isOpen;
-
-        if (shouldOpen) {
-            panel.classList.add('open');
-            this.elements.appearanceButton?.classList.add('active');
-            // Sync current settings into the panel
-            this.syncAppearancePanelState();
-        } else {
-            panel.classList.remove('open');
-            this.elements.appearanceButton?.classList.remove('active');
-        }
-    }
-
-    /**
-     * Sync current settings state into the Appearance side panel controls
-     * @private
-     */
-    syncAppearancePanelState() {
-        // Sync message icon toggle
-        if (this.elements.appearanceMessageIconToggle) {
-            this.elements.appearanceMessageIconToggle.checked = this.uiState.messageIconsEnabled;
-        }
-        if (this.elements.appearanceShowUserMessagesToggle) {
-            this.elements.appearanceShowUserMessagesToggle.checked = this.uiState.showUserMessages;
-        }
-        if (this.elements.appearanceShowMetricsToggle) {
-            this.elements.appearanceShowMetricsToggle.checked = this.uiState.showMetrics;
-        }
-        if (this.elements.appearanceAutoHideMetadataToggle) {
-            this.elements.appearanceAutoHideMetadataToggle.checked = this.uiState.autoHideMetadata;
-        }
-        if (this.elements.appearanceAutoHideSidebarToggle) {
-            this.elements.appearanceAutoHideSidebarToggle.checked = this.uiState.autoHideSidebar;
-        }
-        // Sync font sizes
-        const agentSize = localStorage.getItem('agentChatFontSize') || '15';
-        const companionSize = localStorage.getItem('companionChatFontSize') || '12';
-        if (this.elements.appearanceAgentFontSize) {
-            this.elements.appearanceAgentFontSize.value = agentSize;
-            if (this.elements.appearanceAgentFontSizeValue) this.elements.appearanceAgentFontSizeValue.textContent = agentSize + 'px';
-        }
-        if (this.elements.appearanceCompanionFontSize) {
-            this.elements.appearanceCompanionFontSize.value = companionSize;
-            if (this.elements.appearanceCompanionFontSizeValue) this.elements.appearanceCompanionFontSizeValue.textContent = companionSize + 'px';
-        }
-        // Sync theme selection
-        const savedTheme = localStorage.getItem('selectedColorTheme') || 'default';
-        if (this.elements.appearanceThemeGallery) {
-            this.elements.appearanceThemeGallery.querySelectorAll('.theme-option').forEach(opt => {
-                opt.classList.toggle('active', opt.dataset.theme === savedTheme);
-            });
-        }
-        // Sync streaming settings
-        if (this.elements.streamingStyleSelect) {
-            this.elements.streamingStyleSelect.value = localStorage.getItem('streamingStyle') || 'typewriter';
-        }
-        if (this.elements.streamingSpeedSelect) {
-            this.elements.streamingSpeedSelect.value = localStorage.getItem('streamingSpeed') || 'normal';
-        }
-        if (this.elements.suggestedActionsPositionSelect) {
-            this.elements.suggestedActionsPositionSelect.value = localStorage.getItem('suggestedActionsPosition') || 'aboveInput';
-        }
-        if (this.elements.thinkingDotStyleSelect) {
-            this.elements.thinkingDotStyleSelect.value = localStorage.getItem('thinkingDotStyle') || 'bounce';
-        }
-        // Sync home background image preview
-        this._syncHomeBgPreview();
-        // Sync home title & subtitle inputs
-        if (this.elements.homeTitleInput) {
-            this.elements.homeTitleInput.value = localStorage.getItem('homeTitle') || '';
-        }
-        if (this.elements.homeSubtitleInput) {
-            this.elements.homeSubtitleInput.value = localStorage.getItem('homeSubtitle') || '';
-        }
-        // Sync language selector
-        if (this.elements.languageSelect) {
-            this.elements.languageSelect.value = i18n.language;
-        }
-    }
+    toggleFullWidthMessages(enabled) { return this.appearanceController.toggleFullWidthMessages(enabled); }
+    toggleAppearancePanel(forceState) { return this.appearanceController.toggleAppearancePanel(forceState); }
+    syncAppearancePanelState() { return this.appearanceController.syncAppearancePanelState(); }
 
     /**
      * Hide setup modal
@@ -5077,18 +3783,17 @@ export class Application {
         }
 
         if (agentTitleEl && agentName) {
-            // Check if AI companion has set a custom title
-            const hasCustomTitle = aiCompanion &&
-                aiCompanion.currentConversationTitle &&
-                aiCompanion.currentConversationTitle !== 'Agent Conversation';
+            const companion = this.aiCompanion || window.aiCompanion;
+            const hasCustomTitle = companion &&
+                companion.currentConversationTitle &&
+                companion.currentConversationTitle !== 'Agent Conversation';
 
-            // Only update title if no custom AI-generated title exists
             if (!hasCustomTitle) {
                 const conversationTitle = `${agentName} Conversation`;
                 agentTitleEl.textContent = conversationTitle;
                 console.log('[Application] Set default title:', conversationTitle);
             } else {
-                console.log('[Application] Preserving AI-generated title:', aiCompanion.currentConversationTitle);
+                console.log('[Application] Preserving AI-generated title:', companion.currentConversationTitle);
             }
 
             // Update mobile title if in mobile layout
@@ -5116,10 +3821,10 @@ export class Application {
      * @param {boolean} enabled - Whether AI companion is enabled
      */
     toggleAICompanionSection(enabled) {
-        console.log('toggleAICompanionSection called with enabled:', enabled);
-        // Refresh the registered models table when section becomes visible
-        if (enabled && window.aiCompanion) {
-            window.aiCompanion.renderRegisteredModelsTable();
+        if (enabled) {
+            this.ensureAICompanion()
+                .then((companion) => companion.renderRegisteredModelsTable())
+                .catch((err) => console.error('Failed to load AI Companion for section:', err));
         }
     }
 
@@ -5373,7 +4078,8 @@ export class Application {
                     }
                     const reasoningCheckbox = document.getElementById('regDisableReasoning');
                     testConfig.reasoningDisabled = reasoningCheckbox?.checked || false;
-                    const result = await window.aiCompanion.testModelConnection(testConfig);
+                    const companion = await this.ensureAICompanion();
+                    const result = await companion.testModelConnection(testConfig);
                     if (result.ok && result.metrics) {
                         const m = result.metrics;
                         const fmtMs = (ms) => {
@@ -5385,9 +4091,8 @@ export class Application {
                         const ttftStr = fmtMs(m.ttft);
                         const ttltStr = fmtMs(m.ttlt);
                         const tpsStr = m.tokensPerSec > 0 ? `${m.tokensPerSec} tok/s` : 'N/A';
-                        // Build model ID to save metrics for registered/to-be-registered model
-                        const entry = window.aiCompanion._buildRegisteredModelEntry(testConfig);
-                        window.aiCompanion.saveModelTestMetrics(entry.id, m);
+                        const entry = companion._buildRegisteredModelEntry(testConfig);
+                        companion.saveModelTestMetrics(entry.id, m);
                         alert(`✅ Connection successful!\n\nPerformance:\n  TTFT: ${ttftStr}\n  TTLT: ${ttltStr}\n  Speed: ${tpsStr}\n  Tokens: ${m.outputTokens}`);
                     } else {
                         alert('❌ Connection failed. Check your settings.');
@@ -5415,12 +4120,13 @@ export class Application {
                 registerBtn.disabled = true;
                 registerBtn.textContent = isEditMode ? 'Saving...' : 'Registering...';
                 try {
+                    const companion = await this.ensureAICompanion();
                     if (isEditMode) {
-                        await window.aiCompanion.updateRegisteredModel(formState.editingModelId, config);
+                        await companion.updateRegisteredModel(formState.editingModelId, config);
                         closeForm();
                         alert('✅ Model updated successfully!');
                     } else {
-                        await window.aiCompanion.registerModel(config);
+                        await companion.registerModel(config);
                         closeForm();
                         alert('✅ Model registered successfully!');
                     }
@@ -5433,18 +4139,15 @@ export class Application {
             });
         }
 
-        window.addEventListener('editRegisteredModel', (e) => {
+        window.addEventListener('editRegisteredModel', async (e) => {
             const modelId = e.detail?.modelId;
-            if (!modelId || !window.aiCompanion) {
-                return;
-            }
-
-            const model = window.aiCompanion.getRegisteredModel(modelId);
+            if (!modelId) return;
+            const companion = await this.ensureAICompanion();
+            const model = companion.getRegisteredModel(modelId);
             if (!model) {
                 alert('Unable to load the selected model for editing.');
                 return;
             }
-
             openEditForm(model);
         });
 
@@ -6283,357 +4986,22 @@ export class Application {
         this.closeCitationPreview();
     }
 
-    // ── File handling ────────────────────────────────────────
+    // ── File Upload & Font Size delegations ──────────────────
 
-    /** Max upload size in bytes (DirectLine server hard limit) */
-    static MAX_FILE_SIZE = 4 * 1024 * 1024; // 4 MB
+    handleFileSelection(event) { return this.fileUploadController.handleFileSelection(event); }
+    removeSelectedFileAt(index) { return this.fileUploadController.removeSelectedFileAt(index); }
+    removeAllSelectedFiles() { return this.fileUploadController.removeAllSelectedFiles(); }
+    showFilePreview() { return this.fileUploadController.showFilePreview(); }
+    hideFilePreview() { return this.fileUploadController.hideFilePreview(); }
+    handleDragOver(event) { return this.fileUploadController.handleDragOver(event); }
+    handleDragLeave(event) { return this.fileUploadController.handleDragLeave(event); }
+    handleFileDrop(event) { return this.fileUploadController.handleFileDrop(event); }
+    handlePasteImage(event) { return this.fileUploadController.handlePasteImage(event); }
+    sendMessageWithFiles(text, files) { return this.fileUploadController.sendMessageWithFiles(text, files); }
 
-    /**
-     * Get a simple icon string for a file type
-     * @param {File} file
-     * @returns {string}
-     */
-    _fileTypeIcon(file) {
-        const ext = file.name.split('.').pop().toLowerCase();
-        if (['pdf'].includes(ext)) return '📄';
-        if (['doc', 'docx'].includes(ext)) return '📝';
-        if (['xls', 'xlsx'].includes(ext)) return '📊';
-        if (['ppt', 'pptx'].includes(ext)) return '📑';
-        if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return '🖼️';
-        if (['txt'].includes(ext)) return '📃';
-        return '📎';
-    }
-
-    handleFileSelection(event) {
-        const files = Array.from(event.target.files);
-        if (!files.length) return;
-
-        const rejected = [];
-        for (const file of files) {
-            if (file.size > Application.MAX_FILE_SIZE) {
-                rejected.push(file.name);
-            } else {
-                this.selectedFiles.push(file);
-            }
-        }
-
-        if (rejected.length) {
-            this.showErrorMessage(`File(s) too large (max 4 MB): ${rejected.join(', ')}`);
-        }
-
-        if (this.selectedFiles.length > 0) {
-            this.showFilePreview();
-        }
-
-        // Reset input so same files can be re-selected
-        event.target.value = '';
-    }
-
-    /**
-     * Remove a specific file by index
-     * @param {number} index
-     */
-    removeSelectedFileAt(index) {
-        this.selectedFiles.splice(index, 1);
-        if (this.selectedFiles.length === 0) {
-            this.hideFilePreview();
-        } else {
-            this.showFilePreview();
-        }
-    }
-
-    removeAllSelectedFiles() {
-        this.selectedFiles = [];
-        this.hideFilePreview();
-        if (this.elements.fileInput) this.elements.fileInput.value = '';
-    }
-
-    showFilePreview() {
-        if (!this.elements.filePreviewContainer) return;
-        const container = this.elements.filePreviewContainer;
-        const listEl = document.getElementById('filePreviewList');
-        if (!listEl) return;
-
-        listEl.innerHTML = '';
-        this.selectedFiles.forEach((file, idx) => {
-            const item = document.createElement('div');
-            item.className = 'file-preview-item';
-            item.innerHTML = `
-                <span class="file-type-icon">${this._fileTypeIcon(file)}</span>
-                <span class="file-preview-name" title="${Utils.escapeHtml(file.name)}">${Utils.escapeHtml(file.name)}</span>
-                <span class="file-preview-size">${Utils.formatBytes(file.size)}</span>
-            `;
-            const removeBtn = document.createElement('button');
-            removeBtn.className = 'file-preview-remove';
-            removeBtn.title = 'Remove';
-            removeBtn.textContent = '×';
-            removeBtn.addEventListener('click', () => this.removeSelectedFileAt(idx));
-            item.appendChild(removeBtn);
-            listEl.appendChild(item);
-        });
-
-        container.style.display = 'block';
-        if (this.elements.uploadProgressBar) this.elements.uploadProgressBar.style.display = 'none';
-    }
-
-    hideFilePreview() {
-        if (this.elements.filePreviewContainer) {
-            this.elements.filePreviewContainer.style.display = 'none';
-        }
-    }
-
-    handleDragOver(event) {
-        event.preventDefault();
-        if (this.elements.chatWindow) this.elements.chatWindow.classList.add('drag-over');
-    }
-
-    handleDragLeave(event) {
-        if (this.elements.chatWindow) this.elements.chatWindow.classList.remove('drag-over');
-    }
-
-    handleFileDrop(event) {
-        event.preventDefault();
-        if (this.elements.chatWindow) this.elements.chatWindow.classList.remove('drag-over');
-
-        const files = Array.from(event.dataTransfer?.files || []);
-        if (!files.length) return;
-
-        const rejected = [];
-        for (const file of files) {
-            if (file.size > Application.MAX_FILE_SIZE) {
-                rejected.push(file.name);
-            } else {
-                this.selectedFiles.push(file);
-            }
-        }
-
-        if (rejected.length) {
-            this.showErrorMessage(`File(s) too large (max 4 MB): ${rejected.join(', ')}`);
-        }
-
-        if (this.selectedFiles.length > 0) {
-            this.showFilePreview();
-        }
-    }
-
-    /**
-     * Handle paste event to extract images from clipboard
-     * @param {ClipboardEvent} event
-     */
-    handlePasteImage(event) {
-        const items = Array.from(event.clipboardData?.items || []);
-        const imageItems = items.filter(item => item.type.startsWith('image/'));
-
-        if (imageItems.length === 0) return; // Not an image paste — let default behavior proceed
-
-        event.preventDefault();
-
-        const rejected = [];
-        for (const item of imageItems) {
-            const blob = item.getAsFile();
-            if (!blob) continue;
-
-            if (blob.size > Application.MAX_FILE_SIZE) {
-                rejected.push('Pasted image');
-                continue;
-            }
-
-            const ext = blob.type.split('/')[1] || 'png';
-            const fileName = `pasted-image-${Date.now()}.${ext}`;
-            const file = new File([blob], fileName, { type: blob.type });
-            this.selectedFiles.push(file);
-        }
-
-        if (rejected.length) {
-            this.showErrorMessage('Pasted image too large (max 4 MB)');
-        }
-
-        if (this.selectedFiles.length > 0) {
-            this.showFilePreview();
-        }
-    }
-
-    /**
-     * Show upload progress UI
-     * @param {number} percent 0-100
-     * @param {string} statusText
-     */
-    _showUploadProgress(percent, statusText) {
-        if (this.elements.uploadProgressBar) {
-            this.elements.uploadProgressBar.style.display = 'flex';
-        }
-        if (this.elements.uploadProgressFill) {
-            this.elements.uploadProgressFill.style.width = `${percent}%`;
-        }
-        if (this.elements.uploadProgressText) {
-            this.elements.uploadProgressText.textContent = statusText || `${Math.round(percent)}%`;
-        }
-    }
-
-    _hideUploadProgress() {
-        if (this.elements.uploadProgressBar) {
-            this.elements.uploadProgressBar.style.display = 'none';
-        }
-    }
-
-    /**
-     * Send message with file attachments via DirectLine REST upload endpoint.
-     * Uses the proven XHR direct-File approach that works with Copilot Studio.
-     * @param {string} text - Message text
-     * @param {File[]} files - Files to upload
-     * @returns {Promise}
-     */
-    async sendMessageWithFiles(text, files) {
-        console.log('Sending message with', files.length, 'file(s)');
-
-        const label = files.length === 1
-            ? `Uploading: ${files[0].name}`
-            : `Uploading 0/${files.length}...`;
-        this._showUploadProgress(0, label);
-        this.elements.sendButton.disabled = true;
-
-        try {
-            await this.getConnectorForAgent().sendMessageWithFiles(text, files, (progress) => {
-                const percent = Math.round(progress * 100);
-                const currentFile = Math.min(Math.floor(progress * files.length) + 1, files.length);
-                const progressLabel = files.length === 1
-                    ? `Uploading: ${files[0].name} ${percent}%`
-                    : `Uploading ${currentFile}/${files.length}... ${percent}%`;
-                this._showUploadProgress(percent, progressLabel);
-            });
-            this._showUploadProgress(100, 'Sent');
-            setTimeout(() => this._hideUploadProgress(), 1500);
-        } catch (error) {
-            console.error('File upload failed:', error);
-            this._hideUploadProgress();
-            this.showErrorMessage('Failed to upload file: ' + (error.message || 'Unknown error'));
-        } finally {
-            this.elements.sendButton.disabled = false;
-        }
-    }
-
-    /**
-     * Update agent chat font size
-     * @param {string} size - Font size in pixels
-     */
-    updateAgentFontSize(size) {
-        const fontSize = `${size}px`;
-        document.documentElement.style.setProperty('--agent-chat-font-size', fontSize);
-
-        // Update the display value
-        if (this.elements.appearanceAgentFontSizeValue) {
-            this.elements.appearanceAgentFontSizeValue.textContent = fontSize;
-        }
-
-        // Force refresh of existing agent messages by triggering reflow
-        this.refreshAgentMessageStyles(fontSize);
-
-        // Save to localStorage
-        localStorage.setItem('agentChatFontSize', size);
-        console.log('Agent chat font size updated to:', fontSize);
-    }
-
-    /**
-     * Update AI companion chat font size
-     * @param {string} size - Font size in pixels
-     */
-    updateCompanionFontSize(size) {
-        const fontSize = `${size}px`;
-        document.documentElement.style.setProperty('--companion-chat-font-size', fontSize);
-
-        // Update the display value
-        if (this.elements.appearanceCompanionFontSizeValue) {
-            this.elements.appearanceCompanionFontSizeValue.textContent = fontSize;
-        }
-
-        // Force refresh of existing companion messages
-        this.refreshCompanionMessageStyles(fontSize);
-
-        // Save to localStorage
-        localStorage.setItem('companionChatFontSize', size);
-        console.log('AI companion chat font size updated to:', fontSize);
-    }
-
-    /**
-     * Force refresh of existing agent message styles
-     * @param {string} fontSize - New font size
-     * @private
-     */
-    refreshAgentMessageStyles(fontSize) {
-        // Update main chat window agent messages
-        const chatWindow = DOMUtils.getElementById('chatWindow');
-        if (chatWindow) {
-            // Target all message content that uses --agent-chat-font-size variable
-            const agentMessages = chatWindow.querySelectorAll(
-                '.botMessage .messageContent, ' +
-                '.userMessage .messageContent, ' +
-                '.full-width-messages .botMessage .messageContent, ' +
-                '.companion-response .messageContent, ' +
-                '.full-width-messages .companion-response .messageContent, ' +
-                '.messageText'
-            );
-            agentMessages.forEach(messageContent => {
-                // Temporarily set the font-size directly to force immediate update
-                const originalFontSize = messageContent.style.fontSize;
-                messageContent.style.fontSize = fontSize;
-
-                // After a brief moment, remove the inline style to let CSS variable take over
-                requestAnimationFrame(() => {
-                    messageContent.style.fontSize = originalFontSize || '';
-                });
-            });
-        }
-        console.log('Refreshed agent message styles with font size:', fontSize);
-    }
-
-    /**
-     * Force refresh of existing companion message styles
-     * @param {string} fontSize - New font size
-     * @private
-     */
-    refreshCompanionMessageStyles(fontSize) {
-        // Update companion chat window messages
-        const llmChatWindow = DOMUtils.getElementById('llmChatWindow');
-        if (llmChatWindow) {
-            const companionMessages = llmChatWindow.querySelectorAll('.messageContent, .messageText');
-            companionMessages.forEach(messageContent => {
-                // Temporarily set the font-size directly to force immediate update
-                const originalFontSize = messageContent.style.fontSize;
-                messageContent.style.fontSize = fontSize;
-
-                // After a brief moment, remove the inline style to let CSS variable take over
-                requestAnimationFrame(() => {
-                    messageContent.style.fontSize = originalFontSize || '';
-                });
-            });
-        }
-        console.log('Refreshed companion message styles with font size:', fontSize);
-    }
-
-    /**
-     * Load saved font size settings
-     * @private
-     */
-    loadFontSizeSettings() {
-        // Load agent chat font size
-        const savedAgentSize = localStorage.getItem('agentChatFontSize') || '15';
-        if (this.elements.appearanceAgentFontSize) {
-            this.elements.appearanceAgentFontSize.value = savedAgentSize;
-            this.updateAgentFontSize(savedAgentSize);
-        } else {
-            // Still apply the CSS variable even if the slider isn't in DOM yet
-            document.documentElement.style.setProperty('--agent-chat-font-size', savedAgentSize + 'px');
-        }
-
-        // Load companion chat font size
-        const savedCompanionSize = localStorage.getItem('companionChatFontSize') || '12';
-        if (this.elements.appearanceCompanionFontSize) {
-            this.elements.appearanceCompanionFontSize.value = savedCompanionSize;
-            this.updateCompanionFontSize(savedCompanionSize);
-        } else {
-            document.documentElement.style.setProperty('--companion-chat-font-size', savedCompanionSize + 'px');
-        }
-    }
+    updateAgentFontSize(size) { return this.appearanceController.updateAgentFontSize(size); }
+    updateCompanionFontSize(size) { return this.appearanceController.updateCompanionFontSize(size); }
+    loadFontSizeSettings() { return this.appearanceController.loadFontSizeSettings(); }
 
     /**
      * Get application state
@@ -6700,457 +5068,32 @@ export class Application {
 
 
 
-    /**
-     * Setup color theme selection
-     * @private
-     */
-    setupColorThemeSelection() {
-        console.log('Setting up color theme selection...');
+    // ── Theme & Layout delegations (implemented in AppearanceController) ──
 
-        // Get all theme option elements
-        const themeOptions = document.querySelectorAll('.theme-option');
-        console.log('Found theme options:', themeOptions.length);
-
-        themeOptions.forEach(option => {
-            DOMUtils.addEventListener(option, 'click', () => {
-                const themeName = option.getAttribute('data-theme');
-                console.log('Theme option clicked:', themeName);
-                this.selectColorTheme(themeName);
-            });
-        });
-
-        // Update UI selection to reflect current theme (theme already loaded during app init)
-        if (themeOptions.length > 0) {
-            this.updateThemeUISelection();
-        }
-
-        console.log('Color theme selection setup complete');
-    }
+    setupColorThemeSelection() { return this.appearanceController.setupColorThemeSelection(); }
+    selectColorTheme(themeName) { return this.appearanceController.selectColorTheme(themeName); }
+    applyColorTheme(themeName) { return this.appearanceController.applyColorTheme(themeName); }
+    loadColorThemeSetting() { return this.appearanceController.loadColorThemeSetting(); }
+    applyHomeBgImage() { return this.appearanceController.applyHomeBgImage(); }
+    removeHomeBgImage() { return this.appearanceController.removeHomeBgImage(); }
+    _syncHomeBgPreview() { return this.appearanceController.syncHomeBgPreview(); }
+    updateThemeUISelection() { return this.appearanceController.updateThemeUISelection(); }
+    getCurrentTheme() { return this.appearanceController.getCurrentTheme(); }
+    isThemeActive(themeName) { return this.appearanceController.isThemeActive(themeName); }
+    toggleMessageIcons(enabled) { return this.appearanceController.toggleMessageIcons(enabled); }
+    toggleUserMessagesVisibility(enabled) { return this.appearanceController.toggleUserMessagesVisibility(enabled); }
+    toggleMetricsVisibility(enabled) { return this.appearanceController.toggleMetricsVisibility(enabled); }
+    toggleAutoHideMetadata(enabled) { return this.appearanceController.toggleAutoHideMetadata(enabled); }
+    toggleAutoHideSidebar(enabled) { return this.appearanceController.toggleAutoHideSidebar(enabled); }
+    toggleLeftPanel(collapsed) { return this.appearanceController.toggleLeftPanel(collapsed); }
+    updateSideCommandBarState() { return this.appearanceController.updateSideCommandBarState(); }
+    loadUIState() { return this.appearanceController.loadUIState(); }
 
     /**
-     * Select a color theme
-     * @param {string} themeName - The name of the theme selected
+     * Return the canonical single message renderer instance
      */
-    selectColorTheme(themeName) {
-        console.log('Selecting color theme:', themeName);
-
-        // Update visual selection
-        const themeOptions = document.querySelectorAll('.theme-option');
-        themeOptions.forEach(option => {
-            option.classList.remove('selected');
-            if (option.getAttribute('data-theme') === themeName) {
-                option.classList.add('selected');
-            }
-        });
-
-        // Apply theme immediately
-        this.applyColorTheme(themeName);
-
-        // Save selection to localStorage
-        localStorage.setItem('selectedColorTheme', themeName);
-
-        // Store as current theme in application state
-        this.state.currentTheme = themeName;
-
-        console.log('Color theme selected and applied:', themeName);
-    }
-
-    /**
-     * Apply color theme to the interface
-     * @param {string} themeName - The name of the theme to apply
-     */
-    applyColorTheme(themeName) {
-        const themeGradients = {
-            'default': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            'ocean': 'linear-gradient(135deg, #2E86AB 0%, #A23B72 100%)',
-            'sunset': 'linear-gradient(135deg, #F18701 0%, #F35B04 100%)',
-            'forest': 'linear-gradient(135deg, #134E5E 0%, #71B280 100%)',
-            'cosmic': 'linear-gradient(135deg, #434343 0%, #000000 100%)',
-            'aurora': 'linear-gradient(135deg, #00C9FF 0%, #92FE9D 100%)',
-            'minimal': 'linear-gradient(135deg, #f7f7f7 0%, #e0e0e0 100%)',
-            'dark': 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)'
-        };
-
-        const gradient = themeGradients[themeName] || themeGradients['default'];
-
-        // Update CSS custom property
-        document.documentElement.style.setProperty('--theme-background', gradient);
-
-        console.log('Applied theme:', themeName, 'with gradient:', gradient);
-    }
-
-    /**
-     * Load saved color theme setting
-     * @private
-     */
-    loadColorThemeSetting() {
-        console.log('Loading color theme setting...');
-
-        const savedTheme = localStorage.getItem('selectedColorTheme') || 'default';
-        console.log('Saved color theme:', savedTheme);
-
-        // Store current theme in application state
-        this.state.currentTheme = savedTheme;
-
-        // Update UI selection
-        const themeOptions = document.querySelectorAll('.theme-option');
-        themeOptions.forEach(option => {
-            option.classList.remove('selected');
-            if (option.getAttribute('data-theme') === savedTheme) {
-                option.classList.add('selected');
-            }
-        });
-
-        // Apply the theme immediately
-        this.applyColorTheme(savedTheme);
-
-        // Apply saved background image
-        this.applyHomeBgImage();
-
-        console.log('Color theme setting loaded and applied:', savedTheme);
-    }
-
-    /**
-     * Apply home background image from localStorage
-     */
-    applyHomeBgImage() {
-        const homePage = document.getElementById('homePage');
-        if (!homePage) return;
-
-        const imageData = localStorage.getItem('homeBgImage');
-        let bgLayer = homePage.querySelector('.home-bg-image');
-
-        if (imageData) {
-            if (!bgLayer) {
-                bgLayer = document.createElement('div');
-                bgLayer.className = 'home-bg-image';
-                homePage.prepend(bgLayer);
-            }
-            bgLayer.style.backgroundImage = `url(${imageData})`;
-            homePage.classList.add('has-bg-image');
-        } else {
-            if (bgLayer) bgLayer.remove();
-            homePage.classList.remove('has-bg-image');
-        }
-    }
-
-    /**
-     * Remove home background image
-     */
-    removeHomeBgImage() {
-        localStorage.removeItem('homeBgImage');
-        this.applyHomeBgImage();
-        this._syncHomeBgPreview();
-    }
-
-    /**
-     * Sync background image preview in Appearance panel
-     */
-    _syncHomeBgPreview() {
-        const preview = document.getElementById('homeBgPreview');
-        const removeBtn = document.getElementById('homeBgRemoveBtn');
-        if (!preview) return;
-
-        const imageData = localStorage.getItem('homeBgImage');
-        if (imageData) {
-            preview.innerHTML = '';
-            const img = document.createElement('img');
-            img.src = imageData;
-            img.alt = 'Background preview';
-            preview.appendChild(img);
-            if (removeBtn) removeBtn.style.display = '';
-        } else {
-            preview.innerHTML = '<span class="home-bg-placeholder">No image selected</span>';
-            if (removeBtn) removeBtn.style.display = 'none';
-        }
-    }
-
-    /**
-     * Update theme UI selection to reflect current theme (without reloading theme)
-     * @private
-     */
-    updateThemeUISelection() {
-        const currentTheme = this.getCurrentTheme();
-        console.log('Updating theme UI selection for:', currentTheme);
-
-        // Update visual selection in theme options
-        const themeOptions = document.querySelectorAll('.theme-option');
-        themeOptions.forEach(option => {
-            option.classList.remove('selected');
-            if (option.getAttribute('data-theme') === currentTheme) {
-                option.classList.add('selected');
-            }
-        });
-
-        console.log('Theme UI selection updated');
-    }
-
-    /**
-     * Get the current active theme
-     * @returns {string} The current theme name
-     */
-    getCurrentTheme() {
-        return this.state.currentTheme || 'default';
-    }
-
-    /**
-     * Check if a specific theme is currently active
-     * @param {string} themeName - The theme name to check
-     * @returns {boolean} True if the theme is currently active
-     */
-    isThemeActive(themeName) {
-        return this.getCurrentTheme() === themeName;
-    }
-
-    /**
-     * Toggle message icons visibility
-     * @param {boolean} enabled - Whether to show message icons
-     */
-    toggleMessageIcons(enabled) {
-        this.uiState.messageIconsEnabled = enabled;
-        localStorage.setItem('messageIconsEnabled', enabled.toString());
-
-        // Apply to all message icons immediately
-        const allIcons = document.querySelectorAll('.messageIcon');
-        allIcons.forEach(icon => {
-            icon.style.display = enabled ? '' : 'none';
-        });
-
-        // Update checkbox state if settings panel is open
-        const iconToggle = document.getElementById('messageIconToggle');
-        if (iconToggle) {
-            iconToggle.checked = enabled;
-        }
-
-        console.log('Message icons', enabled ? 'enabled' : 'disabled');
-    }
-
-    /**
-     * Toggle visibility of user messages
-     * @param {boolean} enabled
-     */
-    toggleUserMessagesVisibility(enabled) {
-        this.uiState.showUserMessages = enabled;
-        localStorage.setItem('appearanceShowUserMessages', enabled.toString());
-
-        document.body.classList.toggle('hide-user-messages', !enabled);
-
-        if (this.elements.appearanceShowUserMessagesToggle) {
-            this.elements.appearanceShowUserMessagesToggle.checked = enabled;
-        }
-
-        console.log('User messages', enabled ? 'shown' : 'hidden');
-    }
-
-    /**
-     * Toggle visibility of metric information
-     * @param {boolean} enabled
-     */
-    toggleMetricsVisibility(enabled) {
-        this.uiState.showMetrics = enabled;
-        localStorage.setItem('appearanceShowMetrics', enabled.toString());
-
-        document.body.classList.toggle('hide-metrics', !enabled);
-
-        if (this.elements.appearanceShowMetricsToggle) {
-            this.elements.appearanceShowMetricsToggle.checked = enabled;
-        }
-
-        console.log('Metric information', enabled ? 'shown' : 'hidden');
-    }
-
-    /**
-     * Toggle auto-hide metadata behavior
-     * @param {boolean} enabled - true = metadata hidden by default, hover to show
-     */
-    toggleAutoHideMetadata(enabled) {
-        this.uiState.autoHideMetadata = enabled;
-        localStorage.setItem('appearanceAutoHideMetadata', enabled.toString());
-
-        document.body.classList.toggle('auto-hide-metadata', enabled);
-
-        if (this.elements.appearanceAutoHideMetadataToggle) {
-            this.elements.appearanceAutoHideMetadataToggle.checked = enabled;
-        }
-
-        console.log('Auto hide metadata', enabled ? 'on' : 'off');
-    }
-
-    /**
-     * Toggle auto-hide sidebar
-     * @param {boolean} enabled
-     */
-    toggleAutoHideSidebar(enabled) {
-        this.uiState.autoHideSidebar = enabled;
-        localStorage.setItem('appearanceAutoHideSidebar', enabled.toString());
-
-        document.body.classList.toggle('auto-hide-sidebar', enabled);
-
-        if (this.elements.appearanceAutoHideSidebarToggle) {
-            this.elements.appearanceAutoHideSidebarToggle.checked = enabled;
-        }
-    }
-
-    /**
-     * Toggle left panel collapsed state
-     * @param {boolean} collapsed - Whether to collapse the panel
-     */
-    toggleLeftPanel(collapsed) {
-        this.uiState.leftPanelCollapsed = collapsed;
-        localStorage.setItem('leftPanelCollapsed', collapsed.toString());
-
-        const body = document.body;
-
-        if (body) {
-            if (collapsed) {
-                DOMUtils.addClass(body, 'leftPanelCollapsed');
-            } else {
-                DOMUtils.removeClass(body, 'leftPanelCollapsed');
-            }
-        }
-
-        // Update side command bar state
-        this.updateSideCommandBarState();
-
-        console.log('Left panel', collapsed ? 'collapsed' : 'expanded');
-    }
-
-    /**
-     * Update side command bar button states
-     * @private
-     */
-    updateSideCommandBarState() {
-        const conversationsBtn = this.elements.conversationsButton;
-        if (conversationsBtn) {
-            if (this.uiState.leftPanelCollapsed) {
-                DOMUtils.removeClass(conversationsBtn, 'active');
-            } else {
-                DOMUtils.addClass(conversationsBtn, 'active');
-            }
-        }
-    }
-
-    /**
-     * Load and apply UI state from localStorage
-     */
-    loadUIState() {
-        // Apply left panel state
-        this.toggleLeftPanel(this.uiState.leftPanelCollapsed);
-
-        // Apply message icons state
-        this.toggleMessageIcons(this.uiState.messageIconsEnabled);
-        this.toggleUserMessagesVisibility(this.uiState.showUserMessages);
-        this.toggleMetricsVisibility(this.uiState.showMetrics);
-        this.toggleAutoHideMetadata(this.uiState.autoHideMetadata);
-
-        // Apply auto-hide sidebar state
-        this.toggleAutoHideSidebar(this.uiState.autoHideSidebar);
-
-        // Apply full-width messages state from localStorage
-        const fullWidthEnabled = localStorage.getItem('fullWidthMessages') === 'true';
-        this.toggleFullWidthMessages(fullWidthEnabled);
-
-        // Load and apply color theme early (before settings modal is opened)
-        this.loadColorThemeSetting();
-
-        // Apply i18n translations and sync language selector
-        i18n.applyToDOM();
-        if (this.elements.languageSelect) {
-            this.elements.languageSelect.value = i18n.language;
-        }
-
-        // Apply saved home title & subtitle
-        const savedTitle = localStorage.getItem('homeTitle');
-        const savedSubtitle = localStorage.getItem('homeSubtitle');
-        if (savedTitle) {
-            const titleEl = document.querySelector('.home-title');
-            if (titleEl) titleEl.textContent = savedTitle;
-        }
-        if (savedSubtitle) {
-            const subtitleEl = document.querySelector('.home-subtitle');
-            if (subtitleEl) subtitleEl.textContent = savedSubtitle;
-        }
-
-        // Initialize side command bar state
-        this.updateSideCommandBarState();
-
-        // Apply companion model visibility
-        const showCompanion = localStorage.getItem('showCompanionModel') !== 'false';
-        const companionPanel = document.getElementById('companionStatusPanel');
-        if (companionPanel) companionPanel.style.display = showCompanion ? '' : 'none';
-
-        // Restore Appearance panel checkbox states
-        if (this.elements.enableStreamingCheckbox) {
-            this.elements.enableStreamingCheckbox.checked = localStorage.getItem('enableStreaming') === 'true';
-        }
-        if (this.elements.enableSideBrowserCheckbox) {
-            const sideBrowserSetting = localStorage.getItem('enableSideBrowser');
-            this.elements.enableSideBrowserCheckbox.checked = sideBrowserSetting === null ? true : sideBrowserSetting === 'true';
-            if (sideBrowserSetting === null) localStorage.setItem('enableSideBrowser', 'true');
-        }
-        if (this.elements.autoOpenCitationsCheckbox) {
-            this.elements.autoOpenCitationsCheckbox.checked = localStorage.getItem('autoOpenCitations') === 'true';
-        }
-        if (this.elements.openAttachmentsSideBrowserCheckbox) {
-            this.elements.openAttachmentsSideBrowserCheckbox.checked = localStorage.getItem('openAttachmentsSideBrowser') === 'true';
-        }
-        if (this.elements.fullWidthMessagesCheckbox) {
-            this.elements.fullWidthMessagesCheckbox.checked = fullWidthEnabled;
-        }
-        if (this.elements.appearanceMessageIconToggle) {
-            this.elements.appearanceMessageIconToggle.checked = this.uiState.messageIconsEnabled;
-        }
-        if (this.elements.appearanceShowUserMessagesToggle) {
-            this.elements.appearanceShowUserMessagesToggle.checked = this.uiState.showUserMessages;
-        }
-        if (this.elements.appearanceShowMetricsToggle) {
-            this.elements.appearanceShowMetricsToggle.checked = this.uiState.showMetrics;
-        }
-        if (this.elements.appearanceAutoHideMetadataToggle) {
-            this.elements.appearanceAutoHideMetadataToggle.checked = this.uiState.autoHideMetadata;
-        }
-        if (this.elements.appearanceAutoHideSidebarToggle) {
-            this.elements.appearanceAutoHideSidebarToggle.checked = this.uiState.autoHideSidebar;
-        }
-    }
-
-    /**
-     * Get the unified message API for external use
-     * @returns {Object|null} The unified message API or null if not initialized
-     */
-    getUnifiedMessageAPI() {
-        return this.unifiedMessageAPI || null;
-    }
-
-    /**
-     * Get the message integration system
-     * @returns {MessageIntegration|null} The message integration system or null if not initialized
-     */
-    getMessageIntegration() {
-        return this.messageIntegration || null;
-    }
-
-    /**
-     * Switch between unified and legacy message systems
-     * @param {boolean} useUnified - Whether to use the unified system
-     */
-    setUnifiedMessageMode(useUnified) {
-        if (this.messageIntegration) {
-            this.messageIntegration.setMigrationMode(!useUnified);
-            this.loggingManager.info('system', `Switched to ${useUnified ? 'unified' : 'legacy'} message system`);
-        }
-    }
-
-    /**
-     * Enable or disable professional message mode
-     * @param {boolean} enabled - Whether to enable professional mode
-     */
-    setProfessionalMessageMode(enabled) {
-        if (this.messageIntegration) {
-            this.messageIntegration.setProfessionalMode(enabled);
-            this.state.professionalMode = enabled;
-            this.loggingManager.info('system', `Professional message mode ${enabled ? 'enabled' : 'disabled'}`);
-        }
+    getMessageRenderer() {
+        return messageRenderer;
     }
 
     /**

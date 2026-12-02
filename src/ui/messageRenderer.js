@@ -63,6 +63,11 @@ export class MessageRenderer {
         // Debug markdown libraries on initialization
         this.debugMarkdownLibraries();
 
+        // Initialize global Adaptive Card modal on renderer creation
+        if (globalAdaptiveCardModal && typeof globalAdaptiveCardModal.init === 'function') {
+            globalAdaptiveCardModal.init();
+        }
+
         // Initialize side browser immediately
         this.initializeSideBrowser();
 
@@ -195,25 +200,7 @@ export class MessageRenderer {
      * @private
      */
     cleanTextForSpeech(text) {
-        return text
-            .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold markdown
-            .replace(/\*(.*?)\*/g, '$1')     // Remove italic markdown
-            .replace(/`(.*?)`/g, '$1')       // Remove code markdown
-            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert links to text
-            .replace(/#{1,6}\s*/g, '')       // Remove heading markers
-            .replace(/^\s*[-*+]\s+/gm, '')   // Remove list markers
-            .replace(/^\s*\d+\.\s+/gm, '')   // Remove numbered list markers
-            // Remove standalone URLs (http/https/ftp)
-            .replace(/https?:\/\/[^\s<>"{}|\\^`\[\]]+/gi, '')
-            .replace(/ftp:\/\/[^\s<>"{}|\\^`\[\]]+/gi, '')
-            // Remove www URLs
-            .replace(/www\.[^\s<>"{}|\\^`\[\]]+/gi, '')
-            // Remove email addresses
-            .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi, '')
-            .replace(/\n{2,}/g, '. ')        // Convert multiple newlines to periods
-            .replace(/\n/g, ' ')             // Convert single newlines to spaces
-            .replace(/\s{2,}/g, ' ')         // Normalize multiple spaces
-            .trim();
+        return Utils.cleanTextForSpeech(text);
     }
 
     /**
@@ -1318,7 +1305,10 @@ export class MessageRenderer {
 
         // Add full-width styling for AI companion responses
         if (isCompanionResponse) {
-            className += ' companion-response';
+            className += ' companion-response llmMessage';
+        }
+        if (activity.metadata?.variant === 'error' || activity.from?.role === 'error') {
+            className += ' errorMessage';
         }
 
         // Add special class for user messages when AI companion is active
@@ -1339,24 +1329,20 @@ export class MessageRenderer {
     }
 
     /**
-     * Check if this is an AI companion response that should use full-width display
-     * @param {Object} activity - DirectLine activity
+     * Check if this is an AI companion response that should use companion styling
+     * @param {Object} activity - DirectLine or companion activity
      * @returns {boolean} True if this is a companion response
      * @private
      */
     isCompanionResponse(activity) {
-        // Check if this is a bot message (not user)
         if (!activity.from || activity.from.id === 'user') {
             return false;
         }
-
-        // Determine if we're rendering to the AI Companion chat window (right panel)
-        // The AI Companion uses llmChatWindow, while Agent Chat uses chatWindow
+        if (activity.from.id === 'ai-companion' || activity.channelData?.source === 'ai-companion' || activity.metadata?.source === 'AI Companion') {
+            return true;
+        }
         const currentWindowId = this.getCurrentWindowId();
-        const isInCompanionWindow = currentWindowId === 'llmChatWindow';
-
-        // Only apply companion styling if we're in the AI Companion window
-        return isInCompanionWindow;
+        return currentWindowId === 'llmChatWindow';
     }    /**
      * Create message icon
      * @param {boolean} isUser - Whether message is from user
@@ -2619,19 +2605,25 @@ export class MessageRenderer {
                 className: 'message-metadata'
             });
 
-            // Calculate time spent only for assistant messages
+            // Calculate time spent only for agent messages (companion messages track tokens separately)
+            const isCompanion = this.isCompanionResponse(activity || {});
             const messageTime = activity?.timestamp ? new Date(activity.timestamp) : new Date();
-            const timeSpent = 'Response time: ' + this.calculateTimeSpent(activity, streamingStartTime);
+            const timeSpent = isCompanion ? null : ('Response time: ' + this.calculateTimeSpent(activity, streamingStartTime));
 
             const timeSpan = DOMUtils.createElement('span', {
                 className: 'metadata-time'
             }, messageTime.toLocaleTimeString());
 
+            const sourceLabel = activity?.metadata?.source || (isCompanion ? 'AI Companion' : 'Copilot Studio');
             const sourceSpan = DOMUtils.createElement('span', {
                 className: 'metadata-source'
-            }, 'Copilot Studio');
+            }, sourceLabel);
 
             metadata.appendChild(timeSpan);
+            if (isCompanion) {
+                metadata.appendChild(DOMUtils.createElement('span', { className: 'metadata-separator' }, ' • '));
+                metadata.appendChild(sourceSpan);
+            }
 
             // Show response time for assistant messages
             if (timeSpent) {
@@ -3785,6 +3777,35 @@ export class MessageRenderer {
         }
         this.clearSuggestedActions();
         this.clearMessageQueue(); // Clear queue and streaming state
+    }
+
+    /**
+     * Render an AI Companion message through the single canonical MessageRenderer
+     * @param {string} sender - 'user' | 'assistant' | 'thinking' | 'error' | 'info' | 'warning'
+     * @param {string} content - Markdown or plain text content
+     * @param {Object} [options] - Optional metadata overrides
+     */
+    async renderCompanionMessage(sender, content, options = {}) {
+        const isUser = sender === 'user';
+        const isThinking = sender === 'thinking';
+        const isError = sender === 'error';
+        const sourceLabel = options.source || (isThinking ? 'AI Companion (Thinking)' : 'AI Companion');
+        const activity = {
+            id: options.id || Utils.generateId('companion-msg'),
+            type: 'message',
+            from: isUser
+                ? { id: 'user', name: 'User', role: 'user' }
+                : { id: 'ai-companion', name: sourceLabel, role: isError ? 'error' : 'bot' },
+            text: content || '',
+            timestamp: options.timestamp || new Date().toISOString(),
+            channelData: { source: 'ai-companion', sender },
+            metadata: {
+                source: sourceLabel,
+                variant: sender,
+                ...options.metadata
+            }
+        };
+        return this.renderCompleteMessageDirect(activity);
     }
 
     /**

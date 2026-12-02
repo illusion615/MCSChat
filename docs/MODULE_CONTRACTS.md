@@ -1,0 +1,62 @@
+# MCSChat 模块与接口契约（详细设计）
+
+本文档定义 MCSChat 当前生效的核心模块职责、跨组件调用契约、浏览器持久化结构与异常降级语义。
+
+## 领域数据结构与持久化 Schema
+
+浏览器侧状态分别存放于加密键值库与普通本地键值库，网关侧状态存放于本机原子状态目录：
+
+| 存储位置 | 键名或路径 | 结构契约与用途 |
+|---|---|---|
+| 浏览器加密存储 | `agents` / `{provider}ApiKey` | 保存多类型智能体配置字典（含连接凭据、初始化参数列表、直连四元组或嵌入网页地址）及各评测模型访问密钥。 |
+| 浏览器本地存储 | `homeCardOrder` / `agentStats_{id}` | 记录智能体主页卡片自定义排序数组，以及单智能体的累计会话数、消息数、总交互时长与最近活跃时间戳。 |
+| 浏览器本地存储 | `selectedColorTheme` / `agentChatFontSize` / `companionChatFontSize` | 保存当前激活的主题标识、智能体与伴侣消息字号数值，以及用户消息显隐、指标显隐、侧栏自动折叠和界面语种。 |
+| 浏览器本地存储 | `enableLLM` / `speechAutoSpeak` / `speechVoiceInput` | 控制启动阶段是否自动按需加载伴侣分析与语音子系统；三项均为关闭态时主控制器跳过伴侣模块导入。 |
+| 浏览器本地存储 | `aiCompanion_registeredModels` / `knowledgeHub_documents` | 分别记录已注册大模型元数据列表（含连接测速指标）与本地知识库文档分页解析缓存。 |
+| 本机网关状态目录 | `gateway/.local-state/` | 以认证加密文件保存委派令牌缓存，以原子写文件维护外部会话映射，并按自然日追加脱敏事件流审计记录。 |
+
+标准流式消息条目在连接器与主消息渲染器之间共享统一字段结构：包含稳定消息标识 `id`、发送方描述 `from`、累计文本 `text`、附件列表 `attachments`、建议操作 `suggestedActions` 以及标记是否经历原生流式分块的 `meta.wasStreamed`。
+
+## 只读与写入接口边界
+
+### 1. 工作台编排器与子域控制器（`src/core/`）
+
+主控制器 `Application` 仅保留核心生命周期、连接器事件编排、会话路由与分析标签页切换，其余交互子域通过显式组合委托给三个独立控制器，并对可选重型服务执行缓存式动态导入：
+
+- **`Application.ensureAICompanion()` / `Application.ensureKnowledgeHub()`**：唯一合法的可选能力按需加载入口，内部缓存同一个异步加载承诺，确保并发点击设置面板、开启伴侣开关或打开知识库弹窗时只触发一次模块下载与初始化。
+- **`HomeController`（`src/core/homeController.js`）**：独占读写 `#homePage`、`#agentSplashOverlay` 与 `#agentEditOverlay` 视图状态，负责卡片统计聚合、拖拽排序写入、网页型智能体沙箱内嵌及连接握手过渡动画。
+- **`AppearanceController`（`src/core/appearanceController.js`）**：集中管理 `#appearanceSidePanel` 全部控件事件、八套主题背景切换、主页自定义头图与文案、字号样式变量同步以及中英文切换后的视图重绘。
+- **`FileUploadController`（`src/core/fileUploadController.js`）**：封装附件选择、聊天窗拖拽投放、剪贴板图像提取、单文件 4 MB 体积门禁、待发预览列表及带进度回调的多部分表单上传。
+
+### 2. 单一主消息渲染器（`src/ui/messageRenderer.js`）
+
+历史过渡期的多套兼容渲染器与迁移桥接层已全部退役，`MessageRenderer` 单例成为工作台唯一消息视图出口：
+
+- **`renderCompleteMessage(activity)`**：按序入队渲染完整智能体或用户消息，统一完成公式占位保护、Markdown 解析、安全清洗、自适应卡片挂载、内联引用高亮及响应耗时徽标展示。
+- **`handleStreamingMessageDirect(entry)` / `finalizeStreamingMessage(activity)`**：消费连接器发出的累计流式分块并复用同一气泡节点，终态到达时原位补齐附件、建议操作与首字延迟统计，杜绝流式转终态重复生成气泡。
+- **`renderCompanionMessage(sender, content, options)`**：供伴侣分析、知识基准对比与自动质检报告直接调用的标准渲染入口，自动注入伴侣身份标识与来源徽标，无需额外维护独立聊天渲染管线。
+
+### 3. 伴侣分析与语音控制（`src/ai/`）
+
+- **`AICompanion`（`src/ai/aiCompanion.js`）**：构造函数仅同步基础配置与实时事件监听，不在模块导入阶段抢跑语音引擎初始化；显式调用 `initialize()` 时通过幂等守卫执行一次面板与语音就绪流程。
+- **`CompanionSpeechController`（`src/ai/companionSpeechController.js`）**：承接语音服务商切换、多语种识别配置、麦克风录音状态反馈及消息朗读进度控制，`AICompanion` 保留同名薄代理方法维持外部调用兼容。
+- **`ModelRegistry` 与 `AutoQAEngine`**：分别管理多厂商评测模型的增删改查、词元计量，以及多性格多维度自动质检轮次状态机。
+
+### 4. 双通道浏览器连接器（`src/components/directline/`）
+
+`DirectLineService` 与 `DirectEngineConnector` 对外暴露一致的事件订阅契约（`statusChange`、`typing`、`messageChunk`、`streamCancelled`、`message`、`greeting`、`error`）。上层控制器通过 `getConnectorForAgent(agent)` 动态选取当前智能体对应的传输实例，不直接耦合底层轮询或事件流套接字细节。
+
+## 异常与错误语义
+
+1. **流式传输中断与撤回**：当连接器在长回答生成中途发生网络断开时，发送承诺显式拒绝并触发主控制器清理等待指示器与思考模拟状态，向用户展示可重试提示；当上游返回空终态撤回流式草稿时，触发 `streamCancelled` 立即移除对应临时气泡。
+2. **可选子系统加载隔离**：伴侣分析或知识库动态加载失败时会清空缓存承诺以允许后续重试，错误仅局限于对应弹窗或分析面板，不阻断主聊天窗口的智能体收发。
+3. **附件与存储防御**：超过 4 MB 的文件或剪贴板大图在本地校验阶段直接拦截并提示文件名，不发起无效上传请求；本地存储启动守卫自动清扫损坏序列化的历史键值，防止初始化异常白屏。
+
+## 兼容迁移与测试矩阵
+
+| 验证层级 | 测试入口与目标模块 | 覆盖契约不变量 |
+|---|---|---|
+| 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
+| 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
+| 本机网关回归套件 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器及管理控制台排空生命周期。 |
+| 浏览器实机多视口核验 | 主工作台 `:5000` 桌面宽屏、窄屏与双语切换 | 验证主页卡片交互、外观侧栏实时生效、设置弹窗按需唤醒伴侣模块及窄屏无横向截断。 |

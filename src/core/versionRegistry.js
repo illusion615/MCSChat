@@ -18,7 +18,10 @@ export const BUILD_DATE = '2026-03-21';
  */
 export const MODULE_VERSIONS = {
     // Core modules
-    'Application': '2.0.0',
+    'Application': '2.1.0',
+    'HomeController': '1.0.0',
+    'AppearanceController': '1.0.0',
+    'FileUploadController': '1.0.0',
     'MessageQueue': '1.5.0',
     'MessageRendererAdapter': '1.0.0',
     
@@ -26,15 +29,12 @@ export const MODULE_VERSIONS = {
     'DirectLineService': '1.0.0',
     
     // UI Modules
-    'MessageRenderer': '2.1.0',
-    'MessageAPI': '1.0.0',
-    'MessageIntegration': '1.0.1',
-    'MessageMigrationAdapter': '1.0.1',
+    'MessageRenderer': '2.2.0',
     'EnhancedTypingIndicator': '1.0.0',
-    'UnifiedMessageRenderer': '1.0.0',
     
     // AI & Speech
-    'AICompanion': '3.0.0',
+    'AICompanion': '3.1.0',
+    'CompanionSpeechController': '1.0.0',
     'AutoQAEngine': '1.0.0',
     'ModelRegistry': '1.0.0',
     'SpeechEngine': '2.0.0',
@@ -124,21 +124,21 @@ export function logAllVersions() {
     console.log(`📅 Build Date: ${BUILD_DATE}\n`);
     
     console.log('🔧 Core Modules:');
-    ['Application', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService'].forEach(module => {
+    ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }
     });
     
     console.log('\n🎨 UI Modules:');
-    ['MessageRenderer', 'MessageAPI', 'MessageIntegration', 'EnhancedTypingIndicator', 'UnifiedMessageRenderer'].forEach(module => {
+    ['MessageRenderer', 'EnhancedTypingIndicator'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }
     });
     
     console.log('\n🤖 AI & Speech:');
-    ['AICompanion', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'].forEach(module => {
+    ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }

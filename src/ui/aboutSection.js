@@ -65,17 +65,17 @@ function populateModuleVersions() {
         { 
             id: 'aboutCoreModules', 
             name: 'Core', 
-            modules: ['Application', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService']
+            modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService']
         },
         { 
             id: 'aboutUIModules', 
             name: 'UI', 
-            modules: ['MessageRenderer', 'MessageAPI', 'MessageIntegration', 'MessageMigrationAdapter', 'EnhancedTypingIndicator', 'UnifiedMessageRenderer']
+            modules: ['MessageRenderer', 'EnhancedTypingIndicator']
         },
         { 
             id: 'aboutAIModules', 
             name: 'AI & Speech', 
-            modules: ['AICompanion', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager']
+            modules: ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager']
         },
         { 
             id: 'aboutServicesModules', 
@@ -245,9 +245,9 @@ function generateVersionInfoText() {
     
     // Organize modules by category
     const categories = [
-        { name: 'Core Modules', modules: ['Application', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService'] },
-        { name: 'UI Modules', modules: ['MessageRenderer', 'MessageAPI', 'MessageIntegration', 'MessageMigrationAdapter', 'EnhancedTypingIndicator', 'UnifiedMessageRenderer'] },
-        { name: 'AI & Speech Modules', modules: ['AICompanion', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'] },
+        { name: 'Core Modules', modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService'] },
+        { name: 'UI Modules', modules: ['MessageRenderer', 'EnhancedTypingIndicator'] },
+        { name: 'AI & Speech Modules', modules: ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'] },
         { name: 'Services Modules', modules: ['SessionManager', 'AgentManager', 'UnifiedNotificationManager', 'KnowledgeHubService'] },
         { name: 'Components Modules', modules: ['CitationPreviewPanel', 'AdaptiveCardModal', 'IconManager'] },
         { name: 'Utils Modules', modules: ['LocalStorageProtection', 'LanguageDetector', 'StatusIndicator', 'MobileUtils', 'I18n'] }
