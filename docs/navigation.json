@@ -1,0 +1,4797 @@
+{
+  "version": 1,
+  "charter_preset_id": "scrum_fullstack_platform",
+  "charter_version": 1,
+  "nodes": [
+    {
+      "id": "ch-essential-guides",
+      "title": "现行必读与快速启动指南",
+      "order": 10,
+      "children": [
+        {
+          "id": "readme",
+          "title": "项目主页与总览 (README)",
+          "order": 10,
+          "path": "README.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "tutorial",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-readme",
+          "title": "文档总入口与推荐阅读顺序",
+          "order": 20,
+          "path": "docs/README.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-readme",
+          "title": "English Documentation Index",
+          "order": 30,
+          "path": "docs/en/README.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-zh-readme",
+          "title": "中文文档总索引",
+          "order": 40,
+          "path": "docs/zh/README.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-setup-quick-start",
+          "title": "Quick Start Guide (EN)",
+          "order": 50,
+          "path": "docs/en/setup/quick-start.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "tutorial",
+            "how_to"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-zh-setup-quick-start",
+          "title": "快速开始指南 (ZH)",
+          "order": 60,
+          "path": "docs/zh/setup/quick-start.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "tutorial",
+            "how_to"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-setup-installation",
+          "title": "Installation Guide (EN)",
+          "order": 70,
+          "path": "docs/en/setup/installation.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-setup-configuration",
+          "title": "Configuration Guide (EN)",
+          "order": 80,
+          "path": "docs/en/setup/configuration.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-setup-ai-companion",
+          "title": "AI Companion Setup Guide (EN)",
+          "order": 90,
+          "path": "docs/en/setup/ai-companion.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "ai-companion-qa-engine",
+            "workbench-orchestrator"
+          ],
+          "goal_ids": [
+            "mod-kpi-companion-analysis",
+            "mod-ai-companion-models"
+          ]
+        },
+        {
+          "id": "docs-en-deployment-github_pages_deployment",
+          "title": "GitHub Pages Deployment Guide",
+          "order": 100,
+          "path": "docs/en/deployment/GITHUB_PAGES_DEPLOYMENT.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-transports-and-architecture",
+      "title": "通信组件、本机网关与现行架构",
+      "order": 20,
+      "children": [
+        {
+          "id": "src-components-directline-readme",
+          "title": "通信组件现行基线与事件契约 (DirectLine & D2E)",
+          "order": 10,
+          "path": "src/components/directline/README.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "mod-browser-transports",
+            "mod-stream-normalization"
+          ]
+        },
+        {
+          "id": "docs-en-architecture-directline-service",
+          "title": "DirectLineService 单实现与原生流式架构",
+          "order": 20,
+          "path": "docs/en/architecture/directline-service.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "mod-browser-transports",
+            "mod-stream-normalization"
+          ]
+        },
+        {
+          "id": "docs-gateway_docs_index",
+          "title": "本机 D2E Router 网关文档导航",
+          "order": 30,
+          "path": "docs/GATEWAY_DOCS_INDEX.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "d2e-router-http-gateway",
+            "entra-d2e-upstream-adapter",
+            "router-turn-lifecycle-core"
+          ],
+          "goal_ids": [
+            "mod-router-gateway-api",
+            "mod-router-delegated-auth"
+          ]
+        },
+        {
+          "id": "gateway-quickstart",
+          "title": "本机 D2E Router 5 分钟快速启动",
+          "order": 40,
+          "path": "gateway/QUICKSTART.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "tutorial",
+            "how_to"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "d2e-router-http-gateway",
+            "entra-d2e-upstream-adapter",
+            "router-turn-lifecycle-core"
+          ],
+          "goal_ids": [
+            "mod-router-gateway-api",
+            "mod-router-delegated-auth"
+          ]
+        },
+        {
+          "id": "gateway-readme",
+          "title": "本机 D2E Router 完整配置与 API 契约",
+          "order": 50,
+          "path": "gateway/README.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference",
+            "how_to"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "d2e-router-http-gateway",
+            "entra-d2e-upstream-adapter",
+            "router-turn-lifecycle-core"
+          ],
+          "goal_ids": [
+            "mod-router-gateway-api",
+            "mod-router-delegated-auth"
+          ]
+        },
+        {
+          "id": "docs-gateway-integration",
+          "title": "MCSChat 接入本机 D2E Router 集成指南",
+          "order": 60,
+          "path": "docs/gateway-integration.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "how_to",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "d2e-router-http-gateway",
+            "entra-d2e-upstream-adapter",
+            "router-turn-lifecycle-core"
+          ],
+          "goal_ids": [
+            "mod-router-gateway-api",
+            "mod-router-delegated-auth"
+          ]
+        },
+        {
+          "id": "docs-en-architecture-overview",
+          "title": "System Architecture Overview (EN)",
+          "order": 70,
+          "path": "docs/en/architecture/overview.md",
+          "audience": "human",
+          "doc_class": "high_level_design",
+          "diataxis": [
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-architecture-components",
+          "title": "Core Component Details (EN)",
+          "order": 80,
+          "path": "docs/en/architecture/components.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-zh-architecture-readme",
+          "title": "系统架构概览 (ZH)",
+          "order": 90,
+          "path": "docs/zh/architecture/README.md",
+          "audience": "human",
+          "doc_class": "high_level_design",
+          "diataxis": [
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-adaptivecardmodal",
+          "title": "AdaptiveCardModal 交互卡片弹窗契约",
+          "order": 100,
+          "path": "docs/AdaptiveCardModal.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "interactive-card-citation-ui",
+            "rich-message-renderer"
+          ],
+          "goal_ids": [
+            "mod-rich-chat-canvas",
+            "req-adaptive-cards-side-citation"
+          ]
+        },
+        {
+          "id": "src-components-svg-icon-manager-readme",
+          "title": "Universal SVG Icon Manager 组件参考",
+          "order": 110,
+          "path": "src/components/svg-icon-manager/README.md",
+          "audience": "agent",
+          "doc_class": "detailed_design",
+          "diataxis": [
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "browser-encrypted-storage",
+            "companion-shell-ui"
+          ],
+          "goal_ids": [
+            "mod-agent-hub-theme",
+            "req-appearance-i18n-customization"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-features-and-ops",
+      "title": "功能特性、排障手册与维护指南",
+      "order": 30,
+      "children": [
+        {
+          "id": "sec-en-features",
+          "title": "功能特性说明 (English Features)",
+          "order": 10,
+          "children": [
+            {
+              "id": "docs-en-features-adaptive_card_enhancement",
+              "title": "🎴 Enhanced Adaptive Card Support",
+              "order": 10,
+              "path": "docs/en/features/ADAPTIVE_CARD_ENHANCEMENT.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            },
+            {
+              "id": "docs-en-features-adaptivecardmodal",
+              "title": "AdaptiveCardModal Component Documentation",
+              "order": 20,
+              "path": "docs/en/features/AdaptiveCardModal.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            },
+            {
+              "id": "docs-en-features-companion_status_enhancement",
+              "title": "AI Companion Status Visibility Enhancement",
+              "order": 30,
+              "path": "docs/en/features/COMPANION_STATUS_ENHANCEMENT.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-en-features-copy_logs_feature",
+              "title": "Debug Logs Copy Feature",
+              "order": 40,
+              "path": "docs/en/features/COPY_LOGS_FEATURE.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-directline_tests",
+              "title": "DirectLine Migration Test Files",
+              "order": 50,
+              "path": "docs/en/features/DIRECTLINE_TESTS.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-features-enhanced_debugging_features",
+              "title": "Enhanced DirectLine Manager - Advanced Debugging Features",
+              "order": 60,
+              "path": "docs/en/features/ENHANCED_DEBUGGING_FEATURES.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-enhanced_error_capture",
+              "title": "DirectLine Error Capture Enhancement - Deep Diagnostics",
+              "order": 70,
+              "path": "docs/en/features/ENHANCED_ERROR_CAPTURE.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-readme",
+              "title": "Features Documentation",
+              "order": 80,
+              "path": "docs/en/features/README.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-secret_loading_enhancement",
+              "title": "DirectLine Secret Loading Enhancement",
+              "order": 90,
+              "path": "docs/en/features/SECRET_LOADING_ENHANCEMENT.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-features-secret_loading_fix",
+              "title": "DirectLine Secret Loading Fix",
+              "order": 100,
+              "path": "docs/en/features/SECRET_LOADING_FIX.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-features-speech_stop_implementation",
+              "title": "Speech Stop on User Message - Implementation Summary",
+              "order": 110,
+              "path": "docs/en/features/SPEECH_STOP_IMPLEMENTATION.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-url_speech_fix_summary",
+              "title": "URL语音播报修复总结",
+              "order": 120,
+              "path": "docs/en/features/URL_SPEECH_FIX_SUMMARY.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-voice_playback_fix_report",
+              "title": "语音播报问题修复报告",
+              "order": 130,
+              "path": "docs/en/features/VOICE_PLAYBACK_FIX_REPORT.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-ai-companion-expand",
+              "title": "AI Companion Panel Expand Feature",
+              "order": 140,
+              "path": "docs/en/features/ai-companion-expand.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-en-features-conversation-aware-thinking",
+              "title": "Conversation-Aware Thinking System",
+              "order": 150,
+              "path": "docs/en/features/conversation-aware-thinking.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-en-features-enhanced-speech-engine",
+              "title": "Enhanced Speech Engine Documentation",
+              "order": 160,
+              "path": "docs/en/features/enhanced-speech-engine.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-enhanced-waiting-experience",
+              "title": "Enhanced Waiting Experience System",
+              "order": 170,
+              "path": "docs/en/features/enhanced-waiting-experience.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-en-features-kpi-changes-explained",
+              "title": "Understanding the \"CHANGES\" KPI: Your Conversation Evolution Tracker",
+              "order": 180,
+              "path": "docs/en/features/kpi-changes-explained.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-en-features-local-ai-console-messages",
+              "title": "Local AI Speech - Console Messages and Troubleshooting",
+              "order": 190,
+              "path": "docs/en/features/local-ai-console-messages.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-en-features-local-ai-voice-options",
+              "title": "Local AI Voice Options for MCSChat",
+              "order": 200,
+              "path": "docs/en/features/local-ai-voice-options.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-mobile-responsive",
+              "title": "Mobile Responsive Design",
+              "order": 210,
+              "path": "docs/en/features/mobile-responsive.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-en-features-overview",
+              "title": "Features Overview",
+              "order": 220,
+              "path": "docs/en/features/overview.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-real-time-streaming-speech",
+              "title": "Real-time Streaming Speech Feature",
+              "order": 230,
+              "path": "docs/en/features/real-time-streaming-speech.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-settings-panel-reorganization",
+              "title": "Settings Panel Reorganization - Speech Settings",
+              "order": 240,
+              "path": "docs/en/features/settings-panel-reorganization.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-speech-progress-improvements",
+              "title": "Speech Progress Indicator Improvements",
+              "order": 250,
+              "path": "docs/en/features/speech-progress-improvements.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-unified-conversation-experience",
+              "title": "Unified Conversation Experience - Design Document",
+              "order": 260,
+              "path": "docs/en/features/unified-conversation-experience.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-features-unified-message-system",
+              "title": "Unified Message System",
+              "order": 270,
+              "path": "docs/en/features/unified-message-system.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-en-features-voice-display-improvement",
+              "title": "Enhanced Web Speech API 语音选择显示改进",
+              "order": 280,
+              "path": "docs/en/features/voice-display-improvement.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-voice-provider-ui-optimization",
+              "title": "Voice Provider 设置面板UI优化总结",
+              "order": 290,
+              "path": "docs/en/features/voice-provider-ui-optimization.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-features-voice-selection-fix-summary",
+              "title": "语音选择功能修复总结 (更新版)",
+              "order": 300,
+              "path": "docs/en/features/voice-selection-fix-summary.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-zh-features",
+          "title": "功能特性说明 (中文特性)",
+          "order": 20,
+          "children": [
+            {
+              "id": "docs-zh-features-readme",
+              "title": "功能特性",
+              "order": 10,
+              "path": "docs/zh/features/README.md",
+              "audience": "human",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-troubleshooting",
+          "title": "连接、语音与移动端排障手册",
+          "order": 30,
+          "children": [
+            {
+              "id": "docs-en-troubleshooting-connection_debugging_fixes",
+              "title": "Enhanced DirectLine Manager - Connection Debugging & Secret Loading Fixes",
+              "order": 10,
+              "path": "docs/en/troubleshooting/CONNECTION_DEBUGGING_FIXES.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-directline_complete_fix",
+              "title": "DirectLine Connection Issue Resolution - Complete Fix",
+              "order": 20,
+              "path": "docs/en/troubleshooting/DIRECTLINE_COMPLETE_FIX.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-directline_error_analysis",
+              "title": "DirectLine Connection Error Analysis - Specific Issue Identified",
+              "order": 30,
+              "path": "docs/en/troubleshooting/DIRECTLINE_ERROR_ANALYSIS.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-readme",
+              "title": "Troubleshooting Guide",
+              "order": 40,
+              "path": "docs/en/troubleshooting/README.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-retry_loop_bug_fix",
+              "title": "DirectLine Retry Loop Bug Fix",
+              "order": 50,
+              "path": "docs/en/troubleshooting/RETRY_LOOP_BUG_FIX.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-test_page_troubleshooting",
+              "title": "DirectLine Test Page Troubleshooting Guide",
+              "order": 60,
+              "path": "docs/en/troubleshooting/TEST_PAGE_TROUBLESHOOTING.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-welcome_message_fix",
+              "title": "Welcome Message Fix - Comparison Report",
+              "order": 70,
+              "path": "docs/en/troubleshooting/WELCOME_MESSAGE_FIX.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-es-module-web-worker-limitation",
+              "title": "ES Module Web Worker Limitation - Local AI Speech",
+              "order": 80,
+              "path": "docs/en/troubleshooting/es-module-web-worker-limitation.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-local-ai-speech-setup",
+              "title": "Local AI Speech Setup Guide",
+              "order": 90,
+              "path": "docs/en/troubleshooting/local-ai-speech-setup.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "speech-knowledge-services"
+              ],
+              "goal_ids": [
+                "mod-speech-knowledge-tools",
+                "req-dual-provider-speech-sync"
+              ]
+            },
+            {
+              "id": "docs-en-troubleshooting-mobile-issues",
+              "title": "Mobile Troubleshooting Guide",
+              "order": 100,
+              "path": "docs/en/troubleshooting/mobile-issues.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-zh-troubleshooting-readme",
+              "title": "故障排除指南",
+              "order": 110,
+              "path": "docs/zh/troubleshooting/README.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "how_to",
+                "reference"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-dev-and-changelog",
+          "title": "开发贡献指南与版本记录",
+          "order": 40,
+          "children": [
+            {
+              "id": "docs-en-development-contributing",
+              "title": "Contributing to MCS Chat",
+              "order": 10,
+              "path": "docs/en/development/CONTRIBUTING.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference",
+                "how_to"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-zh-development-readme",
+              "title": "开发指南",
+              "order": 20,
+              "path": "docs/zh/development/README.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference",
+                "how_to"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "changelog",
+              "title": "CHANGELOG",
+              "order": 30,
+              "path": "CHANGELOG.md",
+              "audience": "human",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference",
+                "how_to"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "todo",
+              "title": "TODO",
+              "order": 40,
+              "path": "TODO.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference",
+                "how_to"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "src-components-svg-icon-manager-changelog",
+              "title": "Changelog",
+              "order": 50,
+              "path": "src/components/svg-icon-manager/CHANGELOG.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference",
+                "how_to"
+              ],
+              "status": "maintained",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-performance-and-insights",
+      "title": "性能优化与代码评估专题",
+      "order": 40,
+      "children": [
+        {
+          "id": "docs-en-project_statistics",
+          "title": "MCSChat Project Code Statistics",
+          "order": 10,
+          "path": "docs/en/PROJECT_STATISTICS.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-development-codebase_impact_analysis",
+          "title": "Codebase Impact Analysis: Optimization vs Original",
+          "order": 20,
+          "path": "docs/en/development/CODEBASE_IMPACT_ANALYSIS.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-performance-css_modularization_complete",
+          "title": "CSS Modularization Complete",
+          "order": 30,
+          "path": "docs/en/performance/CSS_MODULARIZATION_COMPLETE.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "companion-shell-ui",
+            "rich-message-renderer"
+          ],
+          "goal_ids": [
+            "mod-agent-hub-theme",
+            "mod-rich-chat-canvas"
+          ]
+        },
+        {
+          "id": "docs-en-performance-icon_manager_enhancement",
+          "title": "SVG Icon Library Management Page - Fixed & Enhanced",
+          "order": 40,
+          "path": "docs/en/performance/ICON_MANAGER_ENHANCEMENT.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "browser-encrypted-storage",
+            "companion-shell-ui"
+          ],
+          "goal_ids": [
+            "mod-agent-hub-theme",
+            "req-appearance-i18n-customization"
+          ]
+        },
+        {
+          "id": "docs-en-performance-kpi_layout_optimization",
+          "title": "KPI Metrics Layout Optimization",
+          "order": 50,
+          "path": "docs/en/performance/KPI_LAYOUT_OPTIMIZATION.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "ai-companion-qa-engine",
+            "workbench-orchestrator"
+          ],
+          "goal_ids": [
+            "mod-kpi-companion-analysis",
+            "mod-ai-companion-models"
+          ]
+        },
+        {
+          "id": "docs-en-performance-layout_update_summary",
+          "title": "Enhanced DirectLine Test Page Layout Update",
+          "order": 60,
+          "path": "docs/en/performance/LAYOUT_UPDATE_SUMMARY.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "companion-shell-ui",
+            "rich-message-renderer"
+          ],
+          "goal_ids": [
+            "mod-agent-hub-theme",
+            "mod-rich-chat-canvas"
+          ]
+        },
+        {
+          "id": "docs-en-performance-performance_optimization",
+          "title": "Performance Optimization Guide",
+          "order": 70,
+          "path": "docs/en/performance/PERFORMANCE_OPTIMIZATION.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-performance-performance_optimization_complete",
+          "title": "MCSChat Performance Optimization Implementation",
+          "order": 80,
+          "path": "docs/en/performance/PERFORMANCE_OPTIMIZATION_COMPLETE.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-performance-readme",
+          "title": "Performance Optimization Documentation",
+          "order": 90,
+          "path": "docs/en/performance/README.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-en-performance-thinking_optimization_summary",
+          "title": "🧠 AI Companion Thinking 优化总结 v2.0",
+          "order": 100,
+          "path": "docs/en/performance/THINKING_OPTIMIZATION_SUMMARY.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "ai-companion-qa-engine",
+            "workbench-orchestrator"
+          ],
+          "goal_ids": [
+            "mod-kpi-companion-analysis",
+            "mod-ai-companion-models"
+          ]
+        },
+        {
+          "id": "docs-en-performance-speech-optimization",
+          "title": "语音播放内容优化",
+          "order": 110,
+          "path": "docs/en/performance/speech-optimization.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "speech-knowledge-services"
+          ],
+          "goal_ids": [
+            "mod-speech-knowledge-tools",
+            "req-dual-provider-speech-sync"
+          ]
+        },
+        {
+          "id": "docs-speech-optimization",
+          "title": "speech optimization",
+          "order": 120,
+          "path": "docs/speech-optimization.md",
+          "audience": "human",
+          "doc_class": "research_and_insights",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "speech-knowledge-services"
+          ],
+          "goal_ids": [
+            "mod-speech-knowledge-tools",
+            "req-dual-provider-speech-sync"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-historical-archive",
+      "title": "历史架构与已退役组件归档",
+      "order": 50,
+      "children": [
+        {
+          "id": "sec-legacy-guides-redirect",
+          "title": "已退役连接器与旧版渲染器归档指南",
+          "order": 10,
+          "children": [
+            {
+              "id": "docs-directlineconnector-guide",
+              "title": "DirectLine 连接器历史指南（已归档跳转页）",
+              "order": 10,
+              "path": "docs/DirectLineConnector-Guide.md",
+              "audience": "agent",
+              "doc_class": "user_manual",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "deprecated",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-webchat_customization_guide",
+              "title": "WebChat 组件定制历史指南（已归档）",
+              "order": 20,
+              "path": "docs/WEBCHAT_CUSTOMIZATION_GUIDE.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "deprecated",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-queue_system_design",
+              "title": "早期消息队列系统设计（已归档）",
+              "order": 30,
+              "path": "docs/QUEUE_SYSTEM_DESIGN.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "deprecated",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-zh-architecture-directline-directline_component_arc",
+              "title": "DirectLine 三组件架构设计文档",
+              "order": 40,
+              "path": "docs/zh/architecture/directline/DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-architecture-directline-directline_connector_des",
+              "title": "DirectLine 组件架构设计文档",
+              "order": 50,
+              "path": "docs/zh/architecture/directline/DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-architecture-directline-directline_separation_of",
+              "title": "DirectLineConnector 关注点分离分析报告",
+              "order": 60,
+              "path": "docs/zh/architecture/directline/DIRECTLINE_SEPARATION_OF_CONCERNS_ANALYSIS.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-development-directline-directline_connector_feas",
+              "title": "DirectLineConnector.js 替代当前 MCSChat DirectLine 连接代码的可行性评估报告",
+              "order": 70,
+              "path": "docs/zh/development/directline/DIRECTLINE_CONNECTOR_FEASIBILITY_ANALYSIS.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-development-directline-directline_connector_impl",
+              "title": "🚀 DirectLineConnector.js 替代 MCSChat 实施方案",
+              "order": 80,
+              "path": "docs/zh/development/directline/DIRECTLINE_CONNECTOR_IMPLEMENTATION_PLAN.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-development-directline-directline_refactoring_co",
+              "title": "DirectLineConnector 重构完成报告",
+              "order": 90,
+              "path": "docs/zh/development/directline/DIRECTLINE_REFACTORING_COMPLETION_REPORT.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-development-directline-directline_test_tools_gui",
+              "title": "DirectLine Test Tools - Latest Implementation Guide",
+              "order": 100,
+              "path": "docs/zh/development/directline/DIRECTLINE_TEST_TOOLS_GUIDE.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-zh-features-custom-chat-custom_chat_interface_archi",
+              "title": "CustomChatInterface架构升级报告",
+              "order": 110,
+              "path": "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_ARCHITECTURE_UPGRADE_REPORT.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            },
+            {
+              "id": "docs-zh-features-custom-chat-custom_chat_interface_readm",
+              "title": "CustomChatInterface - 原生聊天组件",
+              "order": 120,
+              "path": "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_README.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            },
+            {
+              "id": "docs-zh-features-custom-chat-custom_chat_interface_upgra",
+              "title": "CustomChatInterface 架构升级完成总结",
+              "order": 130,
+              "path": "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_UPGRADE_COMPLETE_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            },
+            {
+              "id": "docs-zh-features-custom-chat-custom_chat_layout_fix_repo",
+              "title": "Custom Chat Interface 布局和错误修复报告",
+              "order": 140,
+              "path": "docs/zh/features/custom-chat/CUSTOM_CHAT_LAYOUT_FIX_REPORT.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "explanation",
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-legacy-migrations",
+          "title": "历史样式、图标与组件迁移记录",
+          "order": 20,
+          "children": [
+            {
+              "id": "docs-en-migration-css_icon_cleanup_complete",
+              "title": "🧹 CSS Icon Style Cleanup Complete",
+              "order": 10,
+              "path": "docs/en/migration/CSS_ICON_CLEANUP_COMPLETE.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-en-migration-css_simplification_complete",
+              "title": "CSS Simplification Complete",
+              "order": 20,
+              "path": "docs/en/migration/CSS_SIMPLIFICATION_COMPLETE.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-en-migration-deprecated_file_cleanup",
+              "title": "🗑️ Deprecated File Cleanup Summary",
+              "order": 30,
+              "path": "docs/en/migration/DEPRECATED_FILE_CLEANUP.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-migration-iconnitializer_cleanup_complete",
+              "title": "🧹 iconInitializer.js Cleanup Complete",
+              "order": 40,
+              "path": "docs/en/migration/ICONNITIALIZER_CLEANUP_COMPLETE.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-en-migration-iconnitializer_migration_complete",
+              "title": "🔄 iconInitializer.js Migration Complete",
+              "order": 50,
+              "path": "docs/en/migration/ICONNITIALIZER_MIGRATION_COMPLETE.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-en-migration-icon_style_optimization_guide",
+              "title": "🎨 Icon Style Optimization Recommendations",
+              "order": 60,
+              "path": "docs/en/migration/ICON_STYLE_OPTIMIZATION_GUIDE.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-en-migration-legacy_icon_analysis",
+              "title": "🔍 Legacy Icon Management Analysis Report",
+              "order": 70,
+              "path": "docs/en/migration/LEGACY_ICON_ANALYSIS.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-en-migration-legacy_migration_summary",
+              "title": "DirectLine Manager Legacy Migration - Completed",
+              "order": 80,
+              "path": "docs/en/migration/LEGACY_MIGRATION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-migration-migration_complete",
+              "title": "🎉 SVG Icon Migration - COMPLETED",
+              "order": 90,
+              "path": "docs/en/migration/MIGRATION_COMPLETE.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-migration-styles_migration_summary",
+              "title": "Styles.css Migration to Legacy Folder - Summary",
+              "order": 100,
+              "path": "docs/en/migration/STYLES_MIGRATION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-en-migration-svg_icon_migration_summary",
+              "title": "🔄 SVG Icon Migration Summary",
+              "order": 110,
+              "path": "docs/en/migration/SVG_ICON_MIGRATION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-en-migration-tests_removal_summary",
+              "title": "Tests Folder Removal Summary",
+              "order": 120,
+              "path": "docs/en/migration/TESTS_REMOVAL_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-migration-test_cleanup_summary",
+              "title": "Test File Cleanup Summary",
+              "order": 130,
+              "path": "docs/en/migration/TEST_CLEANUP_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-migration-unified_icon_api",
+              "title": "🎯 Unified Icon API Documentation",
+              "order": 140,
+              "path": "docs/en/migration/UNIFIED_ICON_API.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-encrypted-storage",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "req-appearance-i18n-customization"
+              ]
+            },
+            {
+              "id": "docs-zh-migration-css",
+              "title": "CSS简化完成",
+              "order": 150,
+              "path": "docs/zh/migration/CSS简化完成.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-legacy-cleanup-summaries",
+          "title": "早期代码与文档整理总结归档",
+          "order": 30,
+          "children": [
+            {
+              "id": "docs-en-development-code_cleanup_summary",
+              "title": "SpeechEngine.js 代码清理总结",
+              "order": 10,
+              "path": "docs/en/development/CODE_CLEANUP_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-documentation_cleanup_summary",
+              "title": "Documentation Cleanup Summary",
+              "order": 20,
+              "path": "docs/en/development/DOCUMENTATION_CLEANUP_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-documentation_consolidation_summary",
+              "title": "Documentation Consolidation Summary",
+              "order": 30,
+              "path": "docs/en/development/DOCUMENTATION_CONSOLIDATION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-documentation_reorganization_summary",
+              "title": "Documentation Reorganization Summary",
+              "order": 40,
+              "path": "docs/en/development/DOCUMENTATION_REORGANIZATION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-message_structure_revision_summary",
+              "title": "Message Structure Revision Summary",
+              "order": 50,
+              "path": "docs/en/development/MESSAGE_STRUCTURE_REVISION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-en-development-project_consolidation_summary",
+              "title": "Project Consolidation & Cleanup Summary",
+              "order": 60,
+              "path": "docs/en/development/PROJECT_CONSOLIDATION_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-root_cleanup_summary",
+              "title": "Root Directory Cleanup Summary",
+              "order": 70,
+              "path": "docs/en/development/ROOT_CLEANUP_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-tests_removal_summary",
+              "title": "Tests Folder Removal Summary",
+              "order": 80,
+              "path": "docs/en/development/TESTS_REMOVAL_SUMMARY.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-en-development-thinking_message_css_fix",
+              "title": "CSS Hierarchy Fix: Thinking Message Streaming",
+              "order": 90,
+              "path": "docs/en/development/THINKING_MESSAGE_CSS_FIX.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-design-mockup-notes",
+          "title": "静态设计稿附件说明（非运行时模块）",
+          "order": 40,
+          "children": [
+            {
+              "id": "src-components-chat-figma-mockup-unified-chat-component",
+              "title": "Unified Chat Component",
+              "order": 10,
+              "path": "src/components/chat/figma mockup/Unified Chat Component/README.md",
+              "audience": "agent",
+              "doc_class": "research_and_insights",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            },
+            {
+              "id": "src-components-chat-figma-mockup-unified-chat-component-2",
+              "title": "Attributions",
+              "order": 20,
+              "path": "src/components/chat/figma mockup/Unified Chat Component/src/Attributions.md",
+              "audience": "agent",
+              "doc_class": "research_and_insights",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "interactive-card-citation-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "req-adaptive-cards-side-citation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-iteration-batches",
+      "title": "历史迭代批次记录归档",
+      "order": 60,
+      "children": [
+        {
+          "id": "docs-iterations-todo",
+          "title": "代码卫生迭代批次总追踪表",
+          "order": 10,
+          "path": "docs/iterations/TODO.md",
+          "audience": "agent",
+          "doc_class": "ops_and_governance",
+          "diataxis": [
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "docs-iterations-history_review_2026-03-15",
+          "title": "历史文档回顾与反向同步记录 (2026-03-15)",
+          "order": 20,
+          "path": "docs/iterations/HISTORY_REVIEW_2026-03-15.md",
+          "audience": "agent",
+          "doc_class": "ops_and_governance",
+          "diataxis": [
+            "explanation",
+            "reference"
+          ],
+          "status": "archived",
+          "component_ids": [
+            "workbench-orchestrator",
+            "companion-shell-ui",
+            "directline-transport"
+          ],
+          "goal_ids": [
+            "companion-workbench",
+            "custom-agent-ux-kit"
+          ]
+        },
+        {
+          "id": "iter-batch-1-root-cleanup",
+          "title": "batch-1-root-cleanup",
+          "order": 30,
+          "children": [
+            {
+              "id": "docs-iterations-batch-1-root-cleanup-checklist",
+              "title": "Batch 1: 根目录清理 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-1-root-cleanup/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-1-root-cleanup-design",
+              "title": "Batch 1: 根目录清理 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-1-root-cleanup/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-1-root-cleanup-requirements",
+              "title": "Batch 1: 根目录清理 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-1-root-cleanup/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-1-root-cleanup-test-plan",
+              "title": "Batch 1: 根目录清理 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-1-root-cleanup/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-2-module-cleanup",
+          "title": "batch-2-module-cleanup",
+          "order": 40,
+          "children": [
+            {
+              "id": "docs-iterations-batch-2-module-cleanup-checklist",
+              "title": "Batch 2: 模块系统清理 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-2-module-cleanup/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-2-module-cleanup-design",
+              "title": "Batch 2: 模块系统清理 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-2-module-cleanup/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-2-module-cleanup-requirements",
+              "title": "Batch 2: 模块系统清理 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-2-module-cleanup/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-2-module-cleanup-test-plan",
+              "title": "Batch 2: 模块系统清理 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-2-module-cleanup/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-3-directline-refactor",
+          "title": "batch-3-directline-refactor",
+          "order": 50,
+          "children": [
+            {
+              "id": "docs-iterations-batch-3-directline-refactor-checklist",
+              "title": "Batch 3: DirectLine 全量替换 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-3-directline-refactor/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-3-directline-refactor-design",
+              "title": "Batch 3: DirectLine 全量替换 — 设计文档（完成回顾版）",
+              "order": 20,
+              "path": "docs/iterations/batch-3-directline-refactor/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-3-directline-refactor-requirements",
+              "title": "Batch 3: DirectLine 全量替换 — 需求文档（完成回顾版）",
+              "order": 30,
+              "path": "docs/iterations/batch-3-directline-refactor/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-3-directline-refactor-test-plan",
+              "title": "Batch 3: DirectLine 全量替换 — 验证记录",
+              "order": 40,
+              "path": "docs/iterations/batch-3-directline-refactor/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-4-css-token-migration",
+          "title": "batch-4-css-token-migration",
+          "order": 60,
+          "children": [
+            {
+              "id": "docs-iterations-batch-4-css-token-migration-checklist",
+              "title": "Batch 4: CSS 设计令牌迁移 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-4-css-token-migration/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-4-css-token-migration-design",
+              "title": "Batch 4: CSS 设计令牌迁移 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-4-css-token-migration/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-4-css-token-migration-requirements",
+              "title": "Batch 4: CSS 设计令牌迁移 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-4-css-token-migration/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-4-css-token-migration-test-plan",
+              "title": "Batch 4: CSS 设计令牌迁移 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-4-css-token-migration/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-5-docs-and-exports",
+          "title": "batch-5-docs-and-exports",
+          "order": 70,
+          "children": [
+            {
+              "id": "docs-iterations-batch-5-docs-and-exports-checklist",
+              "title": "Batch 5: 文档补全与导出模式统一 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-5-docs-and-exports/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-5-docs-and-exports-design",
+              "title": "Batch 5: 文档补全与导出模式统一 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-5-docs-and-exports/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-5-docs-and-exports-requirements",
+              "title": "Batch 5: 文档补全与导出模式统一 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-5-docs-and-exports/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-5-docs-and-exports-test-plan",
+              "title": "Batch 5: 文档补全与导出模式统一 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-5-docs-and-exports/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-6-message-metrics",
+          "title": "batch-6-message-metrics",
+          "order": 80,
+          "children": [
+            {
+              "id": "docs-iterations-batch-6-message-metrics-checklist",
+              "title": "Batch 6: 消息性能指标增强 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-6-message-metrics/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-6-message-metrics-design",
+              "title": "Batch 6: 消息性能指标增强 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-6-message-metrics/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-6-message-metrics-requirements",
+              "title": "Batch 6: 消息性能指标增强 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-6-message-metrics/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-6-message-metrics-test-plan",
+              "title": "Batch 6: 消息性能指标增强 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-6-message-metrics/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-7-auth-login",
+          "title": "batch-7-auth-login",
+          "order": 90,
+          "children": [
+            {
+              "id": "docs-iterations-batch-7-auth-login-checklist",
+              "title": "Batch 7: 认证登录界面 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-7-auth-login/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-d2e-connector",
+                "browser-encrypted-storage"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-7-auth-login-design",
+              "title": "Batch 7: 认证登录界面 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-7-auth-login/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-d2e-connector",
+                "browser-encrypted-storage"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-7-auth-login-requirements",
+              "title": "Batch 7: 认证登录界面 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-7-auth-login/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-d2e-connector",
+                "browser-encrypted-storage"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-7-auth-login-test-plan",
+              "title": "Batch 7: 认证登录界面 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-7-auth-login/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "browser-d2e-connector",
+                "browser-encrypted-storage"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-multi-agent-sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-8-native-streaming",
+          "title": "batch-8-native-streaming",
+          "order": 100,
+          "children": [
+            {
+              "id": "docs-iterations-batch-8-native-streaming-checklist",
+              "title": "Batch 8: Copilot Studio 原生 Streaming 输出 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-8-native-streaming/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-8-native-streaming-design",
+              "title": "Batch 8: Copilot Studio 原生 Streaming 输出 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-8-native-streaming/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-8-native-streaming-requirements",
+              "title": "Batch 8: Copilot Studio 原生 Streaming 输出 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-8-native-streaming/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-8-native-streaming-test-plan",
+              "title": "Batch 8: Copilot Studio 原生 Streaming 输出 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-8-native-streaming/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-9-thinking-dot-behavior",
+          "title": "batch-9-thinking-dot-behavior",
+          "order": 110,
+          "children": [
+            {
+              "id": "docs-iterations-batch-9-thinking-dot-behavior-checklist",
+              "title": "Batch 9: Thinking Dot 行为改进 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-9-thinking-dot-behavior/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-9-thinking-dot-behavior-design",
+              "title": "Batch 9: Thinking Dot 行为改进 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-9-thinking-dot-behavior/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-9-thinking-dot-behavior-requiremen",
+              "title": "Batch 9: Thinking Dot 行为改进 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-9-thinking-dot-behavior/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-9-thinking-dot-behavior-test-plan",
+              "title": "Batch 9: Thinking Dot 行为改进 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-9-thinking-dot-behavior/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-10-ime-bugfix",
+          "title": "batch-10-ime-bugfix",
+          "order": 120,
+          "children": [
+            {
+              "id": "docs-iterations-batch-10-ime-bugfix-checklist",
+              "title": "Batch 10: IME 回车误触发送修复 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-10-ime-bugfix/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-10-ime-bugfix-design",
+              "title": "Batch 10: IME 回车误触发送修复 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-10-ime-bugfix/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-10-ime-bugfix-requirements",
+              "title": "Batch 10: IME 回车误触发送修复 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-10-ime-bugfix/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-10-ime-bugfix-test-plan",
+              "title": "Batch 10: IME 回车误触发送修复 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-10-ime-bugfix/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-11-streaming-styles",
+          "title": "batch-11-streaming-styles",
+          "order": 130,
+          "children": [
+            {
+              "id": "docs-iterations-batch-11-streaming-styles-checklist",
+              "title": "Batch 11: Streaming 样式与速度优化 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-11-streaming-styles/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-11-streaming-styles-design",
+              "title": "Batch 11: Streaming 样式与速度优化 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-11-streaming-styles/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-11-streaming-styles-requirements",
+              "title": "Batch 11: Streaming 样式与速度优化 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-11-streaming-styles/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-11-streaming-styles-test-plan",
+              "title": "Batch 11: Streaming 样式与速度优化 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-11-streaming-styles/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-12-appearance-sidebar",
+          "title": "batch-12-appearance-sidebar",
+          "order": 140,
+          "children": [
+            {
+              "id": "docs-iterations-batch-12-appearance-sidebar-checklist",
+              "title": "Batch 12: Appearance 面板移至右侧栏 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-12-appearance-sidebar/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-12-appearance-sidebar-design",
+              "title": "Batch 12: Appearance 面板移至右侧栏 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-12-appearance-sidebar/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-12-appearance-sidebar-requirements",
+              "title": "Batch 12: Appearance 面板移至右侧栏 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-12-appearance-sidebar/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-12-appearance-sidebar-test-plan",
+              "title": "Batch 12: Appearance 面板移至右侧栏 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-12-appearance-sidebar/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-13-openai-compatible",
+          "title": "batch-13-openai-compatible",
+          "order": 150,
+          "children": [
+            {
+              "id": "docs-iterations-batch-13-openai-compatible-checklist",
+              "title": "Batch 13: OpenAI Compatible 接口支持 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-13-openai-compatible/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-13-openai-compatible-design",
+              "title": "Batch 13: OpenAI Compatible 接口支持 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-13-openai-compatible/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-13-openai-compatible-requirements",
+              "title": "Batch 13: OpenAI Compatible 接口支持 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-13-openai-compatible/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-13-openai-compatible-test-plan",
+              "title": "Batch 13: OpenAI Compatible 接口支持 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-13-openai-compatible/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-15-home-page-and-flow-unification",
+          "title": "batch-15-home-page-and-flow-unification",
+          "order": 160,
+          "children": [
+            {
+              "id": "docs-iterations-batch-15-home-page-and-flow-unification",
+              "title": "Batch 15: Home 页面与流程统一 — 执行检查清单（完成记录）",
+              "order": 10,
+              "path": "docs/iterations/batch-15-home-page-and-flow-unification/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-15-home-page-and-flow-unification-2",
+              "title": "Batch 15: Home 页面与流程统一 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-15-home-page-and-flow-unification/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-15-home-page-and-flow-unification-3",
+              "title": "Batch 15: Home 页面与流程统一 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-15-home-page-and-flow-unification/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-15-home-page-and-flow-unification-4",
+              "title": "Batch 15: Home 页面与流程统一 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-15-home-page-and-flow-unification/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-16-file-upload",
+          "title": "batch-16-file-upload",
+          "order": 170,
+          "children": [
+            {
+              "id": "docs-iterations-batch-16-file-upload-checklist",
+              "title": "Batch 16: 附件上传功能完善 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-16-file-upload/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-16-file-upload-design",
+              "title": "Batch 16: 附件上传功能完善 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-16-file-upload/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-16-file-upload-requirements",
+              "title": "Batch 16: 附件上传功能完善 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-16-file-upload/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-16-file-upload-test-plan",
+              "title": "Batch 16: 附件上传功能完善 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-16-file-upload/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-17-model-registry-editing",
+          "title": "batch-17-model-registry-editing",
+          "order": 180,
+          "children": [
+            {
+              "id": "docs-iterations-batch-17-model-registry-editing-checklis",
+              "title": "Batch 17: 模型注册可编辑与显示控制 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-17-model-registry-editing/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-17-model-registry-editing-design",
+              "title": "Batch 17: 模型注册可编辑与显示控制 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-17-model-registry-editing/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-17-model-registry-editing-requirem",
+              "title": "Batch 17: 模型注册可编辑与显示控制 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-17-model-registry-editing/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "ai-companion-qa-engine",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-kpi-companion-analysis",
+                "mod-ai-companion-models"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-18-dead-code-cleanup",
+          "title": "batch-18-dead-code-cleanup",
+          "order": 190,
+          "children": [
+            {
+              "id": "docs-iterations-batch-18-dead-code-cleanup-checklist",
+              "title": "Batch 18: 技术债 Phase 1 — 死代码清理 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-18-dead-code-cleanup/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-18-dead-code-cleanup-design",
+              "title": "Batch 18: 技术债 Phase 1 — 死代码清理 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-18-dead-code-cleanup/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-18-dead-code-cleanup-requirements",
+              "title": "Batch 18: 技术债 Phase 1 — 死代码清理 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-18-dead-code-cleanup/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-18-dead-code-cleanup-test-plan",
+              "title": "Batch 18: 技术债 Phase 1 — 死代码清理 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-18-dead-code-cleanup/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-19-image-paste",
+          "title": "batch-19-image-paste",
+          "order": 200,
+          "children": [
+            {
+              "id": "docs-iterations-batch-19-image-paste-checklist",
+              "title": "Batch 19: 粘贴图片发送 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-19-image-paste/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-19-image-paste-design",
+              "title": "Batch 19: 粘贴图片发送 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-19-image-paste/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-19-image-paste-requirements",
+              "title": "Batch 19: 粘贴图片发送 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-19-image-paste/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-19-image-paste-test-plan",
+              "title": "Batch 19: 粘贴图片发送 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-19-image-paste/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "rich-message-renderer",
+                "workbench-orchestrator"
+              ],
+              "goal_ids": [
+                "mod-rich-chat-canvas",
+                "mod-multi-agent-sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-20-home-enhancement",
+          "title": "batch-20-home-enhancement",
+          "order": 210,
+          "children": [
+            {
+              "id": "docs-iterations-batch-20-home-enhancement-checklist",
+              "title": "Batch 20: 首页增强与风格化 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-20-home-enhancement/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-20-home-enhancement-design",
+              "title": "Batch 20: 首页增强与风格化 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-20-home-enhancement/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-20-home-enhancement-requirements",
+              "title": "Batch 20: 首页增强与风格化 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-20-home-enhancement/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-20-home-enhancement-test-plan",
+              "title": "Batch 20: 首页增强与风格化 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-20-home-enhancement/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "companion-shell-ui",
+                "rich-message-renderer"
+              ],
+              "goal_ids": [
+                "mod-agent-hub-theme",
+                "mod-rich-chat-canvas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-21-file-split",
+          "title": "batch-21-file-split",
+          "order": 220,
+          "children": [
+            {
+              "id": "docs-iterations-batch-21-file-split-checklist",
+              "title": "Batch 21: 技术债 Phase 2 — 巨型文件拆分 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-21-file-split/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-21-file-split-design",
+              "title": "Batch 21: 技术债 Phase 2 — 巨型文件拆分 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-21-file-split/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-21-file-split-requirements",
+              "title": "Batch 21: 技术债 Phase 2 — 巨型文件拆分 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-21-file-split/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-21-file-split-test-plan",
+              "title": "Batch 21: 技术债 Phase 2 — 巨型文件拆分 — 测试计划",
+              "order": 40,
+              "path": "docs/iterations/batch-21-file-split/test-plan.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "workbench-orchestrator",
+                "companion-shell-ui",
+                "directline-transport"
+              ],
+              "goal_ids": [
+                "companion-workbench",
+                "custom-agent-ux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-25-livestreaming-enhancement",
+          "title": "batch-25-livestreaming-enhancement",
+          "order": 230,
+          "children": [
+            {
+              "id": "docs-iterations-batch-25-livestreaming-enhancement-check",
+              "title": "Batch 25: Livestreaming 兼容性与渲染统一 — 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-25-livestreaming-enhancement/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-25-livestreaming-enhancement-desig",
+              "title": "Batch 25: Livestreaming 兼容性与渲染统一 — 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-25-livestreaming-enhancement/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-25-livestreaming-enhancement-requi",
+              "title": "Batch 25: Livestreaming 兼容性与渲染统一 — 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-25-livestreaming-enhancement/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-25-livestreaming-enhancement-verif",
+              "title": "Copilot Studio Livestreaming — Verification Report",
+              "order": 40,
+              "path": "docs/iterations/batch-25-livestreaming-enhancement/verification-report.md",
+              "audience": "agent",
+              "doc_class": "research_and_insights",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "mod-browser-transports",
+                "mod-stream-normalization"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-26-d2e-gateway-prototype",
+          "title": "batch-26-d2e-gateway-prototype",
+          "order": 240,
+          "children": [
+            {
+              "id": "docs-iterations-batch-26-d2e-gateway-prototype-checklist",
+              "title": "Batch 26: D2E Delegated Gateway 原型验证 - 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-26-d2e-gateway-prototype/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "entra-d2e-upstream-adapter",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-gateway-api",
+                "mod-router-delegated-auth"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-26-d2e-gateway-prototype-design",
+              "title": "Batch 26: D2E Delegated Gateway 原型验证 - 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-26-d2e-gateway-prototype/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "entra-d2e-upstream-adapter",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-gateway-api",
+                "mod-router-delegated-auth"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-26-d2e-gateway-prototype-requireme",
+              "title": "Batch 26: D2E Delegated Gateway 原型验证 - 需求文档",
+              "order": 30,
+              "path": "docs/iterations/batch-26-d2e-gateway-prototype/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "entra-d2e-upstream-adapter",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-gateway-api",
+                "mod-router-delegated-auth"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-27-router-admin-console",
+          "title": "batch-27-router-admin-console",
+          "order": 250,
+          "children": [
+            {
+              "id": "docs-iterations-batch-27-router-admin-console-checklist",
+              "title": "Batch 27: Router 管理控制台 - 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-27-router-admin-console/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "streaming-diagnostics-admin-ui"
+              ],
+              "goal_ids": [
+                "mod-router-admin-observability",
+                "req-admin-console-drain-restart"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-27-router-admin-console-design",
+              "title": "Batch 27: Router 管理控制台 - 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-27-router-admin-console/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "streaming-diagnostics-admin-ui"
+              ],
+              "goal_ids": [
+                "mod-router-admin-observability",
+                "req-admin-console-drain-restart"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-27-router-admin-console-requiremen",
+              "title": "Batch 27: Router 管理控制台 - 需求",
+              "order": 30,
+              "path": "docs/iterations/batch-27-router-admin-console/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "streaming-diagnostics-admin-ui"
+              ],
+              "goal_ids": [
+                "mod-router-admin-observability",
+                "req-admin-console-drain-restart"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-28-router-page-parity",
+          "title": "batch-28-router-page-parity",
+          "order": 260,
+          "children": [
+            {
+              "id": "docs-iterations-batch-28-router-page-parity-checklist",
+              "title": "Batch 28: Router 验证页与 D2E 契约对拍 - 执行检查清单",
+              "order": 10,
+              "path": "docs/iterations/batch-28-router-page-parity/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "entra-d2e-upstream-adapter",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-gateway-api",
+                "mod-router-delegated-auth"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-28-router-page-parity-design",
+              "title": "Batch 28: Router 验证页与 D2E 契约对拍 - 设计方案",
+              "order": 20,
+              "path": "docs/iterations/batch-28-router-page-parity/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "entra-d2e-upstream-adapter",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-gateway-api",
+                "mod-router-delegated-auth"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-28-router-page-parity-requirements",
+              "title": "Batch 28: Router 验证页与 D2E 契约对拍 - 需求",
+              "order": 30,
+              "path": "docs/iterations/batch-28-router-page-parity/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "d2e-router-http-gateway",
+                "entra-d2e-upstream-adapter",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-gateway-api",
+                "mod-router-delegated-auth"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-29-debug-retention",
+          "title": "batch-29-debug-retention",
+          "order": 270,
+          "children": [
+            {
+              "id": "docs-iterations-batch-29-debug-retention-checklist",
+              "title": "批次 29 — 执行清单",
+              "order": 10,
+              "path": "docs/iterations/batch-29-debug-retention/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "router-ndjson-evidence-archive",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-admin-observability",
+                "req-daily-evidence-retention"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-29-debug-retention-design",
+              "title": "批次 29 — 设计",
+              "order": 20,
+              "path": "docs/iterations/batch-29-debug-retention/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "router-ndjson-evidence-archive",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-admin-observability",
+                "req-daily-evidence-retention"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-29-debug-retention-requirements",
+              "title": "批次 29 — 调试证据持久化与保留策略",
+              "order": 30,
+              "path": "docs/iterations/batch-29-debug-retention/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "router-ndjson-evidence-archive",
+                "router-turn-lifecycle-core"
+              ],
+              "goal_ids": [
+                "mod-router-admin-observability",
+                "req-daily-evidence-retention"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
