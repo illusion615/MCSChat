@@ -235,7 +235,7 @@
         {
           "id": "docs-requirements-specification",
           "title": "MCSChat 需求规格说明书 (SRS)",
-          "order": 5,
+          "order": 2,
           "path": "docs/REQUIREMENTS_SPECIFICATION.md",
           "audience": "human",
           "doc_class": "requirements_spec",
@@ -248,19 +248,22 @@
             "workbench-orchestrator",
             "directline-transport",
             "browser-d2e-connector",
-            "ai-companion-qa-engine"
+            "streaming-state-engine",
+            "ai-companion-qa-engine",
+            "d2e-router-http-gateway"
           ],
           "goal_ids": [
             "companion-workbench",
             "custom-agent-ux-kit",
             "ai-companion-evaluation",
-            "local-d2e-router"
+            "local-d2e-router",
+            "mod-browser-transports"
           ]
         },
         {
           "id": "docs-architecture-blueprint",
           "title": "MCSChat 系统概要架构与运行时视图 (HLD)",
-          "order": 7,
+          "order": 4,
           "path": "docs/ARCHITECTURE_BLUEPRINT.md",
           "audience": "human",
           "doc_class": "high_level_design",
@@ -273,6 +276,7 @@
             "rich-message-renderer",
             "directline-transport",
             "browser-d2e-connector",
+            "streaming-state-engine",
             "ai-companion-qa-engine"
           ],
           "goal_ids": [
@@ -284,7 +288,7 @@
         {
           "id": "docs-module-contracts",
           "title": "MCSChat 模块与接口契约 (LLD)",
-          "order": 8,
+          "order": 6,
           "path": "docs/MODULE_CONTRACTS.md",
           "audience": "agent",
           "doc_class": "detailed_design",
@@ -297,14 +301,62 @@
             "rich-message-renderer",
             "directline-transport",
             "browser-d2e-connector",
+            "streaming-state-engine",
             "ai-companion-qa-engine",
             "speech-knowledge-services",
+            "router-turn-lifecycle-core",
             "browser-encrypted-storage"
           ],
           "goal_ids": [
             "companion-workbench",
             "custom-agent-ux-kit",
-            "ai-companion-evaluation"
+            "ai-companion-evaluation",
+            "local-d2e-router",
+            "mod-browser-transports"
+          ]
+        },
+        {
+          "id": "docs-zh-development-reuse-guide",
+          "title": "复用 Custom Agent UX 模式指南 (ZH)",
+          "order": 8,
+          "path": "docs/zh/development/reuse-guide.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "mod-browser-transports"
+          ]
+        },
+        {
+          "id": "docs-en-development-reuse-guide",
+          "title": "Custom Agent UX Reuse Guide (EN)",
+          "order": 9,
+          "path": "docs/en/development/reuse-guide.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "how_to",
+            "explanation"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "mod-browser-transports"
           ]
         },
         {
