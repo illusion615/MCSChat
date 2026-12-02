@@ -14,15 +14,6 @@ export class ModelRegistry {
         this.companion = companion;
     }
 
-    // ─── Helpers ─────────────────────────────────────────────
-
-    /** Escape HTML for safe insertion */
-    _escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-    }
-
     // ─── Token Tracking ──────────────────────────────────────
 
     loadModelTokens() {
@@ -473,7 +464,7 @@ export class ModelRegistry {
 
         if (models.length === 0) {
             const emptyText = window.i18n?.t('models.empty') || 'No models registered. Click \"+ Add Model\" to get started.';
-            container.innerHTML = `<div class="reg-models-empty">${this._escapeHtml(emptyText)}</div>`;
+            container.innerHTML = `<div class="reg-models-empty">${Utils.escapeHtml(emptyText)}</div>`;
             return;
         }
 
@@ -513,16 +504,17 @@ export class ModelRegistry {
                 perfHtml = '<span class="reg-perf-na">-</span>';
             }
 
+            const safeModelId = Utils.escapeHtml(model.id);
             html += `<div class="reg-models-row ${isCurrent ? 'reg-current' : ''}">
-                <div class="reg-col-name">${isCurrent ? '<span class="reg-current-badge">★</span>' : ''}${this._escapeHtml(model.displayName)}${reasoningDisabled ? '<span class="reg-noreason-badge" title="Reasoning disabled">⚡</span>' : ''}</div>
-                <div class="reg-col-provider"><span class="reg-provider-tag">${providerLabels[model.provider] || model.provider}</span></div>
-                <div class="reg-col-tokens">${tokenCount}</div>
+                <div class="reg-col-name">${isCurrent ? '<span class="reg-current-badge">★</span>' : ''}${Utils.escapeHtml(model.displayName)}${reasoningDisabled ? '<span class="reg-noreason-badge" title="Reasoning disabled">⚡</span>' : ''}</div>
+                <div class="reg-col-provider"><span class="reg-provider-tag">${Utils.escapeHtml(providerLabels[model.provider] || model.provider)}</span></div>
+                <div class="reg-col-tokens">${Utils.escapeHtml(tokenCount)}</div>
                 <div class="reg-col-perf">${perfHtml}</div>
                 <div class="reg-col-actions">
-                    <button class="reg-action-btn reg-switch-btn" data-model-id="${model.id}" title="Switch to this model" ${isCurrent ? 'disabled' : ''}>⚡</button>
-                    <button class="reg-action-btn reg-edit-btn" data-model-id="${model.id}" title="Edit model">✎</button>
-                    <button class="reg-action-btn reg-reset-btn" data-model-id="${model.id}" title="Reset token usage">↺</button>
-                    <button class="reg-action-btn reg-delete-btn" data-model-id="${model.id}" title="Remove model">✕</button>
+                    <button class="reg-action-btn reg-switch-btn" data-model-id="${safeModelId}" title="Switch to this model" ${isCurrent ? 'disabled' : ''}>⚡</button>
+                    <button class="reg-action-btn reg-edit-btn" data-model-id="${safeModelId}" title="Edit model">✎</button>
+                    <button class="reg-action-btn reg-reset-btn" data-model-id="${safeModelId}" title="Reset token usage">↺</button>
+                    <button class="reg-action-btn reg-delete-btn" data-model-id="${safeModelId}" title="Remove model">✕</button>
                 </div></div>`;
         });
 
@@ -566,17 +558,21 @@ export class ModelRegistry {
             const displayName = this.getModelDisplayName(modelId);
             const isCurrent = modelId === currentModelId;
             const provider = this.getProviderFromModelId(modelId);
+            const safeModelId = Utils.escapeHtml(modelId);
 
             html += `<div class="model-comparison-row ${isCurrent ? 'current-model' : ''}">
-                <div class="model-name ${isCurrent ? 'current' : ''}">${displayName}<span class="provider-tag">${provider}</span>${isCurrent ? ' (current)' : ''}</div>
+                <div class="model-name ${isCurrent ? 'current' : ''}">${Utils.escapeHtml(displayName)}<span class="provider-tag">${Utils.escapeHtml(provider)}</span>${isCurrent ? ' (current)' : ''}</div>
                 <div class="token-stat total">${this.formatTokenCount(tokens.total)}</div>
                 <div class="token-stat">${this.formatTokenCount(tokens.input)}</div>
                 <div class="token-stat">${this.formatTokenCount(tokens.output)}</div>
-                <div class="model-actions"><button type="button" class="model-action-btn reset-model-btn" onclick="aiCompanion.resetSpecificModelTokens('${modelId}')" title="Reset this model's tokens">Reset</button></div>
+                <div class="model-actions"><button type="button" class="model-action-btn reset-model-btn" data-model-id="${safeModelId}" title="Reset this model's tokens">Reset</button></div>
             </div>`;
         });
 
         this.companion.elements.modelComparisonTable.innerHTML = html;
+        this.companion.elements.modelComparisonTable.querySelectorAll('.reset-model-btn').forEach(btn => {
+            btn.addEventListener('click', () => this.resetSpecificModelTokens(btn.dataset.modelId));
+        });
     }
 
     // ─── Token & Model Maintenance ───────────────────────────

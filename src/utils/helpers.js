@@ -81,11 +81,12 @@ export const Utils = {
 
     /**
      * Escape HTML entities
-     * @param {string} unsafe - Unsafe HTML string
+     * @param {*} unsafe - Unsafe value to render in HTML
      * @returns {string} Safe HTML string
      */
     escapeHtml(unsafe) {
-        return unsafe
+        if (unsafe === null || unsafe === undefined) return '';
+        return String(unsafe)
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
