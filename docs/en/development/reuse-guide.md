@@ -71,8 +71,9 @@ main Agent form currently does not expose that option.
   not the browser application's runtime or a requirement to adopt React/Vite.
 
 The [lightweight examples](../../../examples/agent-ux/README.md) run independently
-of the showcase and connect your own Agent. GHCP/DL waits for complete replies without
-requesting streaming; GHCP/DtE is experimental. Synthetic fixtures are test-only,
+of the showcase and connect your own Agent. GHCP/DL requests streaming by default and
+compatibly handles both incremental delivery (when enabled on the backend) and complete
+one-shot replies; GHCP/DtE remains experimental. Synthetic fixtures are test-only,
 not a public mode or proof of live channel support.
 
 ## Production boundaries

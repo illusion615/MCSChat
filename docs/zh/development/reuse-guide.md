@@ -61,7 +61,7 @@ New Agent D2E 需要 `runtimeFamily: 'agentic3p'`，主页 Agent 表单尚未暴
   也不代表复用项目必须采用 React/Vite。
 
 [轻量示例](../../../examples/agent-ux/README.md)独立于 showcase 运行，连接自己的真实 Agent。
-GHCP/DL 等待非流式完整回复，GHCP/DtE 为实验性接入。合成 fixture 仅用于测试，
+GHCP/DL 默认请求流式输出，同时兼容后端开启增量流式与返回完整一次性回复两种情况；GHCP/DtE 为实验性接入。合成 fixture 仅用于测试，
 不是公开模式，也不代表已验证真实通道支持。
 
 ## 生产边界
