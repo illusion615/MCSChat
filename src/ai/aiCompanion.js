@@ -4488,20 +4488,20 @@ Analyze both responses considering the question type:
      * @private
      */
     addCitationsIfPresent(messageDiv, content) {
+        if (!content || typeof content !== 'string') return;
+        const jsonMatch = content.match(/\[\s*\{[\s\S]*?\}\s*\]/);
+        if (!jsonMatch) return;
+
         try {
-            // Look for JSON arrays in the content that might contain citation data
-            const jsonMatch = content.match(/\[[\s\S]*?\]/);
-            if (jsonMatch) {
-                const parsed = JSON.parse(jsonMatch[0]);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    const firstItem = parsed[0];
-                    if (firstItem.SourceDocument || firstItem.ReferencePath || firstItem.PageNum) {
-                        this.renderCitations(messageDiv, parsed);
-                    }
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                const firstItem = parsed[0];
+                if (firstItem && (firstItem.SourceDocument || firstItem.ReferencePath || firstItem.PageNum)) {
+                    this.renderCitations(messageDiv, parsed);
                 }
             }
-        } catch (e) {
-            // Not valid JSON citation data, skip
+        } catch (error) {
+            console.debug('[AI Companion] Skipped non-JSON bracketed segment during citation check:', error?.message || error);
         }
     }
 
@@ -7341,60 +7341,65 @@ Analyze both responses considering the question type:
      * @private
      */
     async streamOllamaResponse(prompt, messageDiv, baseContent, sectionContent) {
-        const selectedModel = localStorage.getItem('ollamaSelectedModel');
-        if (!selectedModel) {
-            throw new Error('No Ollama model selected');
-        }
+        const config = await this._buildProviderConfig(prompt, {
+            provider: 'ollama',
+            stream: true,
+            temperature: 0.3
+        });
 
-        const response = await fetch('http://localhost:11434/api/generate', {
+        const response = await fetch(config.url, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                model: selectedModel,
-                prompt: prompt,
-                stream: true,
-                options: {
-                    temperature: 0.3,
-                    top_p: 0.9
-                }
-            })
+            headers: config.headers,
+            body: config.body
         });
 
         if (!response.ok) {
-            throw new Error(`Ollama request failed: ${response.status}`);
+            throw new Error(`Ollama request failed: ${response.status} ${response.statusText || ''}`.trim());
         }
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let fullResponse = '';
+        let buffer = '';
+
+        const consumeLine = async (rawLine) => {
+            const line = rawLine.trim();
+            if (!line) return;
+            try {
+                const data = JSON.parse(line);
+                if (data.error) {
+                    throw new Error(`Ollama stream error: ${data.error}`);
+                }
+                if (data.response) {
+                    fullResponse += data.response;
+                    this.updateStreamingContent(messageDiv, baseContent + sectionContent + fullResponse);
+                    this.scrollToBottom();
+                    await new Promise(resolve => setTimeout(resolve, 10));
+                }
+            } catch (error) {
+                if (error instanceof SyntaxError) {
+                    console.warn('[AI Companion] Malformed NDJSON line in Ollama evaluation stream:', line.slice(0, 120), error.message);
+                    return;
+                }
+                throw error;
+            }
+        };
 
         while (true) {
             const { done, value } = await reader.read();
             if (done) break;
 
-            const chunk = decoder.decode(value);
-            const lines = chunk.split('\n').filter(line => line.trim());
-
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
             for (const line of lines) {
-                try {
-                    const data = JSON.parse(line);
-                    if (data.response) {
-                        fullResponse += data.response;
-                        // Update streaming content in real-time
-                        this.updateStreamingContent(messageDiv, baseContent + sectionContent + fullResponse);
-
-                        // Scroll to bottom to show new content
-                        this.scrollToBottom();
-
-                        // Small delay to make streaming visible
-                        await new Promise(resolve => setTimeout(resolve, 10));
-                    }
-                } catch (e) {
-                    // Ignore invalid JSON lines
-                }
+                await consumeLine(line);
             }
+        }
+
+        const trailing = (buffer + decoder.decode()).trim();
+        if (trailing) {
+            await consumeLine(trailing);
         }
 
         return fullResponse;

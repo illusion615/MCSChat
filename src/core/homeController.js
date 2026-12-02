@@ -84,10 +84,13 @@ export class HomeController {
     getOrderedAgentIds(agentIds) {
         try {
             const saved = JSON.parse(localStorage.getItem('homeCardOrder') || '[]');
+            if (!Array.isArray(saved)) return agentIds;
             const ordered = saved.filter(id => agentIds.includes(id));
             const newIds = agentIds.filter(id => !ordered.includes(id));
             return [...ordered, ...newIds];
-        } catch {
+        } catch (error) {
+            console.warn('[HomeController] Corrupted homeCardOrder in localStorage, resetting order:', error?.message || error);
+            localStorage.removeItem('homeCardOrder');
             return agentIds;
         }
     }
@@ -354,18 +357,15 @@ export class HomeController {
      * @param {string} agentId
      */
     computeAgentStats(agentId) {
-        try {
-            const statsRaw = localStorage.getItem(`agentStats_${agentId}`);
-            if (statsRaw) {
-                const stats = JSON.parse(statsRaw);
-                return {
-                    sessionCount: stats.sessionCount || 0,
-                    messageCount: stats.messageCount || 0,
-                    totalDuration: this.formatDurationShort(stats.totalDurationMs || 0),
-                    lastInteraction: stats.lastInteractionTs ? this.formatRelativeTime(stats.lastInteractionTs) : 'Never'
-                };
-            }
-        } catch (_) { /* ignore */ }
+        const stats = Utils.safeParseLocalStorage(`agentStats_${agentId}`, null, 'object');
+        if (stats) {
+            return {
+                sessionCount: stats.sessionCount || 0,
+                messageCount: stats.messageCount || 0,
+                totalDuration: this.formatDurationShort(stats.totalDurationMs || 0),
+                lastInteraction: stats.lastInteractionTs ? this.formatRelativeTime(stats.lastInteractionTs) : 'Never'
+            };
+        }
 
         return {
             sessionCount: 0,
@@ -383,12 +383,7 @@ export class HomeController {
         if (!agent) return;
 
         const key = `agentStats_${agent.id}`;
-        let stats;
-        try {
-            stats = JSON.parse(localStorage.getItem(key) || '{}');
-        } catch (_) {
-            stats = {};
-        }
+        const stats = Utils.safeParseLocalStorage(key, {}, 'object') || {};
 
         stats.messageCount = (stats.messageCount || 0) + 1;
         stats.lastInteractionTs = Date.now();
@@ -484,6 +479,7 @@ export class HomeController {
     async extractWebsiteContent(iframe, agent) {
         let textContent = '';
         let pageTitle = '';
+        const extractionDiagnostics = [];
 
         try {
             const doc = iframe.contentDocument || iframe.contentWindow?.document;
@@ -491,33 +487,50 @@ export class HomeController {
                 pageTitle = doc.title || '';
                 textContent = doc.body.innerText || '';
             }
-        } catch (_) { /* Cross-origin */ }
+        } catch (error) {
+            extractionDiagnostics.push(`iframe:${error?.name || 'CrossOriginBlocked'}`);
+        }
+
+        const fetchExtractedHtml = async (targetUrl, fetchOptions, sourceLabel) => {
+            try {
+                const resp = await fetch(targetUrl, fetchOptions);
+                if (!resp.ok) {
+                    extractionDiagnostics.push(`${sourceLabel}:http_${resp.status}`);
+                    return null;
+                }
+                return this.parseHtmlToText(await resp.text());
+            } catch (error) {
+                extractionDiagnostics.push(`${sourceLabel}:${error?.name || 'FetchFailed'}`);
+                return null;
+            }
+        };
 
         if (!textContent && agent.websiteUrl) {
             const uniqueBases = [...new Set([window.location.origin, 'http://localhost:8080'])];
             for (const base of uniqueBases) {
-                if (textContent) break;
-                try {
-                    const proxyUrl = `${base}/api/proxy?url=${encodeURIComponent(agent.websiteUrl)}`;
-                    const resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(5000) });
-                    if (resp.ok) {
-                        const result = this.parseHtmlToText(await resp.text());
-                        pageTitle = result.title;
-                        textContent = result.text;
-                    }
-                } catch (_) { /* Proxy unavailable */ }
+                const proxyUrl = `${base}/api/proxy?url=${encodeURIComponent(agent.websiteUrl)}`;
+                const result = await fetchExtractedHtml(proxyUrl, { signal: AbortSignal.timeout(5000) }, `proxy(${base})`);
+                if (result?.text) {
+                    pageTitle = result.title;
+                    textContent = result.text;
+                    break;
+                }
             }
         }
 
         if (!textContent && agent.websiteUrl) {
-            try {
-                const resp = await fetch(agent.websiteUrl, { mode: 'cors' });
-                if (resp.ok) {
-                    const result = this.parseHtmlToText(await resp.text());
-                    pageTitle = result.title;
-                    textContent = result.text;
-                }
-            } catch (_) { /* CORS blocked */ }
+            const result = await fetchExtractedHtml(agent.websiteUrl, { mode: 'cors' }, 'direct_cors');
+            if (result?.text) {
+                pageTitle = result.title;
+                textContent = result.text;
+            }
+        }
+
+        if (!textContent && agent.websiteUrl && extractionDiagnostics.length > 0) {
+            console.debug('[HomeController] Website content extraction fell back to empty body:', {
+                url: agent.websiteUrl,
+                attempts: extractionDiagnostics
+            });
         }
 
         this._websiteContent = {

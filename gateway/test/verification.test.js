@@ -76,7 +76,7 @@ function sseResponse(body) {
     });
 }
 
-async function startVerificationApp() {
+async function startVerificationApp({ turnFrames = UPSTREAM_TURN_FRAMES, debugCapture } = {}) {
     const upstreamRequests = [];
     const config = {
         localDevelopment: true,
@@ -106,7 +106,7 @@ async function startVerificationApp() {
                     + 'event: end\ndata: [DONE]\n\n'
                 );
             }
-            return sseResponse(UPSTREAM_TURN_FRAMES);
+            return sseResponse(turnFrames);
         },
     });
     const stateStore = new MemoryStateStore();
@@ -127,6 +127,7 @@ async function startVerificationApp() {
         metrics: new RouterMetrics(),
         lifecycle: new RouterLifecycle({ logger, drainMs: 20, exit: () => {} }),
         logger,
+        debugCapture,
     });
     const server = app.listen(0);
     await once(server, 'listening');
@@ -134,6 +135,7 @@ async function startVerificationApp() {
         server,
         baseUrl: `http://127.0.0.1:${server.address().port}`,
         upstreamRequests,
+        logStore,
         async stop() {
             server.close();
             await once(server, 'close');
@@ -478,3 +480,63 @@ test('the verification page and its assets are served from the Router origin', a
         await harness.stop();
     }
 });
+
+test('verification passthrough records structured diagnostics on malformed JSON frames or observer faults without dropping SSE frames', async () => {
+    const corruptedTurnFrames = [
+        'data: {"type":"typing","broken":\n\n',
+        'data: {"type":"message","text":"Recovered final.","channelData":{"streamType":"final","streamId":"s1"},"conversation":{"id":"upstream-conversation-7f3a"}}\n\n',
+        'event: end\ndata: [DONE]\n\n',
+    ].join('');
+    let threwOnce = false;
+    const debugCapture = {
+        startTurn: () => ({
+            upstreamRequest: () => {},
+            frame: () => {
+                if (!threwOnce) {
+                    threwOnce = true;
+                    const err = new Error('observer fault');
+                    err.code = 'TRACE_OBSERVER_FAULT';
+                    throw err;
+                }
+            },
+            event: () => {},
+            error: () => {},
+            finish: () => {},
+        }),
+    };
+    const harness = await startVerificationApp({ turnFrames: corruptedTurnFrames, debugCapture });
+    try {
+        const cookie = await bootstrapLocalSession(harness.baseUrl);
+        const created = await fetch(`${harness.baseUrl}/admin/api/verification/conversations`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Cookie: cookie },
+            body: JSON.stringify({ emitStartConversationEvent: true }),
+        });
+        const opaqueId = created.headers.get('x-ms-conversationid');
+        await created.text();
+
+        const turn = await fetch(`${harness.baseUrl}/admin/api/verification/conversations/${opaqueId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Cookie: cookie },
+            body: JSON.stringify({ activity: { type: 'message', text: 'Test resilience' } }),
+        });
+        assert.equal(turn.status, 200);
+        const frames = parseFrames(await turn.text()).filter(frame => frame.data !== '[DONE]');
+        assert.equal(frames.length, 2, 'both malformed and valid frames remain forwarded verbatim');
+        assert.equal(frames[0].data, '{"type":"typing","broken":');
+        assert.equal(JSON.parse(frames[1].data).conversation.id, opaqueId);
+
+        const logs = harness.logStore.snapshot();
+        assert.ok(
+            logs.some(entry => entry.level === 'debug' && entry.message === 'Verification passthrough frame JSON parse skipped'),
+            'expected debug log for malformed JSON frame'
+        );
+        assert.ok(
+            logs.some(entry => entry.level === 'warn' && entry.code === 'TRACE_OBSERVER_FAULT'),
+            'expected warning log when passthrough observer throws'
+        );
+    } finally {
+        await harness.stop();
+    }
+});
+

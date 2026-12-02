@@ -88,8 +88,11 @@ export class RouterLifecycle {
         for (const handler of this.drainHandlers) {
             try {
                 handler({ reason, exitCode });
-            } catch {
-                // A failing drain handler must never block process shutdown.
+            } catch (error) {
+                this.logger.warn?.('Router drain handler failed during shutdown', {
+                    reason,
+                    code: error?.code || error?.name || 'DRAIN_HANDLER_FAILED',
+                });
             }
         }
 

@@ -20,18 +20,32 @@ const VERIFICATION_SUBJECT = 'admin:verification';
 const MAX_ACTIVITY_BYTES = 32_768;
 
 /**
+ * Parses a JSON frame payload if and only if it looks like a JSON object,
+ * invoking `onError` on malformed JSON so unexpected upstream frame corruption
+ * leaves a structured diagnostic trail without interrupting frame forwarding.
+ */
+function parseJsonActivityFrame(rawData, onError) {
+    if (typeof rawData !== 'string') return null;
+    const trimmed = rawData.trim();
+    if (!trimmed.startsWith('{')) return null;
+    try {
+        const parsed = JSON.parse(trimmed);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (error) {
+        onError?.(error);
+        return null;
+    }
+}
+
+/**
  * Replaces the upstream conversation ID with the Router's opaque ID.
  * Frames that do not mention the upstream ID are forwarded byte-for-byte.
  */
 export function rewriteConversationId(data, upstreamConversationId, opaqueConversationId) {
     if (!upstreamConversationId || !data.includes(upstreamConversationId)) return data;
-    let activity;
-    try {
-        activity = JSON.parse(data);
-    } catch {
-        return data;
-    }
-    if (activity?.conversation?.id === upstreamConversationId) {
+    const activity = parseJsonActivityFrame(data);
+    if (!activity) return data;
+    if (activity.conversation?.id === upstreamConversationId) {
         activity.conversation.id = opaqueConversationId;
     }
     return JSON.stringify(activity);
@@ -83,11 +97,14 @@ export function registerVerificationRoutes(router, {
             await d2eClient.consumeFrames(upstreamResponse, frame => {
                 frames.push(frame);
                 if (!upstreamConversationId) {
-                    try {
-                        upstreamConversationId = JSON.parse(frame.data)?.conversation?.id;
-                    } catch {
-                        // A non-JSON frame simply carries no conversation ID.
-                    }
+                    const parsed = parseJsonActivityFrame(frame.data, error => {
+                        logger.debug?.('Verification conversation frame was not valid JSON', {
+                            route: 'POST /admin/api/verification/conversations',
+                            correlationId: request.correlationId,
+                            code: error?.name || 'INVALID_FRAME_JSON',
+                        });
+                    });
+                    upstreamConversationId = parsed?.conversation?.id;
                 }
             });
             if (!upstreamConversationId) {
@@ -196,20 +213,34 @@ export function registerVerificationRoutes(router, {
                     ...frame,
                     data: rewriteConversationId(frame.data, upstreamConversationId, request.params.id),
                 });
-                try {
-                    const activity = JSON.parse(frame.data);
-                    trace?.frame(activity);
-                    for (const event of reducer.reduce(activity)) {
-                        if (event.type === 'answer') {
-                            answerSnapshots += 1;
-                            firstAnswerAt ??= Date.now();
-                        } else if (event.type === 'stage') {
-                            stageEvents += 1;
+                const frameActivity = parseJsonActivityFrame(frame.data, error => {
+                    logger.debug?.('Verification passthrough frame JSON parse skipped', {
+                        route: 'POST /admin/api/verification/conversations/:id',
+                        correlationId: request.correlationId,
+                        conversationRef,
+                        code: error?.name || 'INVALID_FRAME_JSON',
+                    });
+                });
+                if (frameActivity) {
+                    try {
+                        trace?.frame(frameActivity);
+                        for (const event of reducer.reduce(frameActivity)) {
+                            if (event.type === 'answer') {
+                                answerSnapshots += 1;
+                                firstAnswerAt ??= Date.now();
+                            } else if (event.type === 'stage') {
+                                stageEvents += 1;
+                            }
+                            trace?.event(event);
                         }
-                        trace?.event(event);
+                    } catch (error) {
+                        logger.warn?.('Verification passthrough observer failed without blocking stream', {
+                            route: 'POST /admin/api/verification/conversations/:id',
+                            correlationId: request.correlationId,
+                            conversationRef,
+                            code: error?.code || error?.name || 'OBSERVER_ERROR',
+                        });
                     }
-                } catch {
-                    // Metrics observation must never affect what is forwarded.
                 }
                 return !response.writableEnded;
             });

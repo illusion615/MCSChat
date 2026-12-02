@@ -207,6 +207,36 @@ test('lifecycle drains in-flight requests before exiting with the restart code',
     assert.equal(lifecycle.status().inFlight, 0);
 });
 
+test('lifecycle logs a failing drain handler warning and still completes shutdown', async () => {
+    const warnings = [];
+    const exits = [];
+    const lifecycle = new RouterLifecycle({
+        logger: {
+            warn: (message, fields) => warnings.push({ message, fields }),
+            error: () => {},
+        },
+        drainMs: 50,
+        pollIntervalMs: 5,
+        exit: code => exits.push(code),
+    });
+    const surviving = [];
+    lifecycle.onDrain(() => {
+        const boom = new Error('subscriber crashed');
+        boom.code = 'SUBSCRIBER_CRASH';
+        throw boom;
+    });
+    lifecycle.onDrain(event => surviving.push(event.reason));
+
+    await lifecycle.shutdown({ exitCode: 0, reason: 'SIGTERM' });
+
+    assert.deepEqual(surviving, ['SIGTERM']);
+    assert.deepEqual(exits, [0]);
+    const drainWarn = warnings.find(entry => entry.message === 'Router drain handler failed during shutdown');
+    assert.ok(drainWarn, 'expected structured warning for failing drain handler');
+    assert.equal(drainWarn.fields.code, 'SUBSCRIBER_CRASH');
+    assert.equal(drainWarn.fields.reason, 'SIGTERM');
+});
+
 test('lifecycle refuses a second restart while already draining', () => {
     const lifecycle = new RouterLifecycle({
         logger: { warn: () => {}, error: () => {} },
