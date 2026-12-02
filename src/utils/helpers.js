@@ -259,5 +259,41 @@ export const Utils = {
             localStorage.removeItem(key);
             return defaultValue;
         }
+    },
+
+    /**
+     * Clean Markdown, URLs, emails, and optional HTML tags for speech synthesis
+     * @param {string} text - Raw text content
+     * @param {Object} [options] - Optional cleaning behavior
+     * @param {boolean} [options.stripHtmlTags=false] - Strip raw HTML tags before whitespace normalization
+     * @returns {string} Speech-friendly plain text
+     */
+    cleanTextForSpeech(text, { stripHtmlTags = false } = {}) {
+        if (!text || typeof text !== 'string') {
+            return '';
+        }
+
+        let cleaned = text
+            .replace(/\*\*(.*?)\*\*/g, '$1')
+            .replace(/\*(.*?)\*/g, '$1')
+            .replace(/`(.*?)`/g, '$1')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/#{1,6}\s*/g, '')
+            .replace(/^\s*[-*+]\s+/gm, '')
+            .replace(/^\s*\d+\.\s+/gm, '')
+            .replace(/https?:\/\/[^\s<>"{}|\\^`\[\]]+/gi, '')
+            .replace(/ftp:\/\/[^\s<>"{}|\\^`\[\]]+/gi, '')
+            .replace(/www\.[^\s<>"{}|\\^`\[\]]+/gi, '')
+            .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi, '');
+
+        if (stripHtmlTags) {
+            cleaned = cleaned.replace(/<[^>]*>/g, '');
+        }
+
+        return cleaned
+            .replace(/\n{2,}/g, '. ')
+            .replace(/\n/g, ' ')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
     }
 };

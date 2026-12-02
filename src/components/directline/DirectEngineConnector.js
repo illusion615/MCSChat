@@ -19,11 +19,9 @@
  * Version: 1.0.0
  */
 
-import { MessageEntry } from './DirectLineService.js';
+import { EventEmitter, MessageEntry } from './DirectLineService.js';
 import {
     getStreamInfo,
-    getThoughtTexts,
-    getToolCallEvents,
     mergeAgenticSnapshot,
     mergeStreamingText,
 } from '../../utils/streamingActivity.js';
@@ -34,25 +32,9 @@ console.log(`🛰️ [DirectEngineConnector] v${CONNECTOR_VERSION} loaded`);
 const POWER_PLATFORM_SCOPE = 'https://api.powerplatform.com/.default';
 const API_VERSION = '2022-03-01-preview';
 
-// ── Lightweight EventEmitter (mirrors DirectLineService) ──
-class EventEmitter {
-    constructor() { this._handlers = {}; }
-    on(event, handler) { (this._handlers[event] ||= []).push(handler); }
-    off(event, handler) {
-        if (!this._handlers[event]) return;
-        this._handlers[event] = this._handlers[event].filter(h => h !== handler);
-    }
-    emit(event, data) {
-        if (!this._handlers[event]) return;
-        for (const h of this._handlers[event]) {
-            try { h(data); } catch (err) { console.error(`[DirectEngineConnector] '${event}' handler error:`, err); }
-        }
-    }
-}
-
 export class DirectEngineConnector extends EventEmitter {
     constructor() {
-        super();
+        super('DirectEngineConnector');
         this._status = 'disconnected';
         this._config = null;          // { appClientId, tenantId, environmentId, schemaName, runtimeFamily? }
         this._msal = null;
@@ -60,6 +42,7 @@ export class DirectEngineConnector extends EventEmitter {
         this._conversationId = null;
         this._entries = [];
         this._activeStreams = new Map(); // streamId → { entry, lastSequence }
+        this._closedStreamIds = new Set(); // finalized streamIds that must ignore late chunks
         this._greetingReceived = false;
         this._initContext = null;
         this._nativeStreamingSupported = null;
@@ -182,6 +165,7 @@ export class DirectEngineConnector extends EventEmitter {
         this._conversationId = null;
         this._entries = [];
         this._activeStreams.clear();
+        this._closedStreamIds.clear();
         this._agenticTurnStream = null;
         this._agenticTurnConcluded = false;
         this._lastAgenticFinalText = '';
@@ -194,29 +178,34 @@ export class DirectEngineConnector extends EventEmitter {
         return this.connect(config || this._config);
     }
 
-    /**
-     * Send a text message and stream the response.
-     * @param {string} text
-     * @returns {Promise<void>}
-     */
-    async sendMessage(text) {
+    async _sendTurnActivity(payload, includeInitContext = false) {
         if (this._status !== 'connected') return Promise.reject(new Error('Not connected'));
+        this._closedStreamIds.clear();
         this._agenticTurnStream = null;
         this._agenticTurnConcluded = false;
         this._lastAgenticFinalText = '';
         const activity = {
             type: 'message',
-            text,
             from: { id: 'user' },
             conversation: this._conversationId ? { id: this._conversationId } : undefined,
+            ...payload,
         };
-        if (this._initContext && Object.keys(this._initContext).length) {
+        if (includeInitContext && this._initContext && Object.keys(this._initContext).length) {
             activity.channelData = { ...(activity.channelData || {}), ...this._initContext };
             this._initContext = null; // send once
         }
         const url = this._conversationsUrl(this._conversationId);
         const res = await this._post(url, { activity });
         await this._consumeSSE(res);
+    }
+
+    /**
+     * Send a text message and stream the response.
+     * @param {string} text
+     * @returns {Promise<void>}
+     */
+    async sendMessage(text) {
+        return this._sendTurnActivity({ text }, true);
     }
 
     /**
@@ -228,20 +217,7 @@ export class DirectEngineConnector extends EventEmitter {
      * @returns {Promise<void>}
      */
     async sendCardResponse(value) {
-        if (this._status !== 'connected') return Promise.reject(new Error('Not connected'));
-        this._agenticTurnStream = null;
-        this._agenticTurnConcluded = false;
-        this._lastAgenticFinalText = '';
-        const activity = {
-            type: 'message',
-            from: { id: 'user' },
-            value: value || {},
-            text: '',
-            conversation: this._conversationId ? { id: this._conversationId } : undefined,
-        };
-        const url = this._conversationsUrl(this._conversationId);
-        const res = await this._post(url, { activity });
-        await this._consumeSSE(res);
+        return this._sendTurnActivity({ value: value || {}, text: '' }, false);
     }
 
     /** File upload is a DirectLine-only capability; not supported on D2E. */
@@ -338,19 +314,11 @@ export class DirectEngineConnector extends EventEmitter {
         }
     }
 
-    // ── Activity handling (mirrors DirectLineService) ──
+    // ── Activity handling (shares EventEmitter dispatch with DirectLineService) ──
     _handleActivity(activity) {
         if (activity.from && activity.from.id === 'user') return;
         const stream = getStreamInfo(activity);
-
-        for (const text of getThoughtTexts(activity)) {
-            const reasoning = { text, timestamp: activity.timestamp };
-            this.emit('reasoning', reasoning);
-            this.emit('informative', { ...reasoning, kind: 'thought' });
-        }
-        for (const toolCall of getToolCallEvents(activity)) {
-            this.emit('toolCall', { ...toolCall, timestamp: activity.timestamp });
-        }
+        this._emitActivityMetadataEvents(activity, stream);
 
         const isStreamingChunk = stream.streamType === 'streaming'
             || (stream.streamType !== 'final'
@@ -387,24 +355,14 @@ export class DirectEngineConnector extends EventEmitter {
 
         if (activity.type === 'typing') { this.emit('typing'); return; }
 
-        if (activity.type === 'message') {
-            if (this._usesAgenticRuntime()
-                && activity.text
-                && activity.text === this._lastAgenticFinalText) return;
-            const entry = new MessageEntry(activity);
-            if (!this._greetingReceived && entry.text && entry.text.trim().length > 0) {
-                this._greetingReceived = true;
-                entry.isGreeting = true;
-                this.emit('greeting', entry);
-            }
-            this._entries.push(entry);
-            entry.markComplete();
-            this.emit('message', entry);
+        if (activity.type === 'message'
+            && this._usesAgenticRuntime()
+            && activity.text
+            && activity.text === this._lastAgenticFinalText) {
             return;
         }
 
-        if (activity.type === 'conversationUpdate') { this.emit('conversationUpdate', activity); return; }
-        if (activity.type === 'event') { this.emit('event', activity); return; }
+        this._dispatchNonStreamingActivity(activity);
     }
 
     _handleStreamingChunk(activity, stream) {
@@ -413,10 +371,13 @@ export class DirectEngineConnector extends EventEmitter {
             this._nativeStreamingSupported = true;
             console.log('🔥 [DirectEngineConnector] Native streaming active (D2E SSE)');
         }
-        const streamId = stream.streamId || activity.replyToId || `stream-${Date.now()}`;
+        const explicitStreamId = stream.streamId || activity.replyToId;
+        const streamId = explicitStreamId || `stream-${Date.now()}`;
         const text = activity.text || '';
         const seq = stream.streamSequence;
-        if (!text || (this._usesAgenticRuntime() && this._agenticTurnConcluded)) return;
+        if (!text) return;
+        if (explicitStreamId && this._closedStreamIds.has(explicitStreamId)) return;
+        if (!explicitStreamId && this._usesAgenticRuntime() && this._agenticTurnConcluded && stream.chunkType !== 'delta') return;
 
         let state = this._activeStreams.get(streamId);
         if (!state && this._usesAgenticRuntime() && this._agenticTurnStream) {
@@ -439,7 +400,10 @@ export class DirectEngineConnector extends EventEmitter {
             entry.meta.wasStreamed = true;
             state = { entry, lastSequence: seq };
             this._activeStreams.set(streamId, state);
-            if (this._usesAgenticRuntime()) this._agenticTurnStream = state;
+            if (this._usesAgenticRuntime()) {
+                this._agenticTurnStream = state;
+                this._agenticTurnConcluded = false;
+            }
             this._entries.push(entry);
             if (!this._greetingReceived && text.trim().length > 0) {
                 this._greetingReceived = true;
@@ -497,8 +461,12 @@ export class DirectEngineConnector extends EventEmitter {
         if (!st.entry.from || !st.entry.from.id) st.entry.from = activity.from || { id: 'bot' };
         st.entry.markComplete();
         for (const [key, value] of this._activeStreams) {
-            if (value === st) this._activeStreams.delete(key);
+            if (value === st) {
+                this._closedStreamIds.add(key);
+                this._activeStreams.delete(key);
+            }
         }
+        if (streamId) this._closedStreamIds.add(streamId);
         if (this._agenticTurnStream === st) this._agenticTurnStream = null;
         this.emit('message', st.entry);
     }

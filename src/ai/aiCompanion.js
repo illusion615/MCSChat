@@ -852,54 +852,53 @@ export class AICompanion {
     }
 
     /**
+     * Apply expanded or collapsed panel classes and ARIA labels
+     * @param {boolean} expanded - Whether panel should be in 50/50 expanded layout
+     * @param {HTMLElement|null} agentChatPanel - Main agent chat panel element
+     * @private
+     */
+    _applyPanelExpandedState(expanded, agentChatPanel) {
+        if (!this.elements.llmPanel) return;
+
+        if (expanded) {
+            DOMUtils.addClass(this.elements.llmPanel, 'expanded');
+            if (agentChatPanel) {
+                DOMUtils.addClass(agentChatPanel, 'companion-expanded');
+                DOMUtils.removeClass(agentChatPanel, 'companion-hidden');
+            }
+            if (this.elements.expandButton) {
+                this.elements.expandButton.title = 'Restore default panel width';
+                this.elements.expandButton.setAttribute('aria-label', 'Restore Default AI Companion Width');
+                updateButtonIcon(this.elements.expandButton, 'arrowLeft');
+            }
+        } else {
+            DOMUtils.removeClass(this.elements.llmPanel, 'expanded');
+            if (agentChatPanel) {
+                DOMUtils.removeClass(agentChatPanel, 'companion-expanded');
+            }
+            if (this.elements.expandButton) {
+                this.elements.expandButton.title = 'Expand panel to 50/50 layout';
+                this.elements.expandButton.setAttribute('aria-label', 'Expand AI Companion Panel');
+                updateButtonIcon(this.elements.expandButton, 'arrowRight');
+            }
+        }
+    }
+
+    /**
      * Toggle AI companion panel between default and expanded (50/50) layout
      */
     toggleExpandPanel() {
         if (!this.elements.llmPanel) return;
 
         const isExpanded = this.elements.llmPanel.classList.contains('expanded');
+        const nextExpanded = !isExpanded;
         const agentChatPanel = DOMUtils.getElementById('agentChatPanel');
 
-        if (isExpanded) {
-            // Collapse to default width
-            DOMUtils.removeClass(this.elements.llmPanel, 'expanded');
-            if (agentChatPanel) {
-                DOMUtils.removeClass(agentChatPanel, 'companion-expanded');
-            }
-
-            // Update button title and ARIA label
-            if (this.elements.expandButton) {
-                this.elements.expandButton.title = 'Expand panel to 50/50 layout';
-                this.elements.expandButton.setAttribute('aria-label', 'Expand AI Companion Panel');
-
-                // Update icon to collapsed state (arrow pointing right)
-                updateButtonIcon(this.elements.expandButton, 'arrowRight');
-            }
-
-            console.log('[AI Companion] Restored default layout');
-        } else {
-            // Expand to 50/50 layout
-            DOMUtils.addClass(this.elements.llmPanel, 'expanded');
-            if (agentChatPanel) {
-                DOMUtils.addClass(agentChatPanel, 'companion-expanded');
-                // Remove companion-hidden if it exists
-                DOMUtils.removeClass(agentChatPanel, 'companion-hidden');
-            }
-
-            // Update button title and ARIA label
-            if (this.elements.expandButton) {
-                this.elements.expandButton.title = 'Restore default panel width';
-                this.elements.expandButton.setAttribute('aria-label', 'Restore Default AI Companion Width');
-
-                // Update icon to expanded state (arrow pointing left)
-                updateButtonIcon(this.elements.expandButton, 'arrowLeft');
-            }
-
-            console.log('[AI Companion] Expanded to 50/50 layout');
-        }
+        this._applyPanelExpandedState(nextExpanded, agentChatPanel);
+        console.log(nextExpanded ? '[AI Companion] Expanded to 50/50 layout' : '[AI Companion] Restored default layout');
 
         // Store user preference
-        localStorage.setItem('aiCompanionExpanded', (!isExpanded).toString());
+        localStorage.setItem('aiCompanionExpanded', nextExpanded.toString());
     }
 
     /**
@@ -915,38 +914,11 @@ export class AICompanion {
         const agentChatPanel = DOMUtils.getElementById('agentChatPanel');
 
         if (wasExpanded && this.elements.llmPanel && !this.elements.llmPanel.classList.contains('expanded')) {
-            // Apply expanded state without animation on initialization
-            DOMUtils.addClass(this.elements.llmPanel, 'expanded');
-            if (agentChatPanel) {
-                DOMUtils.addClass(agentChatPanel, 'companion-expanded');
-                DOMUtils.removeClass(agentChatPanel, 'companion-hidden');
-            }
-
-            // Update button title and ARIA label
-            if (this.elements.expandButton) {
-                this.elements.expandButton.title = 'Restore default panel width';
-                this.elements.expandButton.setAttribute('aria-label', 'Restore Default AI Companion Width');
-
-                // Update icon to expanded state (arrow pointing left)
-                console.log('[AI Companion] Setting expanded expand button icon (arrowLeft)');
-                updateButtonIcon(this.elements.expandButton, 'arrowLeft');
-            }
-
+            this._applyPanelExpandedState(true, agentChatPanel);
             console.log('[AI Companion] Restored expanded layout from user preference');
         } else {
-            // Set default state icon (arrow pointing right)
-            if (this.elements.expandButton) {
-                this.elements.expandButton.title = 'Expand panel to 50/50 layout';
-                this.elements.expandButton.setAttribute('aria-label', 'Expand AI Companion Panel');
-
-                // Update icon to default state (arrow pointing right)
-                console.log('[AI Companion] Setting default expand button icon (arrowRight)');
-                updateButtonIcon(this.elements.expandButton, 'arrowRight');
-            }
-
+            this._applyPanelExpandedState(false, agentChatPanel);
             if (agentChatPanel) {
-                // Ensure proper default state - remove any existing state classes
-                DOMUtils.removeClass(agentChatPanel, 'companion-expanded');
                 DOMUtils.removeClass(agentChatPanel, 'companion-hidden');
             }
         }
@@ -1122,6 +1094,51 @@ export class AICompanion {
     }
 
     /**
+     * Ensure the thinking message container exists in the main chat window
+     * @returns {boolean} True when currentThinkingDiv is ready for streaming
+     * @private
+     */
+    _ensureMainChatThinkingContainer() {
+        if (this.currentThinkingDiv) {
+            return true;
+        }
+
+        const thinkingActivity = this.createThinkingActivity('');
+        const messageContainer = this.createMainChatMessageContainer(thinkingActivity);
+        const messageWrapper = DOMUtils.createElement('div', {
+            className: 'message-wrapper'
+        });
+
+        this.currentThinkingDiv = this.createMainChatMessageDiv();
+
+        const messageIcon = this.createMainChatMessageIcon(false);
+        if (messageIcon) {
+            messageContainer.appendChild(messageIcon);
+        }
+
+        messageWrapper.appendChild(this.currentThinkingDiv);
+
+        const metadata = this.createMessageMetadata('thinking');
+        if (metadata) {
+            messageWrapper.appendChild(metadata);
+        }
+
+        messageContainer.appendChild(messageWrapper);
+
+        const chatWindow = DOMUtils.getElementById('chatWindow');
+        if (!chatWindow) {
+            console.error('[AICompanion] Chat window not found!');
+            this.currentThinkingDiv = null;
+            return false;
+        }
+
+        chatWindow.appendChild(messageContainer);
+        this.currentThinkingDiv.innerHTML = this.formatThinkingContentForHTML('');
+        this.scrollMainChatToBottom();
+        return true;
+    }
+
+    /**
      * Display thinking simulation using pre-generated prompts
      * This method shows the thinking messages after the delay period
      * @param {string} userMessage - The user's message (for consistency)
@@ -1150,48 +1167,8 @@ export class AICompanion {
                 return;
             }
 
-            // Create thinking message in the main chat window only if it doesn't exist
-            if (!this.currentThinkingDiv) {
-                const thinkingActivity = this.createThinkingActivity(''); // Start with empty content
-                const messageContainer = this.createMainChatMessageContainer(thinkingActivity);
-
-                // Create message wrapper that will contain both message and metadata
-                const messageWrapper = DOMUtils.createElement('div', {
-                    className: 'message-wrapper'
-                });
-
-                this.currentThinkingDiv = this.createMainChatMessageDiv();
-
-                // Build the message structure (thinking messages use bot style)
-                const messageIcon = this.createMainChatMessageIcon(false); // false = bot message
-                if (messageIcon) {
-                    messageContainer.appendChild(messageIcon);
-                }
-
-                messageWrapper.appendChild(this.currentThinkingDiv);
-
-                // Add metadata for thinking messages inside the message wrapper
-                const metadata = this.createMessageMetadata('thinking');
-                if (metadata) {
-                    messageWrapper.appendChild(metadata);
-                }
-
-                messageContainer.appendChild(messageWrapper);
-
-                // Add to main chat window
-                const chatWindow = DOMUtils.getElementById('chatWindow');
-                if (!chatWindow) {
-                    console.error('[AICompanion] Chat window not found!');
-                    return;
-                }
-
-                chatWindow.appendChild(messageContainer);
-                
-                // Initialize with placeholder content to ensure visibility
-                this.currentThinkingDiv.innerHTML = this.formatThinkingContentForHTML('');
-                
-                this.scrollMainChatToBottom();
-                console.log('[AICompanion] Thinking message display container created');
+            if (!this._ensureMainChatThinkingContainer()) {
+                return;
             }
 
             // Start displaying the pre-generated thinking content
@@ -1322,48 +1299,8 @@ export class AICompanion {
                 return;
             }
 
-            // Create thinking message in the main chat window only if it doesn't exist
-            if (!this.currentThinkingDiv) {
-                const thinkingActivity = this.createThinkingActivity(''); // Start with empty content
-                const messageContainer = this.createMainChatMessageContainer(thinkingActivity);
-
-                // Create message wrapper that will contain both message and metadata
-                const messageWrapper = DOMUtils.createElement('div', {
-                    className: 'message-wrapper'
-                });
-
-                this.currentThinkingDiv = this.createMainChatMessageDiv();
-
-                // Build the message structure (thinking messages use bot style)
-                const messageIcon = this.createMainChatMessageIcon(false); // false = bot message
-                if (messageIcon) {
-                    messageContainer.appendChild(messageIcon);
-                }
-
-                messageWrapper.appendChild(this.currentThinkingDiv);
-
-                // Add metadata for thinking messages inside the message wrapper
-                const metadata = this.createMessageMetadata('thinking');
-                if (metadata) {
-                    messageWrapper.appendChild(metadata);
-                }
-
-                messageContainer.appendChild(messageWrapper);
-
-                // Add to main chat window
-                const chatWindow = DOMUtils.getElementById('chatWindow');
-                if (!chatWindow) {
-                    console.error('[AICompanion] Chat window not found!');
-                    return;
-                }
-
-                chatWindow.appendChild(messageContainer);
-                
-                // Initialize with placeholder content to ensure visibility
-                this.currentThinkingDiv.innerHTML = this.formatThinkingContentForHTML('');
-                
-                this.scrollMainChatToBottom();
-                console.log('[AICompanion] Thinking message added to chat window');
+            if (!this._ensureMainChatThinkingContainer()) {
+                return;
             }
 
             // Continue streaming thoughts from where we left off
@@ -3815,7 +3752,14 @@ Analyze both responses considering the question type:
      * @param {Response} response - Fetch response
      * @private
      */
-    async processStreamingResponse(response) {
+    /**
+     * Consume an SSE response stream using a provider-specific payload extractor
+     * @param {Response} response - Fetch response with readable body
+     * @param {(data: string) => {content?: string, done?: boolean}} extractEvent - Parses raw SSE data line
+     * @param {string} errorPrefix - Console prefix on stream failure
+     * @private
+     */
+    async _consumeSSEChatStream(response, extractEvent, errorPrefix) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let messageContainer = null;
@@ -3828,56 +3772,55 @@ Analyze both responses considering the question type:
                 if (done) break;
 
                 const chunk = decoder.decode(value);
-                const lines = chunk.split('\n');
-
-                for (const line of lines) {
-                    if (line.startsWith('data: ')) {
-                        const data = line.slice(6);
-                        if (data === '[DONE]') {
-                            // Finalize message with markdown processing
+                for (const line of chunk.split('\n')) {
+                    if (!line.startsWith('data: ')) continue;
+                    const data = line.slice(6);
+                    try {
+                        const { content, done: isDone } = extractEvent(data);
+                        if (isDone) {
                             if (messageDiv && fullResponse) {
                                 this.finalizeMessage(messageDiv, fullResponse);
                             }
                             return;
                         }
-
-                        try {
-                            const parsed = JSON.parse(data);
-                            const content = parsed.choices?.[0]?.delta?.content;
-
-                            if (content) {
-                                fullResponse += content;
-
-                                if (!messageContainer) {
-                                    // Mark content streaming started - disables timeout notifications
-                                    this.markContentStreamingStarted();
-
-                                    // Use unified streaming message initialization
-                                    const streaming = this.initializeStreamingMessage();
-                                    messageContainer = streaming.messageContainer;
-                                    messageDiv = streaming.messageDiv;
-                                }
-
-                                // Use unified streaming content update with markdown support
-                                this.updateStreamingContent(messageDiv, fullResponse);
-                                this.scrollToBottom();
+                        if (content) {
+                            fullResponse += content;
+                            if (!messageContainer) {
+                                this.markContentStreamingStarted();
+                                const streaming = this.initializeStreamingMessage();
+                                messageContainer = streaming.messageContainer;
+                                messageDiv = streaming.messageDiv;
                             }
-                        } catch (e) {
-                            console.warn('Error parsing chunk:', e);
+                            this.updateStreamingContent(messageDiv, fullResponse);
+                            this.scrollToBottom();
                         }
+                    } catch (e) {
+                        console.warn('Error parsing chunk:', e);
                     }
                 }
             }
 
-            // Finalize message if stream ended without [DONE]
             if (messageDiv && fullResponse) {
                 this.finalizeMessage(messageDiv, fullResponse);
             }
         } catch (error) {
-            console.error('Streaming error:', error);
+            console.error(errorPrefix, error);
             this.hideTypingIndicator();
             throw error;
         }
+    }
+
+    /**
+     * Process streaming response from OpenAI-compatible API
+     * @param {Response} response - Fetch response
+     * @private
+     */
+    async processStreamingResponse(response) {
+        return this._consumeSSEChatStream(response, (data) => {
+            if (data === '[DONE]') return { done: true };
+            const parsed = JSON.parse(data);
+            return { content: parsed.choices?.[0]?.delta?.content };
+        }, 'Streaming error:');
     }
 
     /**
@@ -3886,70 +3829,12 @@ Analyze both responses considering the question type:
      * @private
      */
     async processAnthropicStreamingResponse(response) {
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let messageContainer = null;
-        let messageDiv = null;
-        let fullResponse = '';
-
-        try {
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-
-                const chunk = decoder.decode(value);
-                const lines = chunk.split('\n');
-
-                for (const line of lines) {
-                    if (line.startsWith('data: ')) {
-                        const data = line.slice(6);
-
-                        try {
-                            const parsed = JSON.parse(data);
-
-                            if (parsed.type === 'content_block_delta') {
-                                const content = parsed.delta?.text;
-
-                                if (content) {
-                                    fullResponse += content;
-
-                                    if (!messageContainer) {
-                                        // Mark content streaming started - disables timeout notifications
-                                        this.markContentStreamingStarted();
-
-                                        // Use unified streaming message initialization
-                                        const streaming = this.initializeStreamingMessage();
-                                        messageContainer = streaming.messageContainer;
-                                        messageDiv = streaming.messageDiv;
-                                    }
-
-                                    // Use unified streaming content update with markdown support
-                                    this.updateStreamingContent(messageDiv, fullResponse);
-                                    this.scrollToBottom();
-                                }
-                            } else if (parsed.type === 'message_stop') {
-                                // Finalize message with markdown processing
-                                if (messageDiv && fullResponse) {
-                                    this.finalizeMessage(messageDiv, fullResponse);
-                                }
-                                return;
-                            }
-                        } catch (e) {
-                            console.warn('Error parsing chunk:', e);
-                        }
-                    }
-                }
-            }
-
-            // Finalize message if stream ended without message_stop
-            if (messageDiv && fullResponse) {
-                this.finalizeMessage(messageDiv, fullResponse);
-            }
-        } catch (error) {
-            console.error('Anthropic streaming error:', error);
-            this.hideTypingIndicator();
-            throw error;
-        }
+        return this._consumeSSEChatStream(response, (data) => {
+            const parsed = JSON.parse(data);
+            if (parsed.type === 'message_stop') return { done: true };
+            if (parsed.type === 'content_block_delta') return { content: parsed.delta?.text };
+            return {};
+        }, 'Anthropic streaming error:');
     }
 
     /**
@@ -7321,26 +7206,31 @@ Example good titles:
      * @returns {string} Complete general knowledge response
      * @private
      */
+    /**
+     * Track token usage and stream or simulate streaming for an evaluation prompt
+     * @param {string} prompt - Evaluation prompt
+     * @param {HTMLElement} messageDiv - Target message container
+     * @param {string} currentContent - Existing markdown content prefix
+     * @returns {Promise<string>} Streamed evaluation response
+     * @private
+     */
+    async _streamEvaluationPrompt(prompt, messageDiv, currentContent) {
+        this.estimateTokenUsage(prompt, true);
+
+        if (this.currentProvider === 'ollama') {
+            return this.streamOllamaResponse(prompt, messageDiv, currentContent, '');
+        }
+
+        const response = await this.getAPIEvaluation(prompt);
+        return this.simulateStreamingForAPI(response, messageDiv, currentContent, '');
+    }
+
     async getGeneralKnowledgeResponseStreaming(question, messageDiv, currentContent) {
         const prompt = `Please answer this question using only your general knowledge. Do not reference any conversation context or previous messages. Provide a helpful, accurate response based solely on your training data.
 
 Question: ${question}`;
 
-        // Estimate and track token usage
-        this.estimateTokenUsage(prompt, true);
-
-        let fullResponse = '';
-
-        if (this.currentProvider === 'ollama') {
-            // Stream from Ollama
-            fullResponse = await this.streamOllamaResponse(prompt, messageDiv, currentContent, '');
-        } else {
-            // For API providers, get response and simulate streaming
-            const response = await this.getAPIEvaluation(prompt);
-            fullResponse = await this.simulateStreamingForAPI(response, messageDiv, currentContent, '');
-        }
-
-        return fullResponse;
+        return this._streamEvaluationPrompt(prompt, messageDiv, currentContent);
     }
 
     /**
@@ -7438,21 +7328,7 @@ Analyze both responses considering the question type:
 
 **Important**: Be objective and context-aware. Don't default to favoring either approach - evaluate based on what the question actually requires.`;
 
-        // Estimate and track token usage
-        this.estimateTokenUsage(prompt, true);
-
-        let fullResponse = '';
-
-        if (this.currentProvider === 'ollama') {
-            // Stream from Ollama
-            fullResponse = await this.streamOllamaResponse(prompt, messageDiv, currentContent, '');
-        } else {
-            // For API providers, get response and simulate streaming
-            const response = await this.getAPIEvaluation(prompt);
-            fullResponse = await this.simulateStreamingForAPI(response, messageDiv, currentContent, '');
-        }
-
-        return fullResponse;
+        return this._streamEvaluationPrompt(prompt, messageDiv, currentContent);
     }
 
     /**

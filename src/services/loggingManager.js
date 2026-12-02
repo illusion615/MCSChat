@@ -3,15 +3,12 @@
  * Provides comprehensive logging capabilities with categorization, filtering, and persistence
  */
 
-class LoggingManager {
+import { BaseLoggingManager } from './simpleLoggingManager.js';
+
+class LoggingManager extends BaseLoggingManager {
     constructor() {
-        this.logs = [];
-        this.maxLogs = 10000; // Maximum number of logs to keep in memory
-        this.categories = ['speech', 'ai', 'directline', 'session', 'ui', 'worker', 'system'];
-        this.levels = ['debug', 'info', 'warn', 'error'];
+        super({ maxLogs: 10000, storageLimit: 1000 });
         this.listeners = new Set();
-        this.storageKey = 'mcschat_logs';
-        this.isInitialized = false;
         
         // Performance tracking
         this.performanceMetrics = new Map();
@@ -51,13 +48,8 @@ class LoggingManager {
      * @param {Error} error - Optional error object
      */
     log(category, level, message, metadata = {}, error = null) {
-        if (!this.categories.includes(category)) {
-            category = 'system';
-        }
-        
-        if (!this.levels.includes(level)) {
-            level = 'info';
-        }
+        category = this.normalizeCategory(category);
+        level = this.normalizeLevel(level);
 
         const logEntry = {
             id: this.generateLogId(),
@@ -84,25 +76,6 @@ class LoggingManager {
         this.logToConsole(logEntry);
         
         return logEntry.id;
-    }
-
-    /**
-     * Convenience methods for different log levels
-     */
-    debug(category, message, metadata, error) {
-        return this.log(category, 'debug', message, metadata, error);
-    }
-
-    info(category, message, metadata, error) {
-        return this.log(category, 'info', message, metadata, error);
-    }
-
-    warn(category, message, metadata, error) {
-        return this.log(category, 'warn', message, metadata, error);
-    }
-
-    error(category, message, metadata, error) {
-        return this.log(category, 'error', message, metadata, error);
     }
 
     /**
@@ -136,18 +109,6 @@ class LoggingManager {
         });
 
         return { duration, logId: perfLog };
-    }
-
-    /**
-     * Add log entry to the collection
-     */
-    addLog(logEntry) {
-        this.logs.unshift(logEntry); // Add to beginning for newest first
-        
-        // Maintain max logs limit
-        if (this.logs.length > this.maxLogs) {
-            this.logs = this.logs.slice(0, this.maxLogs);
-        }
     }
 
     /**
@@ -353,38 +314,6 @@ class LoggingManager {
     }
 
     /**
-     * Storage operations
-     */
-    async saveLogsToStorage() {
-        try {
-            const dataToStore = {
-                logs: this.logs.slice(0, 1000), // Only store last 1000 logs
-                timestamp: new Date().toISOString(),
-                version: '1.0'
-            };
-            
-            localStorage.setItem(this.storageKey, JSON.stringify(dataToStore));
-        } catch (error) {
-            console.error('Failed to save logs to storage:', error);
-        }
-    }
-
-    async loadLogsFromStorage() {
-        try {
-            const stored = localStorage.getItem(this.storageKey);
-            if (stored) {
-                const data = JSON.parse(stored);
-                if (data.logs && Array.isArray(data.logs)) {
-                    this.logs = data.logs;
-                }
-            }
-        } catch (error) {
-            console.error('Failed to load logs from storage:', error);
-            this.logs = [];
-        }
-    }
-
-    /**
      * Auto-save setup
      */
     setupAutoSave() {
@@ -430,27 +359,11 @@ class LoggingManager {
     /**
      * Utility methods
      */
-    generateLogId() {
-        return `log_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    }
-
     getSessionId() {
         if (!this.sessionId) {
-            this.sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            this.sessionId = `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
         }
         return this.sessionId;
-    }
-
-    serializeError(error) {
-        if (!error) return null;
-        
-        return {
-            name: error.name,
-            message: error.message,
-            stack: error.stack,
-            cause: error.cause,
-            toString: error.toString()
-        };
     }
 
     stringifyArg(arg) {
@@ -477,35 +390,6 @@ class LoggingManager {
             default:
                 return new Date(0);
         }
-    }
-
-    logToConsole(logEntry) {
-        const style = this.getConsoleStyle(logEntry.level);
-        const prefix = `[${logEntry.category.toUpperCase()}]`;
-        
-        switch (logEntry.level) {
-            case 'error':
-                console.error(`${prefix} ${logEntry.message}`, logEntry.metadata, logEntry.error);
-                break;
-            case 'warn':
-                console.warn(`${prefix} ${logEntry.message}`, logEntry.metadata);
-                break;
-            case 'debug':
-                console.debug(`${prefix} ${logEntry.message}`, logEntry.metadata);
-                break;
-            default:
-                console.log(`${prefix} ${logEntry.message}`, logEntry.metadata);
-        }
-    }
-
-    getConsoleStyle(level) {
-        const styles = {
-            error: 'color: #ff6b6b; font-weight: bold;',
-            warn: 'color: #feca57; font-weight: bold;',
-            info: 'color: #48dbfb;',
-            debug: 'color: #9c88ff;'
-        };
-        return styles[level] || '';
     }
 
     convertToCsv(logs) {

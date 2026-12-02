@@ -3,16 +3,117 @@
  * Basic logging with essential features to avoid initialization errors
  */
 
-class LoggingManager {
-    constructor() {
+class BaseLoggingManager {
+    constructor({ maxLogs = 1000, storageLimit = 500 } = {}) {
         this.logs = [];
-        this.maxLogs = 1000;
+        this.maxLogs = maxLogs;
+        this.storageLimit = storageLimit;
         this.categories = ['speech', 'ai', 'directline', 'session', 'ui', 'worker', 'system'];
         this.levels = ['debug', 'info', 'warn', 'error'];
         this.storageKey = 'mcschat_logs';
         this.isInitialized = false;
-        
-        // Initialize synchronously to avoid async issues
+    }
+
+    normalizeCategory(category) {
+        return this.categories.includes(category) ? category : 'system';
+    }
+
+    normalizeLevel(level) {
+        return this.levels.includes(level) ? level : 'info';
+    }
+
+    debug(category, message, metadata, error) {
+        return this.log(category, 'debug', message, metadata, error);
+    }
+
+    info(category, message, metadata, error) {
+        return this.log(category, 'info', message, metadata, error);
+    }
+
+    warn(category, message, metadata, error) {
+        return this.log(category, 'warn', message, metadata, error);
+    }
+
+    error(category, message, metadata, error) {
+        return this.log(category, 'error', message, metadata, error);
+    }
+
+    addLog(logEntry) {
+        this.logs.unshift(logEntry);
+        if (this.logs.length > this.maxLogs) {
+            this.logs = this.logs.slice(0, this.maxLogs);
+        }
+    }
+
+    saveLogsToStorage() {
+        try {
+            const dataToStore = {
+                logs: this.logs.slice(0, this.storageLimit),
+                timestamp: new Date().toISOString(),
+                version: '1.0'
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(dataToStore));
+        } catch (error) {
+            console.warn('[LoggingManager] Failed to save to storage:', error);
+        }
+    }
+
+    loadLogsFromStorage() {
+        try {
+            const stored = localStorage.getItem(this.storageKey);
+            if (stored) {
+                const data = JSON.parse(stored);
+                if (data.logs && Array.isArray(data.logs)) {
+                    this.logs = data.logs;
+                }
+            }
+        } catch (error) {
+            console.warn('[LoggingManager] Failed to load from storage:', error);
+            this.logs = [];
+        }
+    }
+
+    generateLogId() {
+        return `log_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+    }
+
+    serializeError(error) {
+        if (!error) return null;
+        return {
+            name: error.name,
+            message: error.message,
+            stack: error.stack,
+            ...(error.cause !== undefined ? { cause: error.cause } : {})
+        };
+    }
+
+    logToConsole(logEntry) {
+        const prefix = `[${logEntry.category.toUpperCase()}]`;
+        switch (logEntry.level) {
+            case 'error':
+                if (logEntry.error) {
+                    console.error(`${prefix} ${logEntry.message}`, logEntry.metadata, logEntry.error);
+                } else {
+                    console.error(`${prefix} ${logEntry.message}`, logEntry.metadata);
+                }
+                break;
+            case 'warn':
+                console.warn(`${prefix} ${logEntry.message}`, logEntry.metadata);
+                break;
+            case 'debug':
+                console.debug(`${prefix} ${logEntry.message}`, logEntry.metadata);
+                break;
+            default:
+                console.log(`${prefix} ${logEntry.message}`, logEntry.metadata);
+        }
+    }
+}
+
+export { BaseLoggingManager };
+
+class LoggingManager extends BaseLoggingManager {
+    constructor() {
+        super({ maxLogs: 1000, storageLimit: 500 });
         this.init();
     }
 
@@ -41,8 +142,8 @@ class LoggingManager {
             const logEntry = {
                 id: this.generateLogId(),
                 timestamp: new Date().toISOString(),
-                category: this.categories.includes(category) ? category : 'system',
-                level: this.levels.includes(level) ? level : 'info',
+                category: this.normalizeCategory(category),
+                level: this.normalizeLevel(level),
                 message,
                 metadata: metadata || {},
                 error: error ? this.serializeError(error) : null
@@ -60,38 +161,6 @@ class LoggingManager {
         } catch (err) {
             console.error('[LoggingManager] Error in log method:', err);
             return null;
-        }
-    }
-
-    /**
-     * Convenience methods
-     */
-    debug(category, message, metadata, error) {
-        return this.log(category, 'debug', message, metadata, error);
-    }
-
-    info(category, message, metadata, error) {
-        return this.log(category, 'info', message, metadata, error);
-    }
-
-    warn(category, message, metadata, error) {
-        return this.log(category, 'warn', message, metadata, error);
-    }
-
-    error(category, message, metadata, error) {
-        return this.log(category, 'error', message, metadata, error);
-    }
-
-    /**
-     * Add log entry
-     */
-    addLog(logEntry) {
-        this.logs.unshift(logEntry);
-        console.log('[LoggingManager] Added log. Total logs:', this.logs.length, 'Entry:', logEntry);
-        
-        // Maintain max logs limit
-        if (this.logs.length > this.maxLogs) {
-            this.logs = this.logs.slice(0, this.maxLogs);
         }
     }
 
@@ -220,73 +289,6 @@ class LoggingManager {
         } catch (error) {
             console.error('[LoggingManager] Export failed:', error);
             return 0;
-        }
-    }
-
-    /**
-     * Storage operations
-     */
-    saveLogsToStorage() {
-        try {
-            const dataToStore = {
-                logs: this.logs.slice(0, 500), // Store only last 500 logs
-                timestamp: new Date().toISOString(),
-                version: '1.0'
-            };
-            
-            localStorage.setItem(this.storageKey, JSON.stringify(dataToStore));
-        } catch (error) {
-            console.warn('[LoggingManager] Failed to save to storage:', error);
-        }
-    }
-
-    loadLogsFromStorage() {
-        try {
-            const stored = localStorage.getItem(this.storageKey);
-            if (stored) {
-                const data = JSON.parse(stored);
-                if (data.logs && Array.isArray(data.logs)) {
-                    this.logs = data.logs;
-                }
-            }
-        } catch (error) {
-            console.warn('[LoggingManager] Failed to load from storage:', error);
-            this.logs = [];
-        }
-    }
-
-    /**
-     * Utility methods
-     */
-    generateLogId() {
-        return `log_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    }
-
-    serializeError(error) {
-        if (!error) return null;
-        
-        return {
-            name: error.name,
-            message: error.message,
-            stack: error.stack
-        };
-    }
-
-    logToConsole(logEntry) {
-        const prefix = `[${logEntry.category.toUpperCase()}]`;
-        
-        switch (logEntry.level) {
-            case 'error':
-                console.error(`${prefix} ${logEntry.message}`, logEntry.metadata);
-                break;
-            case 'warn':
-                console.warn(`${prefix} ${logEntry.message}`, logEntry.metadata);
-                break;
-            case 'debug':
-                console.debug(`${prefix} ${logEntry.message}`, logEntry.metadata);
-                break;
-            default:
-                console.log(`${prefix} ${logEntry.message}`, logEntry.metadata);
         }
     }
 }
