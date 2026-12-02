@@ -98,8 +98,12 @@
   .msgwrap.user { align-self: flex-end; align-items: flex-end; }
   .msgwrap.bot  { align-self: flex-start; align-items: flex-start; }
   .msgwrap .msg { max-width: 100%; }
-  .meta { display: flex; align-items: center; gap: 10px; font-size: 11px; color: #9aa0a6; padding: 0 4px; }
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #9aa0a6; padding: 0 4px; }
   .meta .sp { color: #c4c8cc; }
+  .meta .credit-est {
+    color: #0f6cbd; font-weight: 500; cursor: help;
+    border-bottom: 1px dotted #93c5fd;
+  }
   .meta button {
     background: none; border: none; cursor: pointer; color: #6b7280; font-size: 11px;
     padding: 1px 4px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;
@@ -336,6 +340,7 @@ How do Adaptive Refresh Rate, Smart Noise Canceling, and Eye Care Mode enhance t
 
 <script type="module">
 import {
+  estimateTurnCredits,
   getStreamInfo,
   getThoughtTexts,
   getToolCallEvents,
@@ -470,6 +475,13 @@ function buildMeta(opts) {
     const time = document.createElement('span'); time.textContent = nowTime(); parts.push(time);
     const t1 = document.createElement('span'); t1.innerHTML = `<span class="sp">TTFT</span> ${fmtMs(opts.ttft)}`; parts.push(t1);
     const t2 = document.createElement('span'); t2.innerHTML = `<span class="sp">Total</span> ${fmtMs(opts.total)}`; parts.push(t2);
+    if (opts.creditEst && Number.isFinite(opts.creditEst.estimatedCredits)) {
+      const cr = document.createElement('span');
+      cr.className = 'credit-est';
+      cr.title = opts.creditEst.breakdownText || '';
+      cr.innerHTML = `<span class="sp">Est.</span> ~${opts.creditEst.estimatedCredits.toFixed(1)} Cr`;
+      parts.push(cr);
+    }
   } else {
     const time = document.createElement('span'); time.textContent = nowTime(); parts.push(time);
   }
@@ -502,7 +514,7 @@ function addUserMessage(text) {
 // ── Turn assembler: semantic order is independent from arrival order ──
 let activeTurn = null;
 
-function beginTurn() {
+function beginTurn(userText = '') {
   streams.clear();
   const root = document.createElement('div'); root.className = 'turn-output';
   const progress = document.createElement('div'); progress.className = 'turn-progress';
@@ -511,8 +523,22 @@ function beginTurn() {
   activeTurn = {
     root, progress, answer, mounted: false, answerState: null, startedAt: Date.now(),
     work: null, reasoningText: '', stages: new Map(), concluded: false,
+    userText: String(userText || ''), activities: [], creditEstimate: null,
   };
   return activeTurn;
+}
+
+function computeTurnCreditEstimate(answerText = '') {
+  const turn = currentTurn();
+  const est = estimateTurnCredits({
+    userText: turn.userText,
+    answerText: answerText || (turn.answerState ? turn.answerState.text : ''),
+    reasoningText: turn.reasoningText,
+    activities: turn.activities,
+    isHarness: activeAgentKey === 'new',
+  });
+  turn.creditEstimate = est;
+  return est;
 }
 
 function currentTurn() { return activeTurn || beginTurn(); }
@@ -788,13 +814,15 @@ function authoritativeFinal(st, text) {
   }
   completeReveal(st);
 }
-// Append the metadata row (time / TTFT / total / copy) under a bot bubble once.
+// Append the metadata row (time / TTFT / total / est credits / copy) under a bot bubble once.
 function attachBotMeta(st) {
   if (!st || !st.wrap || st.wrap.querySelector('.meta')) return;
   const total = turnStart ? Date.now() - turnStart : null;
-  st.wrap.appendChild(buildMeta({ kind: 'bot', ttft, total, getText: () => st.text }));
+  const creditEst = computeTurnCreditEstimate(st.text);
+  st.wrap.appendChild(buildMeta({ kind: 'bot', ttft, total, creditEst, getText: () => st.text }));
 }
 function applyActivity(activity) {
+  currentTurn().activities.push(activity);
   const s = getStreamInfo(activity);
   const text = activity.text || '';
 
@@ -844,7 +872,8 @@ function applyActivity(activity) {
         el.className = 'msg bot';
         renderMarkdown(el, text);
         wrap.appendChild(el);
-        wrap.appendChild(buildMeta({ kind: 'bot', ttft, total: turnStart ? Date.now() - turnStart : null, getText: () => text }));
+        const creditEst = computeTurnCreditEstimate(text);
+        wrap.appendChild(buildMeta({ kind: 'bot', ttft, total: turnStart ? Date.now() - turnStart : null, creditEst, getText: () => text }));
         messagesEl.appendChild(wrap);
       }
       renderExtras(activity); // adaptive cards + suggested actions
@@ -962,7 +991,7 @@ async function sendMessage(text, displayLabel) {
   // New per-turn stream group + timing.
   turnStart = Date.now(); ttft = null;
   addUserMessage(displayLabel || text);
-  beginTurn();
+  beginTurn(text);
   setStatus('Streaming…');
   let ok = false, error = null;
   try {
@@ -993,8 +1022,9 @@ async function sendCardResponse(value) {
   if (busy) return;
   busy = true; $('sendBtn').disabled = true; $('msg').disabled = true;
   turnStart = Date.now(); ttft = null;
-  addUserMessage('↪ ' + (value && Object.keys(value).length ? JSON.stringify(value) : '(card submitted)'));
-  beginTurn();
+  const cardLabel = value && Object.keys(value).length ? JSON.stringify(value) : '(card submitted)';
+  addUserMessage('↪ ' + cardLabel);
+  beginTurn(cardLabel);
   setStatus('Streaming…');
   try {
     const url = conversationsUrl(conversationId);
@@ -1032,10 +1062,12 @@ function summarizeTurn(question, ok, error) {
   const answer = states.map(s => s.text).filter(Boolean).join('\n\n');
   const chunks = states.reduce((sum, stream) => sum + stream.chunkCount, 0);
   const streamed = chunks > 1;
+  const creditEst = ok ? computeTurnCreditEstimate(answer) : null;
   return {
     question,
     ttft: ttft === null ? null : Math.round(ttft),
     total: total === null ? null : Math.round(total),
+    estCredits: creditEst ? creditEst.estimatedCredits : null,
     ok, error, answer, streamed, chunks
   };
 }
@@ -1056,7 +1088,7 @@ async function benchProbe(text) {
   // which fires on the first ANSWER content and skips informative steps).
   turnStart = Date.now(); ttft = null;
   addUserMessage(text);
-  beginTurn();
+  beginTurn(text);
   let ok = false, error = null;
   try {
     const url = conversationsUrl(conversationId);
@@ -1143,7 +1175,7 @@ function renderBenchResults() {
       : `<div style="font-size:11px;color:#9aa0a6">no answer captured</div>`;
     return `<div class="bm-card ${r.ok ? '' : 'failrow'}">
       <div class="top"><span class="idx">#${i + 1}</span><span>batch ${r.batch}</span>
-        <span class="nums"><span>TTFT <b>${r.ttft ?? '–'}</b></span><span>Total <b>${r.total ?? '–'}</b></span></span></div>
+        <span class="nums"><span>TTFT <b>${r.ttft ?? '–'}</b></span><span>Total <b>${r.total ?? '–'}</b></span><span>Est <b>${r.estCredits != null ? `~${r.estCredits.toFixed(1)} Cr` : '–'}</b></span></span></div>
       <div class="q">${esc(r.question)}</div>
       <div>${status}</div>
       ${ans}
@@ -1193,10 +1225,10 @@ async function runBenchmark() {
 }
 function exportBenchCsv() {
   if (!benchRecords.length) return;
-  const head = 'index,question,batch,ttft_ms,total_ms,streamed,chunks,status,answer\n';
+  const head = 'index,question,batch,ttft_ms,total_ms,est_credits,streamed,chunks,status,answer\n';
   const csvCell = (s) => '"' + String(s ?? '').replace(/"/g, '""') + '"';
   const body = benchRecords.map((r, i) =>
-    [i + 1, csvCell(r.question), r.batch, r.ttft ?? '', r.total ?? '', r.streamed ? 'yes' : 'no', r.chunks,
+    [i + 1, csvCell(r.question), r.batch, r.ttft ?? '', r.total ?? '', r.estCredits ?? '', r.streamed ? 'yes' : 'no', r.chunks,
      r.ok ? 'ok' : (r.error || 'fail'), csvCell(r.answer)].join(',')).join('\n');
   const blob = new Blob([head + body], { type: 'text/csv' });
   const a = document.createElement('a');
