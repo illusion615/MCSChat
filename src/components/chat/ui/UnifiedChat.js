@@ -658,9 +658,11 @@ export class UnifiedChat extends HTML_ELEMENT_BASE {
       return span;
     }
       try {
-        return IconManagerSingleton?.hasIcon?.(iconName)
-          ? createSVGIcon(iconName, { size: opts.size || '18px' })
-          : (IconManagerSingleton?.create?.(iconName, { size: opts.size || '18px' }) || null);
+        const iconNode = IconManagerSingleton?.hasIcon?.(iconName)
+          ? createSVGIcon(iconName, { size: opts.size || '18px', color: 'currentColor' })
+          : (IconManagerSingleton?.create?.(iconName, { size: opts.size || '18px', color: 'currentColor' }) || null);
+        iconNode?.setAttribute?.('fill', 'currentColor');
+        return iconNode;
       } catch (err) {
         console.warn('[UnifiedChat] SVG icon creation fallback:', err);
       }

@@ -564,6 +564,20 @@ send-button {
 attachment-button svg,
 voice-button svg,
 settings-button svg,
+send-button svg,
+search-toggle svg,
+search-close svg,
+assistant-avatar svg,
+user-avatar svg,
+copy-button svg,
+speaker-button svg,
+audio-button svg {
+  fill: currentColor;
+}
+
+attachment-button svg,
+voice-button svg,
+settings-button svg,
 send-button svg {
   width: 18px;
   height: 18px;

@@ -774,6 +774,10 @@ test('UnifiedChat interactive lifecycle wires user:send, suggestions, copy, spea
   assert.equal(emittedEvents.find((e) => e.name === 'ui:search')?.detail.query, 'Pricing');
   assert.equal(chat.shadowRoot.getElementById('searchC').hasAttribute('data-open'), false);
 
+  // SVG icons inherit currentColor for light/dark theme parity
+  const sendSvg = chat.shadowRoot.getElementById('send').querySelector('svg');
+  assert.equal(sendSvg?.getAttribute('fill'), 'currentColor');
+
   chat.disconnectedCallback();
 });
 
