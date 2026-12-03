@@ -75,7 +75,7 @@ function populateModuleVersions() {
         { 
             id: 'aboutAIModules', 
             name: 'AI & Speech', 
-            modules: ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager']
+            modules: ['AICompanion', 'CompanionThinkingController', 'CompanionKPIService', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager']
         },
         { 
             id: 'aboutServicesModules', 

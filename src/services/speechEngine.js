@@ -64,25 +64,41 @@ export class SpeechEngine {
 
         this.webSpeechProvider = null;
         this.azureProvider = null;
+        this._initPromise = null;
 
         this.initialize();
     }
 
     /**
-     * Initialize the speech engine
+     * Initialize the speech engine (idempotent, returns cached readiness promise)
      */
     async initialize() {
-        console.log('[SpeechEngine] Initializing speech engine...');
+        if (this.state.isInitialized) {
+            return;
+        }
+        if (this._initPromise) {
+            return this._initPromise;
+        }
 
-        await this.loadSettings();
-        await this.initializeProviders();
+        this._initPromise = (async () => {
+            console.log('[SpeechEngine] Initializing speech engine...');
 
-        this.state.isInitialized = true;
-        console.log('[SpeechEngine] Speech engine initialized successfully');
+            await this.loadSettings();
+            await this.initializeProviders();
+
+            this.state.isInitialized = true;
+            console.log('[SpeechEngine] Speech engine initialized successfully');
+        })();
+
+        try {
+            await this._initPromise;
+        } finally {
+            this._initPromise = null;
+        }
     }
 
     /**
-     * Load settings from storage
+     * Load settings from storage, merging unified JSON settings with standalone preference keys
      */
     async loadSettings() {
         const savedSettings = localStorage.getItem('speechEngineSettings');
@@ -93,6 +109,46 @@ export class SpeechEngine {
             } catch (error) {
                 console.warn('[SpeechEngine] Failed to parse saved settings:', error);
             }
+        }
+
+        const provider = localStorage.getItem('speechProvider');
+        if (provider) this.settings.provider = provider;
+
+        const autoSpeak = localStorage.getItem('speechAutoSpeak');
+        if (autoSpeak !== null) this.settings.autoSpeak = autoSpeak === 'true';
+
+        const voiceInput = localStorage.getItem('speechVoiceInput');
+        if (voiceInput !== null) this.settings.voiceInput = voiceInput === 'true';
+
+        const selectedVoice = localStorage.getItem('speechSelectedVoice');
+        if (selectedVoice !== null) this.settings.selectedVoice = selectedVoice;
+
+        const speechRate = parseFloat(localStorage.getItem('speechRate'));
+        if (!Number.isNaN(speechRate) && speechRate > 0) this.settings.speechRate = speechRate;
+
+        const speechVolume = parseFloat(localStorage.getItem('speechVolume'));
+        if (!Number.isNaN(speechVolume) && speechVolume >= 0) this.settings.speechVolume = speechVolume;
+
+        const naturalness = parseFloat(localStorage.getItem('speechNaturalness'));
+        if (!Number.isNaN(naturalness) && naturalness >= 0) this.settings.naturalness = naturalness;
+
+        const autoDetect = localStorage.getItem('speechAutoDetectLanguage');
+        if (autoDetect !== null) this.settings.autoDetectLanguage = autoDetect === 'true';
+
+        const enableDetection = localStorage.getItem('speechEnableLanguageDetection');
+        if (enableDetection !== null) this.settings.enableLanguageDetection = enableDetection === 'true';
+
+        const continuousDetection = localStorage.getItem('speechContinuousLanguageDetection');
+        if (continuousDetection !== null) this.settings.continuousLanguageDetection = continuousDetection === 'true';
+
+        const candidateLanguages = Utils.safeParseLocalStorage('speechCandidateLanguages', null, 'array');
+        if (Array.isArray(candidateLanguages) && candidateLanguages.length > 0) {
+            this.settings.candidateLanguages = candidateLanguages;
+        }
+
+        const azureSettings = Utils.safeParseLocalStorage('speechAzureSettings', null, 'object');
+        if (azureSettings && Object.keys(azureSettings).length > 0) {
+            this.settings.azureSettings = { ...this.settings.azureSettings, ...azureSettings };
         }
     }
 
@@ -1661,3 +1717,7 @@ class AzureSpeechProvider {
 
 // Export the main speech engine
 export const speechEngine = new SpeechEngine();
+
+if (typeof window !== 'undefined') {
+    window.speechEngine = speechEngine;
+}

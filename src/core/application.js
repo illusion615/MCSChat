@@ -152,7 +152,7 @@ export class Application {
 
             // Load UI state and user preferences
             this.updateInitializationIndicator('Loading user preferences...');
-            this.loadUIState();
+            this.appearanceController.loadUIState();
 
             // Load agents and show Home page
             this.updateInitializationIndicator('Connecting to agent...');
@@ -516,7 +516,6 @@ export class Application {
      */
     shouldAutoLoadCompanionSubsystem() {
         return localStorage.getItem('enableLLM') === 'true' ||
-            localStorage.getItem('speechAutoSpeak') === 'true' ||
             localStorage.getItem('speechVoiceInput') === 'true';
     }
 
@@ -585,25 +584,8 @@ export class Application {
     async loadAndConnectAgent() {
         document.dispatchEvent(new CustomEvent('app:init:complete', { detail: { hasAgent: false } }));
         this.hideInitializationIndicator();
-        this.showHomePage();
+        this.homeController.showHomePage();
     }
-
-    // ── Home & Agent Hub delegations (implemented in HomeController) ──
-
-    showHomePage() { return this.homeController.showHomePage(); }
-    hideHomePage() { return this.homeController.hideHomePage(); }
-    renderHomeAgentCards() { return this.homeController.renderHomeAgentCards(); }
-    showLeaveConfirmOverlay() { return this.homeController.showLeaveConfirmOverlay(); }
-    showDeleteAgentOverlay(agentId, agentName) { return this.homeController.showDeleteAgentOverlay(agentId, agentName); }
-    _computeAgentStats(agentId) { return this.homeController.computeAgentStats(agentId); }
-    _updateCurrentAgentStats() { return this.homeController.updateCurrentAgentStats(); }
-    onHomeAgentCardClick(agentId) { return this.homeController.onHomeAgentCardClick(agentId); }
-    openWebsiteAgent(agentId, agent) { return this.homeController.openWebsiteAgent(agentId, agent); }
-    getWebsiteContent() { return this.homeController.getWebsiteContent(); }
-    cleanupWebsiteAgent() { return this.homeController.cleanupWebsiteAgent(); }
-    showAgentSplashOverlay(agentId, hasParams) { return this.homeController.showAgentSplashOverlay(agentId, hasParams); }
-    showAgentEditOverlay(agentId = null) { return this.homeController.showAgentEditOverlay(agentId); }
-    showAddAgentOverlay() { return this.homeController.showAddAgentOverlay(); }
 
     /**
      * Try to migrate legacy single-agent configuration
@@ -710,7 +692,7 @@ export class Application {
         // Voice input (lazy-load companion speech subsystem on demand)
         DOMUtils.addEventListener(this.elements.voiceInputBtn, 'click', async () => {
             const companion = await this.ensureAICompanion();
-            companion.startVoiceInput();
+            companion.speechController.startVoiceInput();
         });
 
         // AI Companion toggle — click toggles mode directly
@@ -744,9 +726,9 @@ export class Application {
                 if (action === 'autoqa') {
                     if (window.aiCompanion && window.aiCompanion.isEnabled) {
                         if (window.aiCompanion.autoQA.isRunning) {
-                            window.aiCompanion.stopAutoQA('manual');
+                            window.aiCompanion.autoQA.stopAutoQA('manual');
                         } else {
-                            window.aiCompanion.showAutoQAConfigModal();
+                            window.aiCompanion.autoQA.showAutoQAConfigModal();
                         }
                     } else {
                         console.warn('AI Companion not enabled — AutoQA requires AI Companion');
@@ -793,7 +775,7 @@ export class Application {
 
         // Conversations button (toggle left panel)
         DOMUtils.addEventListener(this.elements.conversationsButton, 'click', () => {
-            this.toggleLeftPanel(!this.uiState.leftPanelCollapsed);
+            this.appearanceController.toggleLeftPanel(!this.uiState.leftPanelCollapsed);
         });
 
         // Back to Home button
@@ -803,12 +785,12 @@ export class Application {
                 // Website agents don't need disconnect confirmation
                 const currentAgent = this.state.currentAgent;
                 if (currentAgent && currentAgent.agentType === 'website') {
-                    this.cleanupWebsiteAgent();
+                    this.homeController.cleanupWebsiteAgent();
                     this.state.isConnected = false;
-                    this.showHomePage();
+                    this.homeController.showHomePage();
                     return;
                 }
-                this.showLeaveConfirmOverlay();
+                this.homeController.showLeaveConfirmOverlay();
             });
         }
 
@@ -1056,7 +1038,7 @@ export class Application {
                 if (targetSection === 'ai-companion-section' || targetSection === 'tts-stt-section') {
                     this.ensureAICompanion().then((companion) => {
                         if (targetSection === 'ai-companion-section') {
-                            companion.renderRegisteredModelsTable();
+                            companion.modelRegistry.renderRegisteredModelsTable();
                         }
                     }).catch((err) => console.error('Failed to lazy-load AI Companion for settings:', err));
                 }
@@ -1255,8 +1237,8 @@ export class Application {
                 // Update AI companion status and token displays for new model
                 if (this.aiCompanion) {
                     this.aiCompanion.updateStatus();
-                    this.aiCompanion.updateTokenDisplays();
-                    this.aiCompanion.updateModelComparisonView();
+                    this.aiCompanion.modelRegistry.updateTokenDisplays();
+                    this.aiCompanion.modelRegistry.updateModelComparisonView();
                 }
             });
         }
@@ -1267,7 +1249,7 @@ export class Application {
                 // Update AI companion status display
                 if (this.aiCompanion) {
                     this.aiCompanion.updateStatus();
-                    this.aiCompanion.updateModelComparisonView();
+                    this.aiCompanion.modelRegistry.updateModelComparisonView();
                 }
             });
         }
@@ -1317,7 +1299,7 @@ export class Application {
                 messageRenderer.clearMessages();
                 messageRenderer.setTargetWindow('chatWindow');
                 const hasParams = agentManager.agentHasInitParams(agentId);
-                this.showAgentSplashOverlay(agentId, hasParams);
+                this.homeController.showAgentSplashOverlay(agentId, hasParams);
             }
         });
 
@@ -1457,8 +1439,8 @@ export class Application {
         `;
 
         banner.querySelector('.autoqa-live-stop').addEventListener('click', () => {
-            if (window.aiCompanion) {
-                window.aiCompanion.stopAutoQA('manual');
+            if (window.aiCompanion?.autoQA) {
+                window.aiCompanion.autoQA.stopAutoQA('manual');
             }
         });
 
@@ -1566,7 +1548,7 @@ export class Application {
             messageRenderer.startResponseTimeTracking();
 
             // Update per-agent stats for user message
-            this._updateCurrentAgentStats();
+            this.homeController.updateCurrentAgentStats();
 
             // Clear suggested actions first (like legacy)
             messageRenderer.clearSuggestedActions();
@@ -1619,8 +1601,8 @@ export class Application {
             } else {
                 // Normal flow - send to the active transport (DirectLine or Direct-to-Engine)
                 if (this.selectedFiles && this.selectedFiles.length > 0) {
-                    messagePromise = this.sendMessageWithFiles(messageText, [...this.selectedFiles]);
-                    this.removeAllSelectedFiles();
+                    messagePromise = this.fileUploadController.sendMessageWithFiles(messageText, [...this.selectedFiles]);
+                    this.fileUploadController.removeAllSelectedFiles();
                 } else {
                     messagePromise = this.getConnectorForAgent().sendMessage(messageText);
                 }
@@ -1701,7 +1683,7 @@ export class Application {
 
         const currentAgent = agentManager.getCurrentAgent();
         if (!currentAgent) {
-            this.showHomePage();
+            this.homeController.showHomePage();
             return;
         }
 
@@ -1722,7 +1704,7 @@ export class Application {
 
         // Show the same agent overlay
         const hasParams = agentManager.agentHasInitParams(currentAgent.id);
-        this.showAgentSplashOverlay(currentAgent.id, hasParams);
+        this.homeController.showAgentSplashOverlay(currentAgent.id, hasParams);
     }
 
     /**
@@ -2083,7 +2065,7 @@ export class Application {
             }));
 
             // Update per-agent stats
-            this._updateCurrentAgentStats();
+            this.homeController.updateCurrentAgentStats();
         }
 
         // Check if this message is already being handled by DirectLine streaming simulation
@@ -3070,7 +3052,7 @@ export class Application {
         // Load full width messages settings
         if (this.elements.fullWidthMessagesCheckbox) {
             this.elements.fullWidthMessagesCheckbox.checked = localStorage.getItem('fullWidthMessages') === 'true';
-            this.toggleFullWidthMessages(this.elements.fullWidthMessagesCheckbox.checked);
+            this.appearanceController.toggleFullWidthMessages(this.elements.fullWidthMessagesCheckbox.checked);
         }
 
         // Load API provider
@@ -3137,10 +3119,10 @@ export class Application {
         }
 
         // Load font size settings
-        this.loadFontSizeSettings();
+        this.appearanceController.loadFontSizeSettings();
 
         // Setup color theme selection
-        this.setupColorThemeSelection();
+        this.appearanceController.setupColorThemeSelection();
 
         console.log('Settings loaded into modal:', {
             llmEnabled: this.elements.enableLLMCheckbox?.checked,
@@ -3172,10 +3154,6 @@ export class Application {
             this.elements.apiKeyInput.value = '';
         }
     }
-
-    toggleFullWidthMessages(enabled) { return this.appearanceController.toggleFullWidthMessages(enabled); }
-    toggleAppearancePanel(forceState) { return this.appearanceController.toggleAppearancePanel(forceState); }
-    syncAppearancePanelState() { return this.appearanceController.syncAppearancePanelState(); }
 
     /**
      * Hide setup modal
@@ -3814,7 +3792,7 @@ export class Application {
     toggleAICompanionSection(enabled) {
         if (enabled) {
             this.ensureAICompanion()
-                .then((companion) => companion.renderRegisteredModelsTable())
+                .then((companion) => companion.modelRegistry.renderRegisteredModelsTable())
                 .catch((err) => console.error('Failed to load AI Companion for section:', err));
         }
     }
@@ -4070,7 +4048,7 @@ export class Application {
                     const reasoningCheckbox = document.getElementById('regDisableReasoning');
                     testConfig.reasoningDisabled = reasoningCheckbox?.checked || false;
                     const companion = await this.ensureAICompanion();
-                    const result = await companion.testModelConnection(testConfig);
+                    const result = await companion.modelRegistry.testModelConnection(testConfig);
                     if (result.ok && result.metrics) {
                         const m = result.metrics;
                         const fmtMs = (ms) => {
@@ -4082,8 +4060,8 @@ export class Application {
                         const ttftStr = fmtMs(m.ttft);
                         const ttltStr = fmtMs(m.ttlt);
                         const tpsStr = m.tokensPerSec > 0 ? `${m.tokensPerSec} tok/s` : 'N/A';
-                        const entry = companion._buildRegisteredModelEntry(testConfig);
-                        companion.saveModelTestMetrics(entry.id, m);
+                        const entry = companion.modelRegistry._buildRegisteredModelEntry(testConfig);
+                        companion.modelRegistry.saveModelTestMetrics(entry.id, m);
                         alert(`✅ Connection successful!\n\nPerformance:\n  TTFT: ${ttftStr}\n  TTLT: ${ttltStr}\n  Speed: ${tpsStr}\n  Tokens: ${m.outputTokens}`);
                     } else {
                         alert('❌ Connection failed. Check your settings.');
@@ -4113,11 +4091,11 @@ export class Application {
                 try {
                     const companion = await this.ensureAICompanion();
                     if (isEditMode) {
-                        await companion.updateRegisteredModel(formState.editingModelId, config);
+                        await companion.modelRegistry.updateRegisteredModel(formState.editingModelId, config);
                         closeForm();
                         alert('✅ Model updated successfully!');
                     } else {
-                        await companion.registerModel(config);
+                        await companion.modelRegistry.registerModel(config);
                         closeForm();
                         alert('✅ Model registered successfully!');
                     }
@@ -4134,7 +4112,7 @@ export class Application {
             const modelId = e.detail?.modelId;
             if (!modelId) return;
             const companion = await this.ensureAICompanion();
-            const model = companion.getRegisteredModel(modelId);
+            const model = companion.modelRegistry.getRegisteredModel(modelId);
             if (!model) {
                 alert('Unable to load the selected model for editing.');
                 return;
@@ -4145,8 +4123,8 @@ export class Application {
         syncFormChrome();
 
         // Render initial table
-        if (window.aiCompanion) {
-            window.aiCompanion.renderRegisteredModelsTable();
+        if (window.aiCompanion?.modelRegistry) {
+            window.aiCompanion.modelRegistry.renderRegisteredModelsTable();
         }
     }
 
@@ -4237,8 +4215,8 @@ export class Application {
                 }
 
                 // Notify AI Companion to sync its dropdown if panel is open
-                if (this.aiCompanion) {
-                    this.aiCompanion.syncModelDropdownSelection?.();
+                if (this.aiCompanion?.modelRegistry) {
+                    this.aiCompanion.modelRegistry.syncModelDropdownSelection?.();
                 }
             } else {
                 this.elements.ollamaModelSelect.innerHTML = '<option value="">No models found</option>';
@@ -4977,23 +4955,6 @@ export class Application {
         this.closeCitationPreview();
     }
 
-    // ── File Upload & Font Size delegations ──────────────────
-
-    handleFileSelection(event) { return this.fileUploadController.handleFileSelection(event); }
-    removeSelectedFileAt(index) { return this.fileUploadController.removeSelectedFileAt(index); }
-    removeAllSelectedFiles() { return this.fileUploadController.removeAllSelectedFiles(); }
-    showFilePreview() { return this.fileUploadController.showFilePreview(); }
-    hideFilePreview() { return this.fileUploadController.hideFilePreview(); }
-    handleDragOver(event) { return this.fileUploadController.handleDragOver(event); }
-    handleDragLeave(event) { return this.fileUploadController.handleDragLeave(event); }
-    handleFileDrop(event) { return this.fileUploadController.handleFileDrop(event); }
-    handlePasteImage(event) { return this.fileUploadController.handlePasteImage(event); }
-    sendMessageWithFiles(text, files) { return this.fileUploadController.sendMessageWithFiles(text, files); }
-
-    updateAgentFontSize(size) { return this.appearanceController.updateAgentFontSize(size); }
-    updateCompanionFontSize(size) { return this.appearanceController.updateCompanionFontSize(size); }
-    loadFontSizeSettings() { return this.appearanceController.loadFontSizeSettings(); }
-
     /**
      * Get application state
      * @returns {Object} Application state
@@ -5058,27 +5019,6 @@ export class Application {
 
 
 
-
-    // ── Theme & Layout delegations (implemented in AppearanceController) ──
-
-    setupColorThemeSelection() { return this.appearanceController.setupColorThemeSelection(); }
-    selectColorTheme(themeName) { return this.appearanceController.selectColorTheme(themeName); }
-    applyColorTheme(themeName) { return this.appearanceController.applyColorTheme(themeName); }
-    loadColorThemeSetting() { return this.appearanceController.loadColorThemeSetting(); }
-    applyHomeBgImage() { return this.appearanceController.applyHomeBgImage(); }
-    removeHomeBgImage() { return this.appearanceController.removeHomeBgImage(); }
-    _syncHomeBgPreview() { return this.appearanceController.syncHomeBgPreview(); }
-    updateThemeUISelection() { return this.appearanceController.updateThemeUISelection(); }
-    getCurrentTheme() { return this.appearanceController.getCurrentTheme(); }
-    isThemeActive(themeName) { return this.appearanceController.isThemeActive(themeName); }
-    toggleMessageIcons(enabled) { return this.appearanceController.toggleMessageIcons(enabled); }
-    toggleUserMessagesVisibility(enabled) { return this.appearanceController.toggleUserMessagesVisibility(enabled); }
-    toggleMetricsVisibility(enabled) { return this.appearanceController.toggleMetricsVisibility(enabled); }
-    toggleAutoHideMetadata(enabled) { return this.appearanceController.toggleAutoHideMetadata(enabled); }
-    toggleAutoHideSidebar(enabled) { return this.appearanceController.toggleAutoHideSidebar(enabled); }
-    toggleLeftPanel(collapsed) { return this.appearanceController.toggleLeftPanel(collapsed); }
-    updateSideCommandBarState() { return this.appearanceController.updateSideCommandBarState(); }
-    loadUIState() { return this.appearanceController.loadUIState(); }
 
     /**
      * Return the canonical single message renderer instance

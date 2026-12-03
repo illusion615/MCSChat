@@ -162,7 +162,11 @@ export class AppearanceController {
                 const subtitleEl = document.querySelector('.home-subtitle');
                 if (titleEl && !savedTitle) titleEl.textContent = i18n.t('home.defaultTitle');
                 if (subtitleEl && !savedSubtitle) subtitleEl.textContent = i18n.t('home.defaultSubtitle');
-                this.app.renderHomeAgentCards();
+                if (this.app.homeController?.renderHomeAgentCards) {
+                    this.app.homeController.renderHomeAgentCards();
+                } else {
+                    this.app.renderHomeAgentCards?.();
+                }
             });
         }
 

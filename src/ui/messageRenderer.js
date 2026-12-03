@@ -135,6 +135,17 @@ export class MessageRenderer {
     }
 
     /**
+     * Load and initialize the standalone speech engine without pulling in AI Companion
+     * @returns {Promise<import('../services/speechEngine.js').SpeechEngine>}
+     * @private
+     */
+    async _ensureSpeechEngine() {
+        const { speechEngine } = await import('../services/speechEngine.js');
+        await speechEngine.initialize();
+        return speechEngine;
+    }
+
+    /**
      * Start speech with complete content immediately - separate from streaming
      * @param {string} completeText - The complete text content to speak
      * @param {string} messageId - Message identifier
@@ -143,9 +154,9 @@ export class MessageRenderer {
      */
     async startSpeechWithCompleteContent(completeText, messageId) {
         try {
-            // Import dependencies dynamically
-            const [{ aiCompanion }, { languageDetector }] = await Promise.all([
-                import('../ai/aiCompanion.js'),
+            // Import lightweight speech services directly (no AI Companion bundle)
+            const [{ speechQueueManager }, { languageDetector }] = await Promise.all([
+                import('../services/speechQueueManager.js'),
                 import('../utils/languageDetector.js')
             ]);
 
@@ -175,11 +186,9 @@ export class MessageRenderer {
 
                 // Check if streaming sync is enabled to determine whether to return speed calculation
                 const streamingSyncEnabled = localStorage.getItem('speechStreamingSync') === 'true';
-                
-                // **UNIFIED SPEECH CALL**: Always use aiCompanion.speakTextWithSync to avoid duplication
-                // This method handles both sync and non-sync cases internally
-                const speechItemId = await aiCompanion.speakTextWithSync(message);
-                
+
+                speechQueueManager.enqueueWithSync(message);
+
                 // Get the calculated target streaming speed from the message if sync is enabled
                 if (streamingSyncEnabled && message.targetStreamingSpeed) {
                     console.log(`[Speech] Target streaming speed calculated: ${message.targetStreamingSpeed.toFixed(1)}ms per character`);
@@ -204,98 +213,39 @@ export class MessageRenderer {
     }
 
     /**
-     * Stop streaming speech processing
+     * Stop streaming speech processing without downloading AI Companion
      * @private
      */
     async stopStreamingSpeech() {
-        console.log('🔴 [MESSAGERENDERER-STOP] =================================');
-        console.log('🔴 [MESSAGERENDERER-STOP] stopStreamingSpeech() called');
-        console.log('🔴 [MESSAGERENDERER-STOP] =================================');
-
         try {
-            // Use the new comprehensive disposal and reinitialization method
-            if (window.speechEngine && window.speechEngine.disposeAndReinitialize) {
-                console.log('🟡 [MESSAGERENDERER-STOP] Calling speechEngine.disposeAndReinitialize()');
-                const startTime = performance.now();
+            if (window.speechEngine?.disposeAndReinitialize) {
                 await window.speechEngine.disposeAndReinitialize();
-                const endTime = performance.now();
-                console.log(`🟢 [MESSAGERENDERER-STOP] speechEngine.disposeAndReinitialize() completed in ${(endTime - startTime).toFixed(2)}ms`);
-                return; // Exit early if disposal worked
+                return;
             }
 
-            // Fallback to legacy methods if disposal method is not available
-            console.log('🟡 [MESSAGERENDERER-STOP] Fallback: Using legacy stopping methods');
+            let speechStopped = false;
 
-            let speechStopAttempts = 0;
-            let speechStopSuccess = false;
-
-            // Method 1: Use global aiCompanion for immediate access
-            if (window.aiCompanion && window.aiCompanion.stopSpeaking) {
-                console.log('🟡 [MESSAGERENDERER-STOP] Method 1: calling window.aiCompanion.stopSpeaking()');
-                speechStopAttempts++;
-                const startTime = performance.now();
+            if (window.aiCompanion?.stopSpeaking) {
                 window.aiCompanion.stopSpeaking();
-                const endTime = performance.now();
-                speechStopSuccess = true;
-                console.log(`🟢 [MESSAGERENDERER-STOP] Method 1: completed in ${(endTime - startTime).toFixed(2)}ms`);
-            } else {
-                console.log('🔴 [MESSAGERENDERER-STOP] Method 1: aiCompanion not available');
+                speechStopped = true;
             }
 
-            // Method 2: Try speechEngine if available (check for Azure provider)
-            if (window.speechEngine) {
-                console.log('🟡 [MESSAGERENDERER-STOP] Method 2: speechEngine available');
-                const currentProvider = window.speechEngine.state?.currentProvider;
-                const isAzureProvider = currentProvider && currentProvider.constructor.name === 'AzureSpeechProvider';
-                console.log(`🟡 [MESSAGERENDERER-STOP] Current provider: ${currentProvider ? currentProvider.constructor.name : 'none'}`);
-                console.log(`🟡 [MESSAGERENDERER-STOP] Is Azure provider: ${isAzureProvider}`);
-
-                if (window.speechEngine.stopSpeaking) {
-                    speechStopAttempts++;
-                    const startTime = performance.now();
-                    window.speechEngine.stopSpeaking();
-                    const endTime = performance.now();
-                    speechStopSuccess = true;
-                    console.log(`🟢 [MESSAGERENDERER-STOP] Method 2: speechEngine.stopSpeaking() completed in ${(endTime - startTime).toFixed(2)}ms`);
-                }
-            } else {
-                console.log('🔴 [MESSAGERENDERER-STOP] Method 2: speechEngine not available');
+            if (window.speechEngine?.stopSpeaking) {
+                window.speechEngine.stopSpeaking();
+                speechStopped = true;
             }
 
-            // Method 3: Direct browser speech synthesis cancellation
             if (typeof window.speechSynthesis !== 'undefined') {
-                console.log('🟡 [MESSAGERENDERER-STOP] Method 3: browser speechSynthesis available');
-                const speaking = window.speechSynthesis.speaking;
-                const pending = window.speechSynthesis.pending;
-                console.log(`🟡 [MESSAGERENDERER-STOP] Speech state before cancel: speaking=${speaking}, pending=${pending}`);
-                speechStopAttempts++;
                 window.speechSynthesis.cancel();
-                speechStopSuccess = true;
-                const speakingAfter = window.speechSynthesis.speaking;
-                const pendingAfter = window.speechSynthesis.pending;
-                console.log(`🟢 [MESSAGERENDERER-STOP] Speech state after cancel: speaking=${speakingAfter}, pending=${pendingAfter}`);
-            } else {
-                console.log('🔴 [MESSAGERENDERER-STOP] Method 3: speechSynthesis not available');
+                speechStopped = true;
             }
 
-            console.log('🔴 [MESSAGERENDERER-STOP] =================================');
-            console.log(`🔴 [MESSAGERENDERER-STOP] SUMMARY: ${speechStopAttempts} methods attempted, success: ${speechStopSuccess}`);
-            console.log('🔴 [MESSAGERENDERER-STOP] =================================');
-
-            if (!speechStopSuccess) {
-                console.warn('🔴 [MESSAGERENDERER-STOP] No immediate speech stopping method worked, trying async fallback');
-                // Fallback: try async import as backup
-                import('../ai/aiCompanion.js').then(({ aiCompanion }) => {
-                    console.log('🟡 [MESSAGERENDERER-STOP] Fallback: Using async import to stop speech');
-                    aiCompanion.stopSpeaking();
-                    console.log('🟢 [MESSAGERENDERER-STOP] Fallback: async aiCompanion.stopSpeaking() called');
-                }).catch(error => {
-                    console.error('🔴 [MESSAGERENDERER-STOP] Fallback: Failed to stop speech via async import:', error);
-                });
+            if (!speechStopped) {
+                const speechEngine = await this._ensureSpeechEngine();
+                speechEngine.stopSpeaking();
             }
         } catch (error) {
-            console.error('🔴 [MESSAGERENDERER-STOP] CRITICAL ERROR during speech stopping:', error);
-            console.error('🔴 [MESSAGERENDERER-STOP] Error stack:', error.stack);
+            console.error('[MessageRenderer] Error stopping speech:', error);
         }
     }
 
@@ -1524,20 +1474,11 @@ export class MessageRenderer {
 
             // Check global speech state
             if (this.globalSpeechState.isPlaying) {
-                // Stop currently playing speech
+                // Stop currently playing speech via SpeechEngine without loading AI Companion
                 console.log('[Enhanced Speaker] Stopping currently playing speech');
                 try {
-                    // Stop speech using the new disposal method
-                    if (window.speechEngine && window.speechEngine.disposeAndReinitialize) {
-                        await window.speechEngine.disposeAndReinitialize();
-                    } else {
-                        const { aiCompanion } = await import('../ai/aiCompanion.js');
-                        aiCompanion.stopSpeaking();
-                    }
-
-                    // Reset all speaker button states
+                    await this.stopStreamingSpeech();
                     this.resetAllSpeakerButtons();
-
                 } catch (error) {
                     console.warn('Failed to stop speech:', error);
                     this.resetAllSpeakerButtons();
@@ -1555,38 +1496,33 @@ export class MessageRenderer {
             this.startSpeechProgress(speakerButton, progressContainer, progressFill, messageText);
 
             try {
-                const { aiCompanion } = await import('../ai/aiCompanion.js');
+                const speechEngine = await this._ensureSpeechEngine();
 
-                // Create progress callback
                 const onProgress = (progress) => {
-                    // Only update if this is still the current speech
                     if (this.globalSpeechState.currentProgressFill === progressFill) {
-                        // Convert 0.0-1.0 progress to 0-100 percentage
                         const percentage = progress * 100;
-                        console.log(`[Enhanced Speaker] Progress: ${Math.round(percentage)}%`);
                         this.updateSpeechProgress(progressFill, percentage);
                     }
                 };
 
-                // Create completion callback
                 const onComplete = () => {
-                    console.log('[Enhanced Speaker] Speech synthesis completed');
                     this.resetAllSpeakerButtons();
                 };
 
-                // Create error callback
                 const onError = (error) => {
                     console.warn('[Enhanced Speaker] Speech synthesis error:', error);
                     this.resetAllSpeakerButtons();
                 };
 
-                // Start speaking with callbacks
-                await aiCompanion.speakTextWithProgress(messageText, {
+                const started = await speechEngine.speakText(messageText, {
                     onProgress,
                     onComplete,
                     onError,
                     forceSpeak: true
                 });
+                if (!started) {
+                    this.resetAllSpeakerButtons();
+                }
             } catch (error) {
                 console.warn('Failed to speak message:', error);
                 this.resetAllSpeakerButtons();
@@ -1705,20 +1641,11 @@ export class MessageRenderer {
 
             // Check global speech state
             if (this.globalSpeechState.isPlaying) {
-                // Stop currently playing speech
+                // Stop currently playing speech via SpeechEngine without loading AI Companion
                 console.log('[Speaker] Stopping currently playing speech');
                 try {
-                    // Stop speech using the new disposal method
-                    if (window.speechEngine && window.speechEngine.disposeAndReinitialize) {
-                        await window.speechEngine.disposeAndReinitialize();
-                    } else {
-                        const { aiCompanion } = await import('../ai/aiCompanion.js');
-                        aiCompanion.stopSpeaking();
-                    }
-
-                    // Reset all speaker button states
+                    await this.stopStreamingSpeech();
                     this.resetAllSpeakerButtons();
-
                 } catch (error) {
                     console.warn('Failed to stop speech:', error);
                     this.resetAllSpeakerButtons();
@@ -1735,12 +1662,11 @@ export class MessageRenderer {
             this.setSpeakerIcon(speakerButton, 'pause');
 
             try {
-                const { aiCompanion } = await import('../ai/aiCompanion.js');
+                const speechEngine = await this._ensureSpeechEngine();
 
-                await aiCompanion.speakText(messageText, {
+                const started = await speechEngine.speakText(messageText, {
                     forceSpeak: true,
                     onComplete: () => {
-                        console.log('[Speaker] Speech synthesis completed');
                         this.resetAllSpeakerButtons();
                     },
                     onError: (error) => {
@@ -1748,6 +1674,9 @@ export class MessageRenderer {
                         this.resetAllSpeakerButtons();
                     }
                 });
+                if (!started) {
+                    this.resetAllSpeakerButtons();
+                }
             } catch (error) {
                 console.warn('Failed to speak message:', error);
                 this.resetAllSpeakerButtons();

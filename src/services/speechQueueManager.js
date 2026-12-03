@@ -342,12 +342,13 @@ export class SpeechQueueManager {
         this.currentSpeech = speechItem;
 
         try {
-            // Import speech engine dynamically
+            // Import speech engine dynamically and await readiness
             const { speechEngine } = await import('../services/speechEngine.js');
             
             if (!speechEngine) {
                 throw new Error('Speech engine not available');
             }
+            await speechEngine.initialize();
 
             // Prepare speech options with callbacks
             const speechOptions = {

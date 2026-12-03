@@ -31,11 +31,13 @@ export const MODULE_VERSIONS = {
     'EnhancedTypingIndicator': '1.0.0',
     
     // AI & Speech
-    'AICompanion': '3.1.0',
+    'AICompanion': '3.2.0',
+    'CompanionThinkingController': '1.0.0',
+    'CompanionKPIService': '1.0.0',
     'CompanionSpeechController': '1.0.0',
     'AutoQAEngine': '1.0.0',
     'ModelRegistry': '1.0.0',
-    'SpeechEngine': '2.0.0',
+    'SpeechEngine': '2.1.0',
     'SpeechQueueManager': '1.0.0',
     'PromptManager': '1.0.0',
     
@@ -135,7 +137,7 @@ export function logAllVersions() {
     });
     
     console.log('\n🤖 AI & Speech:');
-    ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'].forEach(module => {
+    ['AICompanion', 'CompanionThinkingController', 'CompanionKPIService', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }

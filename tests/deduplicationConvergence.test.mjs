@@ -125,14 +125,16 @@ test('BaseLoggingManager provides single source of truth for runtime LoggingMana
 
 test('AICompanion thinking container, panel expansion, SSE streaming, and speech cleaning converge on single helpers', () => {
     const aiSource = readFileSync(resolve(repoRoot, 'src/ai/aiCompanion.js'), 'utf8');
+    const thinkingSource = readFileSync(resolve(repoRoot, 'src/ai/companionThinkingController.js'), 'utf8');
+    const kpiSource = readFileSync(resolve(repoRoot, 'src/ai/companionKPIService.js'), 'utf8');
     const speechSource = readFileSync(resolve(repoRoot, 'src/services/speechEngine.js'), 'utf8');
     const rendererSource = readFileSync(resolve(repoRoot, 'src/ui/messageRenderer.js'), 'utf8');
     const directEngineSource = readFileSync(resolve(repoRoot, 'src/components/directline/DirectEngineConnector.js'), 'utf8');
 
-    assert.ok(aiSource.includes('_ensureMainChatThinkingContainer()'));
+    assert.ok(thinkingSource.includes('_ensureMainChatThinkingContainer()'));
     assert.ok(aiSource.includes('_applyPanelExpandedState('));
     assert.ok(aiSource.includes('_consumeSSEChatStream('));
-    assert.ok(aiSource.includes('_streamEvaluationPrompt('));
+    assert.ok(kpiSource.includes('_streamEvaluationPrompt('));
 
     assert.ok(speechSource.includes('Utils.cleanTextForSpeech(text)'));
     assert.ok(rendererSource.includes('Utils.cleanTextForSpeech(text)'));
@@ -152,6 +154,8 @@ test('Utils.escapeHtml serves as single source of truth across AI Companion thin
     // Ensure duplicate _escapeHtml / escapeHtml forks are removed from AI & core modules
     for (const relPath of [
         'src/ai/aiCompanion.js',
+        'src/ai/companionThinkingController.js',
+        'src/ai/companionKPIService.js',
         'src/ai/autoQAEngine.js',
         'src/ai/modelRegistry.js',
         'src/core/application.js'
