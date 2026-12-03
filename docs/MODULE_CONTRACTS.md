@@ -35,6 +35,7 @@
 - **`renderCompleteMessage(activity)`**：按序入队渲染完整智能体或用户消息，统一完成公式占位保护、Markdown 解析、安全清洗、自适应卡片挂载、内联引用高亮及响应耗时徽标展示。
 - **`handleStreamingMessageDirect(entry)` / `finalizeStreamingMessage(activity)`**：消费连接器发出的累计流式分块并复用同一气泡节点，终态到达时原位补齐附件、建议操作与首字延迟统计，杜绝流式转终态重复生成气泡。
 - **`renderCompanionMessage(sender, content, options)`**：供伴侣分析、知识基准对比与自动质检报告直接调用的标准渲染入口，自动注入伴侣身份标识与来源徽标，无需额外维护独立聊天渲染管线。
+- **独立自定义聊天组件（`src/components/chat/index.js`）**：面向外部页面嵌入场景注册 `<unified-chat>` Web Component（`UnifiedChat` + `ui/MessageRenderer.js` + `styles/component.css`）。内部复用与轻量会话视图一致的 `markdownSnapshot` 未闭合代码块快照规则、安全协议白名单（流式阶段禁用未完成链接、终态外链强制追加 `rel="noopener noreferrer"`）、`marked` + `DOMPurify` 清洗管线及零依赖实体转义回退；对外提供 `beginAssistantStream` 流式控制器、`attachTransport(connector)` 归一化事件绑定以及 `user:send`、`ui:suggestionClicked`、`ui:copy`、`ui:speak`、`ui:search` 穿透 Shadow DOM 的标准自定义事件。
 
 ### 3. 伴侣分析、语音控制与基础工具底座（`src/ai/`、`src/services/`、`src/utils/`）
 
@@ -69,6 +70,7 @@
 | 验证层级 | 测试入口与目标模块 | 覆盖契约不变量 |
 |---|---|---|
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
+| 独立自定义聊天组件单测 | `node --test src/components/chat/ui/UnifiedChat.test.mjs` | 校验 `<unified-chat>` 模块入口无断裂导入、流式与终态安全 Markdown 清洗、建议按钮与复制朗读交互事件，以及传输连接器流式归并契约。 |
 | 跨模块单真源去重单测 | `node --test tests/deduplicationConvergence.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、实体转义单真源（含思考流与评分详情弹窗防注入）、双日志底座继承一致性及伴侣单入口收敛。 |
 | 异常可观测与容错单测 | `node --test tests/silentErrorsResilience.test.mjs` | 校验伴侣 Ollama 评估流跨分块拼装与流错误上抛、引用括号预过滤、主页损坏存储清理及网页提取诊断记录。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
