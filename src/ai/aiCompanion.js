@@ -1238,10 +1238,17 @@ export class AICompanion {
         ];
         
         const randomTimeoutMessage = timeoutMessages[Math.floor(Math.random() * timeoutMessages.length)];
-        
-        // Add this as the final thinking message
-        await this.addThinkingMessage(randomTimeoutMessage);
-        
+
+        // Append and render as the final thinking message via the unified thinking container
+        if (this._ensureMainChatThinkingContainer()) {
+            if (this.currentThinkingContent.length > 0) {
+                this.currentThinkingContent += '\n\n';
+            }
+            this.currentThinkingContent += randomTimeoutMessage;
+            this.currentThinkingDiv.innerHTML = this.formatThinkingContentForHTML(this.currentThinkingContent);
+            this.scrollMainChatToBottom();
+        }
+
         // Brief pause before ending the thinking simulation
         await new Promise(resolve => setTimeout(resolve, 1500));
     }
@@ -1725,14 +1732,14 @@ Start with phrases like: "Synthesizing our discussion...", "Bringing together th
             return '<div style="margin-bottom: 0.8rem; line-height: 1.6; opacity: 0.7; font-style: italic;">🤔 Thinking...</div>';
         }
 
-        // Split content into paragraphs and format each one
-        const paragraphs = content.split('\n\n')
+        // Split content into paragraphs and format each one with safe HTML entity escaping
+        const paragraphs = String(content).split('\n\n')
             .map(paragraph => paragraph.trim())
             .filter(paragraph => paragraph.length > 0);
 
-        // Wrap each paragraph in a div with margin for proper spacing
+        // Wrap each escaped paragraph in a div with margin for proper spacing
         const formattedParagraphs = paragraphs.map(paragraph =>
-            `<div style="margin-bottom: 0.8rem; line-height: 1.6;">${paragraph}</div>`
+            `<div style="margin-bottom: 0.8rem; line-height: 1.6;">${Utils.escapeHtml(paragraph).replace(/\n/g, '<br>')}</div>`
         );
 
         return formattedParagraphs.join('');
@@ -2502,44 +2509,12 @@ ${contextPart}
             icon.style.backgroundImage = 'url("images/carter_30k.png")';
             icon.style.backgroundSize = 'cover';
         } else {
-            // Use AI companion icon for thinking and companion messages
+            // Use appropriate icons
             const aiCompanionIcon = window.Icon.create('aiCompanion', { color: '#333', size: '28px' });
             icon.appendChild(aiCompanionIcon);
         }
 
         return icon;
-    }
-
-    /**
-     * Stream thinking text in main chat
-     * @param {HTMLElement} messageDiv - Message div
-     * @param {string} fullText - Complete text to display
-     * @private
-     */
-    async streamThoughtInMainChat(messageDiv, fullText) {
-        const thoughts = fullText.split('\n\n');
-        let displayText = '';
-
-        for (let i = 0; i < thoughts.length; i++) {
-            if (i > 0) displayText += '\n\n';
-
-            const thought = thoughts[i];
-            const startLength = displayText.length;
-
-            // Stream this thought character by character
-            for (let j = 0; j < thought.length; j++) {
-                displayText = fullText.substring(0, startLength + j + 1);
-
-                messageDiv.innerHTML = displayText;
-                this.scrollMainChatToBottom();
-
-                // Natural typing speed variation
-                const delay = 30 + Math.random() * 40; // 30-70ms per character
-                await this.delay(delay);
-            }
-
-            displayText += thought;
-        }
     }
 
     /**
@@ -2786,8 +2761,9 @@ Agent回应内容: "${agentResponse}"
                 : '<span style="color: #10b981; font-size: 0.9em; font-weight: 500;">Analysis complete, searching for information...</span>';
         }
 
-        // Update to final thinking state with dynamic conclusion
-        messageDiv.innerHTML = fullText + '<br><br>' + conclusion;
+        // Update to final thinking state with escaped body and dynamic conclusion
+        const formattedThinking = this.formatThinkingContentForHTML(fullText);
+        messageDiv.innerHTML = (formattedThinking ? `${formattedThinking}` : '') + conclusion;
         this.scrollMainChatToBottom();
 
         // No longer store reference for removal - thinking messages remain as part of conversation
@@ -4437,13 +4413,8 @@ Analyze both responses considering the question type:
         // Process markdown and add typing cursor for streaming effect
         const processed = this.processMarkdownContent(content);
 
-        if (processed.html) {
-            // For HTML content, append typing cursor as HTML
-            messageDiv.innerHTML = processed.content + '<span class="typing-cursor">|</span>';
-        } else {
-            // For plain text, append typing cursor as text
-            messageDiv.innerHTML = processed.content + '<span class="typing-cursor">|</span>';
-        }
+        const safeBody = processed.html ? processed.content : Utils.escapeHtml(processed.content);
+        messageDiv.innerHTML = safeBody + '<span class="typing-cursor">|</span>';
     }
 
     /**
@@ -4607,7 +4578,8 @@ Analyze both responses considering the question type:
 
         const citationSource = DOMUtils.createElement('span', {
             className: 'citation-source'
-        }, source);
+        });
+        citationSource.textContent = source;
 
         citationHeader.appendChild(citationNumber);
         citationHeader.appendChild(citationSource);
@@ -4625,14 +4597,16 @@ Analyze both responses considering the question type:
             if (item.PageNum) {
                 const pageInfo = DOMUtils.createElement('span', {
                     className: 'citation-page'
-                }, `Page ${item.PageNum}`);
+                });
+                pageInfo.textContent = `Page ${item.PageNum}`;
                 detailItem.appendChild(pageInfo);
             }
 
             if (item.content) {
                 const content = DOMUtils.createElement('div', {
                     className: 'citation-content'
-                }, this.truncateText(item.content, 200));
+                });
+                content.textContent = this.truncateText(item.content, 200);
                 detailItem.appendChild(content);
             }
 
@@ -6756,6 +6730,7 @@ Example good titles:
      */
     generateCalculationHTML(kpiData) {
         const type = kpiData.type;
+        const safeProvider = Utils.escapeHtml(this.currentProvider);
         let html = '';
 
         if (type === 'accuracy') {
@@ -6770,7 +6745,7 @@ Example good titles:
                 </div>
                 <div class="calculation-item">
                     <span class="calculation-label">🤖 AI Provider:</span>
-                    <span class="calculation-value">${this.currentProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
+                    <span class="calculation-value">${safeProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
                 </div>
                 <div class="calculation-item">
                     <span class="calculation-label">📝 Context Window:</span>
@@ -6793,7 +6768,7 @@ Example good titles:
                 </div>
                 <div class="calculation-item">
                     <span class="calculation-label">🤖 AI Provider:</span>
-                    <span class="calculation-value">${this.currentProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
+                    <span class="calculation-value">${safeProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
                 </div>
                 <div class="calculation-item">
                     <span class="calculation-label">📝 Context Window:</span>
@@ -6816,7 +6791,7 @@ Example good titles:
                 </div>
                 <div class="calculation-item">
                     <span class="calculation-label">🤖 AI Provider:</span>
-                    <span class="calculation-value">${this.currentProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
+                    <span class="calculation-value">${safeProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
                 </div>
                 <div class="calculation-item">
                     <span class="calculation-label">📝 Context Window:</span>
@@ -6832,6 +6807,10 @@ Example good titles:
             const hasLLMEvaluation = this.lastHLSEvaluation && typeof this.lastHLSEvaluation === 'object';
 
             if (hasLLMEvaluation) {
+                const rawSummary = String(this.lastHLSEvaluation.overallAssessment?.summary || '');
+                const summaryPreview = rawSummary
+                    ? `${Utils.escapeHtml(rawSummary.substring(0, 200))}${rawSummary.length > 200 ? '...' : ''}`
+                    : 'No detailed explanation available';
                 html = `
                     <div class="calculation-item">
                         <span class="calculation-label">🎯 Evaluation Method:</span>
@@ -6839,31 +6818,31 @@ Example good titles:
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">📊 Relevance & Coherence (30%):</span>
-                        <span class="calculation-value">${this.lastHLSEvaluation.breakdown?.relevance || 'N/A'}/100</span>
+                        <span class="calculation-value">${Utils.escapeHtml(this.lastHLSEvaluation.breakdown?.relevance ?? 'N/A')}/100</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">🧠 Depth & Understanding (25%):</span>
-                        <span class="calculation-value">${this.lastHLSEvaluation.breakdown?.depth || 'N/A'}/100</span>
+                        <span class="calculation-value">${Utils.escapeHtml(this.lastHLSEvaluation.breakdown?.depth ?? 'N/A')}/100</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">🔄 Adaptability & Iteration (20%):</span>
-                        <span class="calculation-value">${this.lastHLSEvaluation.breakdown?.adaptability || 'N/A'}/100</span>
+                        <span class="calculation-value">${Utils.escapeHtml(this.lastHLSEvaluation.breakdown?.adaptability ?? 'N/A')}/100</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">💬 Expressiveness & Natural Language (15%):</span>
-                        <span class="calculation-value">${this.lastHLSEvaluation.breakdown?.expressiveness || 'N/A'}/100</span>
+                        <span class="calculation-value">${Utils.escapeHtml(this.lastHLSEvaluation.breakdown?.expressiveness ?? 'N/A')}/100</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">🤝 Engagement & Responsiveness (10%):</span>
-                        <span class="calculation-value">${this.lastHLSEvaluation.breakdown?.engagement || 'N/A'}/100</span>
+                        <span class="calculation-value">${Utils.escapeHtml(this.lastHLSEvaluation.breakdown?.engagement ?? 'N/A')}/100</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">🤖 AI Provider:</span>
-                        <span class="calculation-value">${this.currentProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
+                        <span class="calculation-value">${safeProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">📝 LLM Explanation:</span>
-                        <span class="calculation-value" style="font-size: 0.9em; line-height: 1.4;">${this.lastHLSEvaluation.overallAssessment?.summary?.substring(0, 200) || 'No detailed explanation available'}${this.lastHLSEvaluation.overallAssessment?.summary?.length > 200 ? '...' : ''}</span>
+                        <span class="calculation-value" style="font-size: 0.9em; line-height: 1.4;">${summaryPreview}</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label"><strong>🏆 Weighted Final Score:</strong></span>
@@ -6886,7 +6865,7 @@ Example good titles:
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">🤖 AI Provider:</span>
-                        <span class="calculation-value">${this.currentProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
+                        <span class="calculation-value">${safeProvider} (${this.isEnabled ? 'Active' : 'Inactive'})</span>
                     </div>
                     <div class="calculation-item">
                         <span class="calculation-label">📝 Context Window:</span>
@@ -7014,12 +6993,12 @@ Example good titles:
         console.log(`[AI Companion] Context HTML: Found ${contextLines.length} messages in analysis context`);
 
         if (contextLines.length === 0) {
-            return '<p>No parsed messages found in conversation context. Debug info: Context preview: ' + analysisContextToUse.substring(0, 200) + '...</p>';
+            return `<p>No parsed messages found in conversation context. Debug info: Context preview: ${Utils.escapeHtml(analysisContextToUse.substring(0, 200))}...</p>`;
         }
 
         let html = `<div class="context-summary">
-            <strong>KPI Analysis Context: </strong> ${contextLines.length} messages used for ${kpiType} analysis
-            <br><small>Last analysis: ${new Date().toLocaleTimeString()}</small>
+            <strong>KPI Analysis Context: </strong> ${contextLines.length} messages used for ${Utils.escapeHtml(kpiType)} analysis
+            <br><small>Last analysis: ${Utils.escapeHtml(new Date().toLocaleTimeString())}</small>
         </div>`;
 
         // Show recent messages from the actual analysis context, ordered chronologically (old to new)
@@ -7036,12 +7015,13 @@ Example good titles:
             // Calculate message number (chronological from start of context window)
             const messageNumber = contextLines.length - 10 + index + 1;
             const messageIndex = messageNumber > 0 ? messageNumber : index + 1;
+            const safeContentPreview = `${Utils.escapeHtml(content.substring(0, 200))}${content.length > 200 ? '...' : ''}`;
 
             html += `
                 <div class="context-message ${role}">
                     <div class="message-role">#${messageIndex} ${isUser ? 'User' : 'Agent'}</div>
-                    <div class="message-content">${content.substring(0, 200)}${content.length > 200 ? '...' : ''}</div>
-                    <div class="message-analysis">${analysis}</div>
+                    <div class="message-content">${safeContentPreview}</div>
+                    <div class="message-analysis">${Utils.escapeHtml(analysis)}</div>
                 </div>
             `;
         });
@@ -7460,14 +7440,14 @@ Analyze both responses considering the question type:
             const explanation = await this._llmRequest(prompt, { maxTokens: 400, temperature: 0.3 });
 
             if (explanation && explanation.trim()) {
-                // Render markdown into the insights panel
-                let html = explanation;
+                // Render markdown into the insights panel safely
                 if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
-                    html = DOMPurify.sanitize(
+                    insightsEl.innerHTML = DOMPurify.sanitize(
                         typeof marked.parse === 'function' ? marked.parse(explanation) : marked(explanation)
                     );
+                } else {
+                    insightsEl.innerHTML = `<p>${Utils.escapeHtml(explanation)}</p>`;
                 }
-                insightsEl.innerHTML = html;
                 this._colorCodeInsightParagraphs(insightsEl);
             } else {
                 this._renderFallbackInsights(insightsEl, results);
@@ -7774,18 +7754,6 @@ The conversation quality is currently **${qualityLabel}** with a **${trendLabel}
         } catch (error) {
             console.error('[AI Companion] Error displaying fallback KPI explanation in chat:', error);
         }
-    }
-
-    /**
-     * Escape HTML for safe insertion
-     * @param {string} str
-     * @returns {string}
-     * @private
-     */
-    _escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
     }
 
     // ═══════════════════════════════════════════════════════════════════

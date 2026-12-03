@@ -414,8 +414,8 @@ Keep the report concise but actionable. Use the same language as the scenario de
             className: 'prompt-title-info'
         });
         titleInfo.innerHTML = `
-            <h4>${promptData.name}</h4>
-            <p>${promptData.description}</p>
+            <h4>${Utils.escapeHtml(promptData.name)}</h4>
+            <p>${Utils.escapeHtml(promptData.description)}</p>
             ${promptData.isCustomized ? '<span class="prompt-status-customized">✓ Customized</span>' : '<span class="prompt-status-default">Default</span>'}
         `;
 
@@ -517,8 +517,8 @@ Keep the report concise but actionable. Use the same language as the scenario de
         });
 
         header.innerHTML = `
-            <h3>Edit Prompt: ${promptData.name}</h3>
-            <p>${promptData.description}</p>
+            <h3>Edit Prompt: ${Utils.escapeHtml(promptData.name)}</h3>
+            <p>${Utils.escapeHtml(promptData.description)}</p>
         `;
 
         const textarea = DOMUtils.createElement('textarea', {

@@ -2882,11 +2882,11 @@ export class Application {
                 <td class="category-cell">
                     <span class="category-badge">${log.category || 'general'}</span>
                 </td>
-                <td class="message-cell">${this.escapeHtml(log.message)}</td>
+                <td class="message-cell">${Utils.escapeHtml(log.message)}</td>
                 <td class="metadata-cell">
                     ${metadata ? `
-                        <div class="metadata-preview" title="${this.escapeHtml(metadata)}">
-                            ${this.escapeHtml(truncatedMetadata)}
+                        <div class="metadata-preview" title="${Utils.escapeHtml(metadata)}">
+                            ${Utils.escapeHtml(truncatedMetadata)}
                         </div>
                     ` : '-'}
                 </td>
@@ -2977,14 +2977,14 @@ export class Application {
                         <span class="level-badge level-${log.level}">${log.level.toUpperCase()}</span>
                         <span class="category-badge">${log.category || 'general'}</span>
                         <span class="log-timestamp">${timestamp}</span>
-                        <span class="compact-message">${this.escapeHtml(log.message)}</span>
+                        <span class="compact-message">${Utils.escapeHtml(log.message)}</span>
                     </div>
                     ${(log.metadata && Object.keys(log.metadata).length > 0) ? `
                         <button class="metadata-toggle" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'; this.querySelector('i').classList.toggle('fa-chevron-down'); this.querySelector('i').classList.toggle('fa-chevron-up');">
                             <i class="fas fa-chevron-down"></i>
                         </button>
                         <div class="metadata-preview" style="display: none;">
-                            <pre>${this.escapeHtml(JSON.stringify(log.metadata, null, 2))}</pre>
+                            <pre>${Utils.escapeHtml(JSON.stringify(log.metadata, null, 2))}</pre>
                         </div>
                     ` : ''}
                 </div>
@@ -3014,15 +3014,6 @@ export class Application {
             console.log('Manually refreshing logging panel...');
             this.populateSimpleLoggingPanel();
         };
-    }
-
-    /**
-     * Escape HTML for safe display
-     */
-    escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
     }
 
     /**
@@ -4701,7 +4692,7 @@ export class Application {
             } else {
                 const fallback = document.createElement('div');
                 fallback.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--color-text-secondary);';
-                fallback.innerHTML = `<div style="font-size:48px;">\uD83D\uDCC4</div><p><strong>${DOMUtils.escapeHtml ? DOMUtils.escapeHtml(name) : name}</strong></p><p>This file type cannot be previewed inline.</p>`;
+                fallback.innerHTML = `<div style="font-size:48px;">\uD83D\uDCC4</div><p><strong>${Utils.escapeHtml(name)}</strong></p><p>This file type cannot be previewed inline.</p>`;
                 const link = document.createElement('a');
                 link.href = url;
                 link.target = '_blank';

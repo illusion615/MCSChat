@@ -4,6 +4,7 @@
  */
 
 import { DOMUtils } from '../utils/domUtils.js';
+import { Utils } from '../utils/helpers.js';
 import { promptManager } from './promptManager.js';
 
 export class AutoQAEngine {
@@ -1155,7 +1156,7 @@ export class AutoQAEngine {
 
         content.innerHTML = `
             <div class="autoqa-modal-header">
-                <h2>AutoQA — ${this._escapeHtml(agentName)}</h2>
+                <h2>AutoQA — ${Utils.escapeHtml(agentName)}</h2>
                 <button class="autoqa-close-btn" aria-label="Close">&times;</button>
             </div>
             <div class="autoqa-modal-body">
@@ -1276,16 +1277,18 @@ export class AutoQAEngine {
             `;
 
             cases.forEach(tc => {
+                const safeId = Utils.escapeHtml(tc.id);
+                const scenarioDescription = String(tc.scenarioDescription || '');
                 tableHTML += `
-                    <tr data-id="${tc.id}">
-                        <td class="autoqa-tc-name" title="${this._escapeHtml(tc.scenarioDescription)}">${this._escapeHtml(tc.name || tc.scenarioDescription.substring(0, 30))}</td>
-                        <td>${personalityLabels[tc.personality] || tc.personality}</td>
-                        <td>${dimensionLabels[tc.testDimension] || tc.testDimension}</td>
-                        <td>${tc.maxRounds}</td>
+                    <tr data-id="${safeId}">
+                        <td class="autoqa-tc-name" title="${Utils.escapeHtml(scenarioDescription)}">${Utils.escapeHtml(tc.name || scenarioDescription.substring(0, 30))}</td>
+                        <td>${Utils.escapeHtml(personalityLabels[tc.personality] || tc.personality)}</td>
+                        <td>${Utils.escapeHtml(dimensionLabels[tc.testDimension] || tc.testDimension)}</td>
+                        <td>${Utils.escapeHtml(tc.maxRounds)}</td>
                         <td class="autoqa-tc-actions">
-                            <button class="autoqa-tc-btn autoqa-tc-run" data-id="${tc.id}" title="Run this test">▶</button>
-                            <button class="autoqa-tc-btn autoqa-tc-edit" data-id="${tc.id}" title="Edit">✎</button>
-                            <button class="autoqa-tc-btn autoqa-tc-delete" data-id="${tc.id}" title="Delete">✕</button>
+                            <button class="autoqa-tc-btn autoqa-tc-run" data-id="${safeId}" title="Run this test">▶</button>
+                            <button class="autoqa-tc-btn autoqa-tc-edit" data-id="${safeId}" title="Edit">✎</button>
+                            <button class="autoqa-tc-btn autoqa-tc-delete" data-id="${safeId}" title="Delete">✕</button>
                         </td>
                     </tr>
                 `;
@@ -1436,18 +1439,6 @@ export class AutoQAEngine {
             updateDimDesc();
             document.getElementById('autoqa-form-save-btn').textContent = 'Save Test Case';
         };
-    }
-
-    /**
-     * Escape HTML for safe insertion
-     * @param {string} str
-     * @returns {string}
-     * @private
-     */
-    _escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
     }
 
     /**
