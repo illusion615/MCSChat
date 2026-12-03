@@ -22,8 +22,6 @@ export const MODULE_VERSIONS = {
     'HomeController': '1.0.0',
     'AppearanceController': '1.0.0',
     'FileUploadController': '1.0.0',
-    'MessageQueue': '1.5.0',
-    'MessageRendererAdapter': '1.0.0',
     
     // DirectLine & Connection
     'DirectLineService': '1.0.0',
@@ -48,7 +46,6 @@ export const MODULE_VERSIONS = {
     'KnowledgeHubService': '1.0.0',
     
     // Components
-    'CitationPreviewPanel': '1.0.0',
     'AdaptiveCardModal': '1.0.0',
     'IconManager': '2.0.0',
     
@@ -124,7 +121,7 @@ export function logAllVersions() {
     console.log(`📅 Build Date: ${BUILD_DATE}\n`);
     
     console.log('🔧 Core Modules:');
-    ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService'].forEach(module => {
+    ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }
@@ -152,7 +149,7 @@ export function logAllVersions() {
     });
     
     console.log('\n🧩 Components:');
-    ['CitationPreviewPanel', 'AdaptiveCardModal', 'IconManager'].forEach(module => {
+    ['AdaptiveCardModal', 'IconManager'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }

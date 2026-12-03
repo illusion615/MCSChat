@@ -37,7 +37,7 @@
 - [x] 4.1 `runtime/lifecycle.js` 在途请求跟踪
 - [x] 4.2 排空序列与 drain 广播
 - [x] 4.3 SIGINT / SIGTERM 优雅关闭
-- [x] 4.4 `scripts/routerSupervisor.js` 退出码 75 重启
+- [x] 4.4 `gateway/scripts/routerSupervisor.js` 退出码 75 重启
 - [x] 4.5 崩溃回退计数
 - [x] 4.6 `package.json` 脚本调整
 

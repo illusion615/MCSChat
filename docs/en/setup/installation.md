@@ -97,7 +97,7 @@ docker run -p 8080:80 mcschat
 # Access at http://localhost:8080
 ```
 
-[→ Detailed Docker guide](../deployment/docker.md)
+[→ GitHub Pages Deployment Guide](../deployment/GITHUB_PAGES_DEPLOYMENT.md)
 
 ## Development Environment Setup
 
@@ -219,7 +219,7 @@ node chat-server.js
 - Use live reload for faster development
 
 #### For Production
-- [Production Deployment Guide](../deployment/production.md)
+- [GitHub Pages Deployment Guide](../deployment/GITHUB_PAGES_DEPLOYMENT.md)
 - Enable compression and caching
 - Use CDN for static assets
 
@@ -233,10 +233,10 @@ After successful installation:
 
 ## Getting Help
 
-- **[Troubleshooting Guide](../troubleshooting/common-issues.md)**
+- **[Troubleshooting Guide](../troubleshooting/README.md)**
 - **[GitHub Issues](https://github.com/illusion615/MCSChat/issues)**
 - **[Community Discussions](https://github.com/illusion615/MCSChat/discussions)**
 
 ---
 
-**Note**: For production deployment, see our [Production Deployment Guide](../deployment/production.md) for security and performance considerations.
+**Note**: For static production deployment, see our [GitHub Pages Deployment Guide](../deployment/GITHUB_PAGES_DEPLOYMENT.md) for security and performance considerations.

@@ -56,7 +56,7 @@ New Agent D2E 需要 `runtimeFamily: 'agentic3p'`，主页 Agent 表单尚未暴
 - [完整应用](../../../src/core/application.js)在启用智能体配置、会话管理与侧栏壳层的同时，按需动态加载 AI Companion 与知识库子系统；若仅需最小通信或渲染逻辑，仍应优先采用上方独立模块。
 - [主消息渲染器](../../../src/ui/messageRenderer.js)承担完整展示界面的流式 Markdown、LaTeX、Adaptive Cards 与引用侧栏渲染，并非零依赖的独立 SDK；轻量纯文本场景请参考 `ConversationView`，独立 Shadow DOM 自定义元素嵌入请使用 [`src/components/chat/index.js`](../../../src/components/chat/index.js)。
 - [流式测试页](../../../examples/)包含日志、benchmark 和特定环境配置，适合诊断，不是最小模板。
-- [Figma 设计稿](<../../../src/components/chat/figma mockup/>)是设计素材，不是主应用运行依赖，
+- [Figma 设计稿归档](../../design-archive/figma-mockup/)是静态设计参考资料，已迁出运行源码目录，不是主应用运行依赖，
   也不代表复用项目必须采用 React/Vite。
 
 [轻量示例](../../../examples/agent-ux/README.md)独立于 showcase 运行，连接自己的真实 Agent。

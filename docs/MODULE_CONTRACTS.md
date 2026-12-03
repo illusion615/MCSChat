@@ -41,7 +41,8 @@
 
 - **`AICompanion`（`src/ai/aiCompanion.js`）**：构造函数仅同步基础配置与实时事件监听，不在模块导入阶段抢跑语音引擎初始化；显式调用 `initialize()` 时通过幂等守卫执行一次面板与语音就绪流程。内部通过 `_ensureMainChatThinkingContainer()` 单一入口挂载主画布思考气泡、通过 `_applyPanelExpandedState()` 统一同步双栏展开态与无障碍属性、通过 `_consumeSSEChatStream()` 与 `_streamEvaluationPrompt()` 收敛多厂商流式响应消费与基准评测管线。`formatThinkingContentForHTML()`、`finalizeThinkingInMainChat()`、`generateCalculationHTML()` 与 `generateContextHTML()` 统一复用 `Utils.escapeHtml` 转义模型与对话原文，防止尖括号代码或脚本标签破坏气泡与评分弹窗结构。
 - **`CompanionSpeechController`（`src/ai/companionSpeechController.js`）与 `Utils` 纯函数底座（`src/utils/helpers.js`）**：控制器承接语音服务商切换、多语种识别配置、麦克风录音状态反馈及消息朗读进度控制；`Utils.cleanTextForSpeech(text, { stripHtmlTags })` 作为唯一权威纯函数供 `SpeechEngine`、`MessageRenderer` 与 `CompanionSpeechController` 复用，`Utils.escapeHtml(unsafe)` 作为唯一实体转义纯函数供 `AICompanion`、`AutoQAEngine`、`ModelRegistry`、`PromptManager` 与 `Application` 共享，清退各子模块私有 `_escapeHtml` 副本。
-- **`BaseLoggingManager`（`src/services/simpleLoggingManager.js`）**：统一承载日志级别与分类归一化、环形缓冲区截断、浏览器本地存储读写、错误序列化与控制台分级输出；`simpleLoggingManager.js` 与 `loggingManager.js` 均继承该底座，避免两套日志管理器行为漂移。
+- **`BaseLoggingManager` 与 `LoggingManager`（`src/services/simpleLoggingManager.js`）**：作为工作台唯一运行态日志管理器，统一承载日志级别与分类归一化、环形缓冲区截断、浏览器本地存储读写、错误序列化、状态自检与日志导出，已清退零引用的平行高级日志脚本与空壳日志视图。
+- **`LocalStorageProtection`（`src/utils/localStorageProtection.js`）**：作为应用启动期唯一本地存储防损坏守卫，在 `src/main.js` 初始化阶段一次性清扫 `[object Object]`、`undefined` 及伴侣/知识库/语音命名空间下的损坏键值，拦截运行期非法字符串写入，并与按需读取端的 `Utils.safeParseLocalStorage` 协同消除多套重复存储校验脚本。
 - **`ModelRegistry` 与 `AutoQAEngine`**：分别管理多厂商评测模型的增删改查、词元计量，以及多性格多维度自动质检轮次状态机。
 
 ### 4. 双通道浏览器连接器与分层共享原语（`src/components/directline/` · `gateway/src/shared/` · `src/components/svg-icon-manager/`）
@@ -71,7 +72,7 @@
 |---|---|---|
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
 | 独立自定义聊天组件单测 | `node --test src/components/chat/ui/UnifiedChat.test.mjs` | 校验 `<unified-chat>` 模块入口无断裂导入、流式与终态安全 Markdown 清洗、建议按钮与复制朗读交互事件，以及传输连接器流式归并契约。 |
-| 跨模块单真源去重单测 | `node --test tests/deduplicationConvergence.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、实体转义单真源（含思考流与评分详情弹窗防注入）、双日志底座继承一致性及伴侣单入口收敛。 |
+| 跨模块单真源去重与工作区净室单测 | `node --test tests/deduplicationConvergence.test.mjs tests/workspaceDeadCodeHygiene.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、实体转义单真源、单一运行态日志与本地存储防损坏守卫，并断言 `src/` 目录零空壳文件、零废弃平行队列且非运行态设计稿已归档至 `docs/design-archive/figma-mockup/`。 |
 | 异常可观测与容错单测 | `node --test tests/silentErrorsResilience.test.mjs` | 校验伴侣 Ollama 评估流跨分块拼装与流错误上抛、引用括号预过滤、主页损坏存储清理及网页提取诊断记录。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
 | 本机网关与分层安全回归 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器、管理控制台排空生命周期、公共基础层零反向导入契约，以及本地开发静态服务路径防穿越、回环同源白名单与外发私网拦截边界。 |

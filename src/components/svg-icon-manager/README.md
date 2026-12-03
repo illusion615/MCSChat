@@ -53,7 +53,7 @@ Deploy to GitHub Pages for team access:
 2. **Enable GitHub Pages** in repository settings
 3. **Access at:** `https://yourusername.github.io/yourrepo/src/components/svg-icon-manager/icon-manager.html`
 
-See [GitHub Pages Deployment Guide](../../GITHUB_PAGES_DEPLOYMENT.md) for details.
+See [GitHub Pages Deployment Guide](../../../docs/en/deployment/GITHUB_PAGES_DEPLOYMENT.md) for details.
 
 ## 🎛️ Management Interface Features
 

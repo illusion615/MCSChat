@@ -647,6 +647,6 @@ self.addEventListener('fetch', event => {
 ---
 
 **相关文档**:
-- 🎨 [组件设计](./components.md) - 详细组件架构
-- 🔌 [API 集成](./api-integration.md) - 外部服务集成
+- 🎨 [组件设计](../../en/architecture/components.md) - 详细组件架构
+- 🔌 [DirectLine 服务架构](../../en/architecture/directline-service.md) - 通信连接服务架构
 - ⚡ [性能优化](../performance/) - 性能优化策略

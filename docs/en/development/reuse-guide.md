@@ -65,7 +65,7 @@ main Agent form currently does not expose that option.
 - [The primary renderer](../../../src/ui/messageRenderer.js) owns streaming Markdown, LaTeX, Adaptive Cards, and side-browser citations for the showcase rather than acting as a zero-dependency SDK; use `ConversationView` for a minimal conversation UI or [`src/components/chat/index.js`](../../../src/components/chat/index.js) for a drop-in `<unified-chat>` custom element.
 - [Streaming diagnostics](../../../examples/) include logs, benchmarks, and
   environment-specific configuration. They are useful references, not minimal templates.
-- [Figma mockups](<../../../src/components/chat/figma mockup/>) are design artifacts,
+- [Archived Figma mockups](../../design-archive/figma-mockup/) are static design references stored outside `src/`,
   not the browser application's runtime or a requirement to adopt React/Vite.
 
 The [lightweight examples](../../../examples/agent-ux/README.md) run independently

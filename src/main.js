@@ -11,7 +11,6 @@
 
 import { app } from './core/application.js';
 import { LocalStorageProtection } from './utils/localStorageProtection.js';
-import { cleanAllCorruptedLocalStorage, setupLocalStorageErrorHandling } from './utils/localStorageGuard.js';
 // === IMPORT SIMPLIFIED ICON MANAGER ===
 import Icon from './components/svg-icon-manager/index.js';
 // === IMPORT VERSION REGISTRY ===
@@ -58,16 +57,7 @@ async function initializeApplication() {
     try {
         console.log('Starting MCSChat application...');
 
-        // Clean any corrupted localStorage data first
-        const cleanedCount = cleanAllCorruptedLocalStorage();
-        if (cleanedCount > 0) {
-            console.log(`[Main] Cleaned ${cleanedCount} corrupted localStorage entries`);
-        }
-
-        // Setup enhanced localStorage error handling
-        setupLocalStorageErrorHandling();
-
-        // Initialize localStorage protection first to prevent JSON parsing errors
+        // Initialize localStorage protection first to clean corrupted entries and prevent JSON parsing errors
         LocalStorageProtection.initialize();
 
         // Setup icons directly (no more DOM scanning!)

@@ -463,7 +463,7 @@ window.directLineConnection.activity$.subscribe(activity => {
 ---
 
 **相关资源**:
-- 📖 [API 文档](../architecture/api-integration.md)
-- 🎨 [设计系统](../architecture/components.md) 
-- 🧪 [测试策略](./testing.md)
-- 🚀 [部署指南](../deployment/)
+- 📖 [DirectLine 服务架构](../../en/architecture/directline-service.md)
+- 🎨 [设计系统](../../en/architecture/components.md) 
+- 🧪 [测试工具指南](./directline/DIRECTLINE_TEST_TOOLS_GUIDE.md)
+- 🚀 [部署指南](../../en/deployment/GITHUB_PAGES_DEPLOYMENT.md)

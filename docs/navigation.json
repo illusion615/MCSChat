@@ -360,6 +360,32 @@
           ]
         },
         {
+          "id": "examples-agent-ux-readme",
+          "title": "四象限轻量连接示例接入指南 (Agent UX Examples)",
+          "order": 15,
+          "path": "examples/agent-ux/README.md",
+          "audience": "human",
+          "doc_class": "user_manual",
+          "diataxis": [
+            "tutorial",
+            "how_to",
+            "reference"
+          ],
+          "status": "maintained",
+          "component_ids": [
+            "lightweight-agent-ux-sample",
+            "directline-transport",
+            "browser-d2e-connector",
+            "streaming-state-engine"
+          ],
+          "goal_ids": [
+            "custom-agent-ux-kit",
+            "mod-lightweight-ux-samples",
+            "req-four-profile-live-connect",
+            "req-safe-markdown-progress-view"
+          ]
+        },
+        {
           "id": "src-components-directline-readme",
           "title": "通信组件现行基线与事件契约 (DirectLine & D2E)",
           "order": 10,
@@ -2717,7 +2743,7 @@
               "id": "src-components-chat-figma-mockup-unified-chat-component",
               "title": "Unified Chat Component",
               "order": 10,
-              "path": "src/components/chat/figma mockup/Unified Chat Component/README.md",
+              "path": "docs/design-archive/figma-mockup/README.md",
               "audience": "agent",
               "doc_class": "research_and_insights",
               "diataxis": [
@@ -2737,7 +2763,7 @@
               "id": "src-components-chat-figma-mockup-unified-chat-component-2",
               "title": "Attributions",
               "order": 20,
-              "path": "src/components/chat/figma mockup/Unified Chat Component/src/Attributions.md",
+              "path": "docs/design-archive/figma-mockup/Attributions.md",
               "audience": "agent",
               "doc_class": "research_and_insights",
               "diataxis": [
@@ -4914,6 +4940,155 @@
               "goal_ids": [
                 "mod-router-admin-observability",
                 "req-daily-evidence-retention"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-30-sample-onboarding",
+          "title": "batch-30-sample-onboarding",
+          "order": 280,
+          "children": [
+            {
+              "id": "docs-iterations-batch-30-sample-onboarding-checklist",
+              "title": "Batch 30 — Checklist",
+              "order": 10,
+              "path": "docs/iterations/batch-30-sample-onboarding/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "lightweight-agent-ux-sample",
+                "directline-transport",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "custom-agent-ux-kit",
+                "mod-lightweight-ux-samples"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-30-sample-onboarding-design",
+              "title": "Batch 30 — Design",
+              "order": 20,
+              "path": "docs/iterations/batch-30-sample-onboarding/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "lightweight-agent-ux-sample",
+                "directline-transport",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "custom-agent-ux-kit",
+                "mod-lightweight-ux-samples"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-30-sample-onboarding-requirements",
+              "title": "Batch 30 — Developer-oriented sample onboarding",
+              "order": 30,
+              "path": "docs/iterations/batch-30-sample-onboarding/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "lightweight-agent-ux-sample",
+                "directline-transport",
+                "companion-shell-ui"
+              ],
+              "goal_ids": [
+                "custom-agent-ux-kit",
+                "mod-lightweight-ux-samples"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "iter-batch-31-harness-examples",
+          "title": "batch-31-harness-examples",
+          "order": 290,
+          "children": [
+            {
+              "id": "docs-iterations-batch-31-harness-examples-checklist",
+              "title": "Batch 31 — Checklist",
+              "order": 10,
+              "path": "docs/iterations/batch-31-harness-examples/checklist.md",
+              "audience": "agent",
+              "doc_class": "ops_and_governance",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "lightweight-agent-ux-sample",
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "custom-agent-ux-kit",
+                "mod-lightweight-ux-samples",
+                "req-four-profile-live-connect",
+                "req-safe-markdown-progress-view"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-31-harness-examples-design",
+              "title": "Batch 31 — Design",
+              "order": 20,
+              "path": "docs/iterations/batch-31-harness-examples/design.md",
+              "audience": "agent",
+              "doc_class": "detailed_design",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "lightweight-agent-ux-sample",
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "custom-agent-ux-kit",
+                "mod-lightweight-ux-samples",
+                "req-four-profile-live-connect",
+                "req-safe-markdown-progress-view"
+              ]
+            },
+            {
+              "id": "docs-iterations-batch-31-harness-examples-requirements",
+              "title": "Batch 31 — Harness × transport examples",
+              "order": 30,
+              "path": "docs/iterations/batch-31-harness-examples/requirements.md",
+              "audience": "agent",
+              "doc_class": "requirements_spec",
+              "diataxis": [
+                "reference"
+              ],
+              "status": "archived",
+              "component_ids": [
+                "lightweight-agent-ux-sample",
+                "directline-transport",
+                "browser-d2e-connector",
+                "streaming-state-engine"
+              ],
+              "goal_ids": [
+                "custom-agent-ux-kit",
+                "mod-lightweight-ux-samples",
+                "req-four-profile-live-connect",
+                "req-safe-markdown-progress-view"
               ]
             }
           ]

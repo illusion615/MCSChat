@@ -365,5 +365,5 @@ A: 是的。MSAL 缓存（令牌）会被持久化，但会话映射存储在内
 
 - [Gateway 完整使用指南](../gateway/README.md)
 - [Gateway 快速参考](../gateway/QUICKSTART.md)
-- [DirectLine 组件架构](DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md)
+- [DirectLine 组件架构](zh/architecture/directline/DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md)
 - [DirectEngine 连接器](../src/components/directline/DirectEngineConnector.js)
