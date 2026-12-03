@@ -442,7 +442,7 @@ Enable debug mode for detailed logging:
 
 ## Getting Help
 
-- **[Troubleshooting Guide](../troubleshooting/ai-companion.md)**
+- **[Troubleshooting Guide](../troubleshooting/README.md)**
 - **[GitHub Issues](https://github.com/illusion615/MCSChat/issues)**
 - **[Community Discussions](https://github.com/illusion615/MCSChat/discussions)**
 - **[Feature Requests](https://github.com/illusion615/MCSChat/issues/new?template=feature_request.md)**

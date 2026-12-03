@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Custom Agent UX examples</title>
+    <script>
+        (() => {
+            const param = new URLSearchParams(window.location.search).get('scoutTheme');
+            const theme = ['light', 'dark'].includes(param) ? param
+                : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+            --cp-bg: #f7f4ef;
+            --cp-bg-elevated: #fcfbf8;
+            --cp-surface: #ffffff;
+            --cp-surface-soft: #f5f5f5;
+            --cp-border: #dedede;
+            --cp-border-strong: #919191;
+            --cp-text: #242424;
+            --cp-text-muted: #5c5c5c;
+            --cp-text-soft: #6f6f6f;
+            --cp-accent: #b11f4b;
+            --cp-accent-hover: #9a1a41;
+            --cp-accent-soft: rgba(177, 31, 75, 0.08);
+            --cp-accent-fg: #ffffff;
+            --cp-success: #16a34a;
+            --cp-danger: #dc2626;
+            --cp-warning: #f59e0b;
+            --cp-link: #0078d4;
+            --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+            --cp-overlay: rgba(255, 255, 255, 0.8);
+            --cp-panel: rgba(255, 255, 255, 0.86);
+            --cp-panel-strong: rgba(255, 255, 255, 0.96);
+            --cp-sheen: rgba(255, 255, 255, 0.55);
+            --cp-highlight: rgba(177, 31, 75, 0.12);
+        }
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --cp-bg: #3d3b3a;
+            --cp-bg-elevated: #343231;
+            --cp-surface: #292929;
+            --cp-surface-soft: #2e2e2e;
+            --cp-border: #474747;
+            --cp-border-strong: #5f5f5f;
+            --cp-text: #dedede;
+            --cp-text-muted: #919191;
+            --cp-text-soft: #b0b0b0;
+            --cp-accent: #fd8ea1;
+            --cp-accent-hover: #fb7b91;
+            --cp-accent-soft: rgba(253, 142, 161, 0.14);
+            --cp-accent-fg: #1a1a1a;
+            --cp-success: #4ade80;
+            --cp-danger: #f87171;
+            --cp-warning: #fbbf24;
+            --cp-link: #4da6ff;
+            --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+            --cp-overlay: rgba(41, 41, 41, 0.88);
+            --cp-panel: rgba(41, 41, 41, 0.72);
+            --cp-panel-strong: rgba(41, 41, 41, 0.96);
+            --cp-sheen: rgba(255, 255, 255, 0.04);
+            --cp-highlight: rgba(253, 142, 161, 0.12);
+        }
+    </style>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="../../lib/marked.min.js"></script>
+    <script src="../../lib/purify.min.js"></script>
+</head>
+<body>
+    <main>
+        <header class="page-header">
+            <h1>Custom Agent UX</h1>
+            <a href="../../index.html">Full Companion</a> · <a href="./README.md">Source and setup guide</a>
+        </header>
+        <div class="workspace">
+            <section class="chat-pane" aria-labelledby="chatTitle">
+                <header class="chat-header">
+                    <h2 id="chatTitle">Chat</h2>
+                    <a href="#configuration">Configure Agent</a>
+                </header>
+                <p id="status" role="status" aria-live="polite">Loading example...</p>
+                <p id="error" role="alert" hidden></p>
+                <section id="history" class="panel history" aria-label="Conversation" tabindex="0"></section>
+                <form id="composer" class="panel">
+                    <label for="message">Message</label>
+                    <textarea id="message" rows="3" maxlength="2000" required disabled placeholder="Connect your Agent in the configuration panel, then send a real message."></textarea>
+                    <div class="controls">
+                        <span>Enter to send · Shift+Enter for a new line</span>
+                        <button id="send" type="submit" disabled>Send</button>
+                    </div>
+                </form>
+                <footer>Markdown Agent replies; plain-text user messages and progress. No generated demo replies, saved configuration, automatic media, cards, voice, or Router.
+                    <noscript>This sample requires JavaScript and an HTTP server.</noscript>
+                </footer>
+            </section>
+            <aside id="configuration" class="panel configuration-pane" aria-labelledby="title" tabindex="-1">
+            <h2 id="title">Agent configuration</h2>
+            <p>Connect your own Copilot Studio Agent. Every reply comes from your Agent, not local demo data.</p>
+            <nav id="examples" aria-label="Harness and transport examples"></nav>
+            <p id="support"></p>
+            <p id="behavior"></p>
+        <section class="connection-settings" aria-label="Connection settings">
+            <div class="controls">
+                <button id="reset" type="button">New conversation / disconnect</button>
+            </div>
+            <fieldset id="liveConfig">
+                <legend>Your Agent configuration (not saved)</legend>
+                <div id="dlFields">
+                    <label>Credential source
+                        <select id="credentialSource" aria-describedby="sourceHelp">
+                            <option value="tokenEndpoint">Agent token endpoint (recommended)</option>
+                            <option value="token">Conversation token</option>
+                            <option value="secret">Channel secret (local development only)</option>
+                        </select>
+                    </label>
+                    <p id="sourceHelp">DirectLine credentials authorize the channel, not the end user.
+                        They are different from an Entra tenant ID, app ID, client secret, or access token.</p>
+                    <label id="endpointField">Agent token endpoint URL
+                        <input id="tokenEndpoint" type="url" autocomplete="off" placeholder="https://..." aria-describedby="endpointHelp">
+                        <small id="endpointHelp">What: the Agent channel URL that returns a DirectLine conversation token.
+                            Get it: Copilot Studio > your Agent > Channels > Mobile app > Token Endpoint > Copy,
+                            or obtain the channel/token-broker URL from your Agent owner if that option is not exposed.
+                            Copy the whole URL including its query string; this is not the DirectLine tokens/generate URL.
+                            The page makes a GET request; the response must contain a token string and allow this origin through CORS.</small>
+                    </label>
+                    <label id="credentialField" hidden><span id="credentialLabel">DirectLine conversation token</span>
+                        <input id="credential" type="password" autocomplete="off" aria-describedby="credentialHelp">
+                        <small id="credentialHelp"></small>
+                    </label>
+                    <p>Tokens expire and belong to a conversation; use a fresh token or call the endpoint again for a new conversation.
+                        The current sample uses the global DirectLine endpoint.
+                        <a href="https://learn.microsoft.com/microsoft-copilot-studio/configure-web-security" target="_blank" rel="noopener noreferrer">Secrets and tokens</a> ·
+                        <a href="https://learn.microsoft.com/microsoft-copilot-studio/publication-connect-bot-to-custom-application" target="_blank" rel="noopener noreferrer">Where to copy the token endpoint</a>
+                    </p>
+                </div>
+                <div id="dteFields" class="config-grid">
+                    <label>App Client ID（应用 ID）
+                        <input id="appClientId" autocomplete="off" aria-describedby="clientHelp">
+                        <small id="clientHelp">Identifies the public SPA application used for sign-in.
+                            Microsoft Entra admin center > App registrations > your app > Overview > Application (client) ID.
+                            This is not a client secret, Agent ID, or Object ID.</small>
+                    </label>
+                    <label>Tenant ID（租户 ID）
+                        <input id="tenantId" autocomplete="off" aria-describedby="tenantHelp">
+                        <small id="tenantHelp">Identifies the Entra directory containing your app and Agent environment.
+                            In the same app's Overview, copy Directory (tenant) ID. Use the intended Agent's tenant, not your personal account ID.</small>
+                    </label>
+                    <label>Environment ID（环境 ID）
+                        <input id="environmentId" autocomplete="off" aria-describedby="environmentHelp">
+                        <small id="environmentHelp">Identifies the Power Platform environment hosting the Agent.
+                            Copilot Studio > your Agent > Settings > Advanced > Metadata > Environment ID;
+                            also available in Power Platform admin center > Environments > your environment > Details.
+                            Copy the ID, not the environment display name or URL.</small>
+                    </label>
+                    <label>Agent schema name（架构名称）
+                        <input id="schemaName" autocomplete="off" aria-describedby="schemaHelp">
+                        <small id="schemaHelp">The Agent's internal schema identifier, not its display name.
+                            Copilot Studio > your Agent > Settings > Advanced > Metadata > Schema name.
+                            Keep the publisher prefix and exact spelling; ask the owner for metadata if this UI differs.</small>
+                    </label>
+                </div>
+                <details id="dteSetup">
+                    <summary>DtE sign-in setup, permissions, and common errors（登录准备与排错）</summary>
+                    <ol>
+                        <li>Use a published Agent and a public SPA app registration in its tenant.
+                            Under Authentication > Add a platform > Single-page application, register this exact redirect URI:
+                            <code id="redirectUri"></code>. This connector uses the origin, not the current example path.
+                            Do not create or paste an Entra client secret into this browser page.</li>
+                        <li>In API permissions > Add a permission > APIs my organization uses, choose Power Platform API >
+                            Delegated permissions > CopilotStudio > <code>CopilotStudio.Copilots.Invoke</code>.
+                            Obtain consent according to your organization's policy. The connector requests
+                            <code>https://api.powerplatform.com/.default</code>.</li>
+                        <li>Sign in with a work account allowed to invoke this Agent in the target environment.
+                            App permission/consent alone does not grant environment or Agent access. Allow the Microsoft sign-in popup.
+                            MSAL may cache tokens in session storage.</li>
+                        <li>Redirect mismatch: register the exact origin above, including port; localhost and 127.0.0.1 are different origins.
+                            HTTP 401/403: check the signed-in account, consent and Agent access.
+                            HTTP 404: check Environment ID, Schema name, publication, and selected harness route.</li>
+                    </ol>
+                    <a href="https://learn.microsoft.com/microsoft-copilot-studio/publication-integrate-web-or-native-app-m365-agents-sdk" target="_blank" rel="noopener noreferrer">Official metadata and permission setup (Standard harness)</a>
+                    <p>GHCP uses this repository's experimental agenticruntime/3p integration; availability may differ by environment.
+                        These examples accept your configuration but do not prove tenant permissions or production API support.</p>
+                </details>
+                <button id="connect" type="button">Connect to my Agent</button>
+            </fieldset>
+        </section>
+            </aside>
+        </div>
+    </main>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

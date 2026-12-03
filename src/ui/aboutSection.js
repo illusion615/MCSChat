@@ -65,7 +65,7 @@ function populateModuleVersions() {
         { 
             id: 'aboutCoreModules', 
             name: 'Core', 
-            modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService']
+            modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService']
         },
         { 
             id: 'aboutUIModules', 
@@ -85,7 +85,7 @@ function populateModuleVersions() {
         { 
             id: 'aboutComponentsModules', 
             name: 'Components', 
-            modules: ['CitationPreviewPanel', 'AdaptiveCardModal', 'IconManager']
+            modules: ['AdaptiveCardModal', 'IconManager']
         },
         { 
             id: 'aboutUtilsModules', 
@@ -245,11 +245,11 @@ function generateVersionInfoText() {
     
     // Organize modules by category
     const categories = [
-        { name: 'Core Modules', modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'MessageQueue', 'MessageRendererAdapter', 'DirectLineService'] },
+        { name: 'Core Modules', modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService'] },
         { name: 'UI Modules', modules: ['MessageRenderer', 'EnhancedTypingIndicator'] },
         { name: 'AI & Speech Modules', modules: ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'] },
         { name: 'Services Modules', modules: ['SessionManager', 'AgentManager', 'UnifiedNotificationManager', 'KnowledgeHubService'] },
-        { name: 'Components Modules', modules: ['CitationPreviewPanel', 'AdaptiveCardModal', 'IconManager'] },
+        { name: 'Components Modules', modules: ['AdaptiveCardModal', 'IconManager'] },
         { name: 'Utils Modules', modules: ['LocalStorageProtection', 'LanguageDetector', 'StatusIndicator', 'MobileUtils', 'I18n'] }
     ];
     

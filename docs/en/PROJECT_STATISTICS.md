@@ -7,7 +7,7 @@
 ### Core Runtime & Reusable UX Modules (`src/` & `examples/agent-ux/`)
 - **AI Companion & Evaluation:** `src/ai/aiCompanion.js` (8,028 lines), `src/ai/autoQAEngine.js` (1,478 lines), `src/ai/companionSpeechController.js` (1,322 lines), `src/ai/modelRegistry.js` (640 lines)
 - **Workbench Orchestration:** `src/core/application.js` (5,149 lines), `src/core/homeController.js` (876 lines), `src/core/appearanceController.js` (627 lines), `src/main.js` (343 lines), `src/core/fileUploadController.js` (261 lines)
-- **Rich Message & Citation Rendering:** `src/ui/messageRenderer.js` (3,821 lines), `src/components/AdaptiveCardModal.js`, `src/components/citationPreview/CitationPreviewPanel.js`
+- **Rich Message & Citation Rendering:** `src/ui/messageRenderer.js` (3,821 lines), `src/components/AdaptiveCardModal.js`
 - **Transport & Stream Normalization:** `src/utils/streamingActivity.js` (859 lines), `src/components/directline/DirectLineService.js` (825 lines), `src/components/directline/DirectEngineConnector.js` (487 lines), `src/components/directline/StreamAssembler.js` (184 lines)
 - **Agent, Session & Speech Services:** `src/services/speechEngine.js` (1,663 lines), `src/managers/agentManager.js` (856 lines), `src/services/knowledgeHub.js` (793 lines), `src/managers/sessionManager.js` (735 lines)
 - **Lightweight Agent UX Reference (`examples/agent-ux/`):** `ConversationView.js` (242 lines), `app.js` (189 lines), `liveTransport.js` (119 lines), `profiles.js` (64 lines), plus `agent-ux.test.mjs` (437 lines)

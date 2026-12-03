@@ -110,6 +110,7 @@ export class LocalStorageProtection {
 
     /**
      * Scan localStorage for existing corruption and clean it up
+     * @returns {number} Number of corrupted entries removed
      */
     static scanAndCleanCorruption() {
         const corruptedKeys = [];
@@ -119,8 +120,20 @@ export class LocalStorageProtection {
                 const key = localStorage.key(i);
                 if (!key) continue;
 
-                const value = this.originalGetItem(key);
-                if (this.isCorruptedObjectString(value)) {
+                const value = this.originalGetItem ? this.originalGetItem(key) : localStorage.getItem(key);
+                let isCorrupted = this.isCorruptedObjectString(value) || value === 'undefined' || value === 'null';
+
+                if (!isCorrupted && (key.includes('aiCompanion') || key.includes('knowledge') || key.includes('speech'))) {
+                    if (value && (value.startsWith('{') || value.startsWith('['))) {
+                        try {
+                            JSON.parse(value);
+                        } catch {
+                            isCorrupted = true;
+                        }
+                    }
+                }
+
+                if (isCorrupted) {
                     corruptedKeys.push(key);
                 }
             }
@@ -142,8 +155,10 @@ export class LocalStorageProtection {
             } else {
                 console.log('[LocalStorageProtection] No corrupted entries found.');
             }
+            return corruptedKeys.length;
         } catch (error) {
             console.error('[LocalStorageProtection] Error during corruption scan:', error);
+            return 0;
         }
     }
 

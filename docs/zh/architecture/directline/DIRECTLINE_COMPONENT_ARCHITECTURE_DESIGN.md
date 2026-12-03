@@ -1,6 +1,6 @@
 # DirectLine 三组件架构设计文档
 
-> 📚 **文档导航**: [文档索引](../../../../ARCHITECTURE_DOCUMENTATION_INDEX.md) | [连接器设计](./DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md) | [时序图对比](../../../../src/components/directline/docs/DIRECTLINE_SEQUENCE_DIAGRAM_COMPARISON.md) | [测试页面](../../../../tests/directline/test-directline-refactored-architecture.html)
+> 📚 **文档导航**: [文档索引](../../../ARCHITECTURE_BLUEPRINT.md) | [连接器设计](./DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md) | [关注点分离分析](./DIRECTLINE_SEPARATION_OF_CONCERNS_ANALYSIS.md) | [测试工具指南](../../development/directline/DIRECTLINE_TEST_TOOLS_GUIDE.md)
 
 ## 📋 概述
 

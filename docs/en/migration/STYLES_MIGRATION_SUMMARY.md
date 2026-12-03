@@ -35,7 +35,7 @@
 
 #### 📚 Documentation Files (Multiple files updated)
 **English Documentation:**
-- `docs/performance/README.md`
+- `docs/en/performance/README.md`
 - `docs/en/performance/PERFORMANCE_OPTIMIZATION.md`
 - `docs/en/performance/CSS_MODULARIZATION_COMPLETE.md`
 - `docs/en/architecture/overview.md`

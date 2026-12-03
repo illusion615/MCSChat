@@ -94,7 +94,7 @@ test('Shared transport EventEmitter dispatches reasoning, toolCall, greeting, me
     assert.equal(messages[1].payload.isGreeting, false);
 });
 
-test('BaseLoggingManager provides single source of truth for both simple and advanced logging managers', async () => {
+test('BaseLoggingManager provides single source of truth for runtime LoggingManager', async () => {
     const store = new Map();
     globalThis.localStorage = {
         getItem: (k) => (store.has(k) ? store.get(k) : null),
@@ -108,7 +108,6 @@ test('BaseLoggingManager provides single source of truth for both simple and adv
     });
 
     const { BaseLoggingManager, default: SimpleLoggingManager } = await import('../src/services/simpleLoggingManager.js');
-    const { default: AdvancedLoggingManager } = await import('../src/services/loggingManager.js');
 
     const simpleLogger = new SimpleLoggingManager();
     assert.ok(simpleLogger instanceof BaseLoggingManager);
@@ -118,11 +117,10 @@ test('BaseLoggingManager provides single source of truth for both simple and adv
     assert.equal(simpleLogger.getLogs({ category: 'system' }).length, 1);
     simpleLogger.saveLogsToStorage();
 
-    const advancedLogger = new AdvancedLoggingManager();
-    assert.ok(advancedLogger instanceof BaseLoggingManager);
-    await advancedLogger.loadLogsFromStorage();
-    assert.ok(advancedLogger.logs.length >= 2);
-    advancedLogger.destroy();
+    const reloadedLogger = new SimpleLoggingManager();
+    assert.ok(reloadedLogger instanceof BaseLoggingManager);
+    reloadedLogger.loadLogsFromStorage();
+    assert.ok(reloadedLogger.logs.length >= 2);
 });
 
 test('AICompanion thinking container, panel expansion, SSE streaming, and speech cleaning converge on single helpers', () => {

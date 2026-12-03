@@ -17,7 +17,7 @@ Localhost Router (127.0.0.1:8090)
   |-- (既有) createApp / delegatedIdentity / conversationStore / d2eClient
         |
         v
-     scripts/routerSupervisor.js  退出码 75 -> 重启
+     gateway/scripts/routerSupervisor.js  退出码 75 -> 重启
 ```
 
 管理面与业务面共用同一进程但路由、认证、限流三者完全分离。控制台永远不接触 Power Platform token、client secret、MSAL 缓存与上游真实 conversationId。
@@ -116,7 +116,7 @@ class RouterLifecycle {
 
 ### 监督者
 
-`scripts/routerSupervisor.js`
+`gateway/scripts/routerSupervisor.js`
 
 - 以 `spawn(process.execPath, [...execArgv, serverEntry], { stdio: 'inherit' })` 拉起子进程
 - 子进程退出码 75 → 重启；其他退出码 → 监督者以同码退出
@@ -127,7 +127,7 @@ class RouterLifecycle {
 
 | 脚本 | 命令 |
 |------|------|
-| `start:local` | `node --env-file=.env.local scripts/routerSupervisor.js` |
+| `start:local` | `node --env-file=.env.local gateway/scripts/routerSupervisor.js` |
 | `start:local:once` | `node --env-file=.env.local src/server.js` |
 
 ## Admin API
@@ -211,7 +211,7 @@ express.json
 | `src/identity/delegatedIdentity.js` | 新增 `signOut()`；日志走 RouterLogger |
 | `src/d2e/d2eClient.js` | 注入可选 metrics sink 记上游耗时 |
 | `src/storage/conversationStore.js` | 新增 `list()` 供管理面查询 |
-| `scripts/generateSecrets.js` | 输出 4 个密钥，MSAL 密钥改 base64 |
+| `gateway/scripts/generateSecrets.js` | 输出 4 个密钥，MSAL 密钥改 base64 |
 | `package.json` | 新增 `start:local:once`，`start:local` 改走监督者 |
 
 ## 失败模型

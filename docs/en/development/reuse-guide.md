@@ -17,6 +17,7 @@ profile configuration. Their scrolling is independent on desktop.
 | Normalize activity payloads | [streamingActivity](../../../src/utils/streamingActivity.js) | Feed activities from your transport; choose what to display |
 | Assemble DirectLine streams | [StreamAssembler](../../../src/components/directline/StreamAssembler.js) | Consume its actions in your own renderer |
 | Render a small conversation | [ConversationView](../../../examples/agent-ux/ConversationView.js) | Supply normalized events and load local marked/DOMPurify; it owns safe Agent Markdown, bubbles, unboxed progress, and scrolling, not authentication |
+| Embed a standalone Web Component | [UnifiedChat](../../../src/components/chat/index.js) | Importing registers `<unified-chat>` with Shadow DOM styles, streaming safe Markdown bubbles, suggested actions, and `attachTransport` connector wiring without bundling auth |
 | Connect through DirectLine | [DirectLineService](../../../src/components/directline/DirectLineService.js) | Load the DirectLine SDK, supply development credentials, and wire your UI |
 | Connect through browser D2E | [DirectEngineConnector](../../../src/components/directline/DirectEngineConnector.js) | Load MSAL, configure Entra/Agent access, and wire your UI |
 | Study the complete UX | [application](../../../src/core/application.js) and [messageRenderer](../../../src/ui/messageRenderer.js) | Treat these as showcase composition, not isolated reusable components |
@@ -61,13 +62,10 @@ main Agent form currently does not expose that option.
 ## Entries not recommended as a starter
 
 - [The full application](../../../src/core/application.js) coordinates multi-agent sessions and shell panels while lazy-loading AI Companion and Knowledge Hub on demand; start from the standalone transport modules above if you only need minimal connectivity.
-- [The primary renderer](../../../src/ui/messageRenderer.js) owns streaming Markdown, LaTeX, Adaptive Cards, and side-browser citations for the showcase rather than acting as a zero-dependency SDK; use `ConversationView` for a minimal conversation UI.
-- [The chat component entry](../../../src/components/chat/index.js) is incomplete:
-  its `UnifiedChat` dependency imports a missing `ui/MessageRenderer.js`. Do not
-  recommend or copy it as a working drop-in component.
+- [The primary renderer](../../../src/ui/messageRenderer.js) owns streaming Markdown, LaTeX, Adaptive Cards, and side-browser citations for the showcase rather than acting as a zero-dependency SDK; use `ConversationView` for a minimal conversation UI or [`src/components/chat/index.js`](../../../src/components/chat/index.js) for a drop-in `<unified-chat>` custom element.
 - [Streaming diagnostics](../../../examples/) include logs, benchmarks, and
   environment-specific configuration. They are useful references, not minimal templates.
-- [Figma mockups](<../../../src/components/chat/figma mockup/>) are design artifacts,
+- [Archived Figma mockups](../../design-archive/figma-mockup/) are static design references stored outside `src/`,
   not the browser application's runtime or a requirement to adopt React/Vite.
 
 The [lightweight examples](../../../examples/agent-ux/README.md) run independently

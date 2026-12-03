@@ -35,12 +35,14 @@
 - **`renderCompleteMessage(activity)`**：按序入队渲染完整智能体或用户消息，统一完成公式占位保护、Markdown 解析、安全清洗、自适应卡片挂载、内联引用高亮及响应耗时徽标展示。
 - **`handleStreamingMessageDirect(entry)` / `finalizeStreamingMessage(activity)`**：消费连接器发出的累计流式分块并复用同一气泡节点，终态到达时原位补齐附件、建议操作与首字延迟统计，杜绝流式转终态重复生成气泡。
 - **`renderCompanionMessage(sender, content, options)`**：供伴侣分析、知识基准对比与自动质检报告直接调用的标准渲染入口，自动注入伴侣身份标识与来源徽标，无需额外维护独立聊天渲染管线。
+- **独立自定义聊天组件（`src/components/chat/index.js`）**：面向外部页面嵌入场景注册 `<unified-chat>` Web Component（`UnifiedChat` + `ui/MessageRenderer.js` + `styles/component.css`）。内部复用与轻量会话视图一致的 `markdownSnapshot` 未闭合代码块快照规则、安全协议白名单（流式阶段禁用未完成链接、终态外链强制追加 `rel="noopener noreferrer"`）、`marked` + `DOMPurify` 清洗管线及零依赖实体转义回退；对外提供 `beginAssistantStream` 流式控制器、`attachTransport(connector)` 归一化事件绑定以及 `user:send`、`ui:suggestionClicked`、`ui:copy`、`ui:speak`、`ui:search` 穿透 Shadow DOM 的标准自定义事件。
 
 ### 3. 伴侣分析、语音控制与基础工具底座（`src/ai/`、`src/services/`、`src/utils/`）
 
 - **`AICompanion`（`src/ai/aiCompanion.js`）**：构造函数仅同步基础配置与实时事件监听，不在模块导入阶段抢跑语音引擎初始化；显式调用 `initialize()` 时通过幂等守卫执行一次面板与语音就绪流程。内部通过 `_ensureMainChatThinkingContainer()` 单一入口挂载主画布思考气泡、通过 `_applyPanelExpandedState()` 统一同步双栏展开态与无障碍属性、通过 `_consumeSSEChatStream()` 与 `_streamEvaluationPrompt()` 收敛多厂商流式响应消费与基准评测管线。`formatThinkingContentForHTML()`、`finalizeThinkingInMainChat()`、`generateCalculationHTML()` 与 `generateContextHTML()` 统一复用 `Utils.escapeHtml` 转义模型与对话原文，防止尖括号代码或脚本标签破坏气泡与评分弹窗结构。
 - **`CompanionSpeechController`（`src/ai/companionSpeechController.js`）与 `Utils` 纯函数底座（`src/utils/helpers.js`）**：控制器承接语音服务商切换、多语种识别配置、麦克风录音状态反馈及消息朗读进度控制；`Utils.cleanTextForSpeech(text, { stripHtmlTags })` 作为唯一权威纯函数供 `SpeechEngine`、`MessageRenderer` 与 `CompanionSpeechController` 复用，`Utils.escapeHtml(unsafe)` 作为唯一实体转义纯函数供 `AICompanion`、`AutoQAEngine`、`ModelRegistry`、`PromptManager` 与 `Application` 共享，清退各子模块私有 `_escapeHtml` 副本。
-- **`BaseLoggingManager`（`src/services/simpleLoggingManager.js`）**：统一承载日志级别与分类归一化、环形缓冲区截断、浏览器本地存储读写、错误序列化与控制台分级输出；`simpleLoggingManager.js` 与 `loggingManager.js` 均继承该底座，避免两套日志管理器行为漂移。
+- **`BaseLoggingManager` 与 `LoggingManager`（`src/services/simpleLoggingManager.js`）**：作为工作台唯一运行态日志管理器，统一承载日志级别与分类归一化、环形缓冲区截断、浏览器本地存储读写、错误序列化、状态自检与日志导出，已清退零引用的平行高级日志脚本与空壳日志视图。
+- **`LocalStorageProtection`（`src/utils/localStorageProtection.js`）**：作为应用启动期唯一本地存储防损坏守卫，在 `src/main.js` 初始化阶段一次性清扫 `[object Object]`、`undefined` 及伴侣/知识库/语音命名空间下的损坏键值，拦截运行期非法字符串写入，并与按需读取端的 `Utils.safeParseLocalStorage` 协同消除多套重复存储校验脚本。
 - **`ModelRegistry` 与 `AutoQAEngine`**：分别管理多厂商评测模型的增删改查、词元计量，以及多性格多维度自动质检轮次状态机。
 
 ### 4. 双通道浏览器连接器与分层共享原语（`src/components/directline/` · `gateway/src/shared/` · `src/components/svg-icon-manager/`）
@@ -69,7 +71,8 @@
 | 验证层级 | 测试入口与目标模块 | 覆盖契约不变量 |
 |---|---|---|
 | 编排与解耦门禁 | `node --test src/core/workbenchOrchestrator.test.mjs` | 校验主控制器子域拆分完整性、首屏无伴侣与知识库静态导入、历史冗余渲染器清退及伴侣构造阶段无重复语音初始化。 |
-| 跨模块单真源去重单测 | `node --test tests/deduplicationConvergence.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、实体转义单真源（含思考流与评分详情弹窗防注入）、双日志底座继承一致性及伴侣单入口收敛。 |
+| 独立自定义聊天组件单测 | `node --test src/components/chat/ui/UnifiedChat.test.mjs` | 校验 `<unified-chat>` 模块入口无断裂导入、流式与终态安全 Markdown 清洗、建议按钮与复制朗读交互事件，以及传输连接器流式归并契约。 |
+| 跨模块单真源去重与工作区净室单测 | `node --test tests/deduplicationConvergence.test.mjs tests/workspaceDeadCodeHygiene.test.mjs` | 校验共享连接器事件派发、朗读文本清洗纯函数、实体转义单真源、单一运行态日志与本地存储防损坏守卫，并断言 `src/` 目录零空壳文件、零废弃平行队列且非运行态设计稿已归档至 `docs/design-archive/figma-mockup/`。 |
 | 异常可观测与容错单测 | `node --test tests/silentErrorsResilience.test.mjs` | 校验伴侣 Ollama 评估流跨分块拼装与流错误上抛、引用括号预过滤、主页损坏存储清理及网页提取诊断记录。 |
 | 流式归并与连接器单测 | `node --test examples/agent-ux/agent-ux.test.mjs` | 覆盖四象限连接档案校验、乱序分片丢弃、终态分叉保护、空终态撤回、令牌绑定身份回显过滤及多段流式回复。 |
 | 本机网关与分层安全回归 | `node --test gateway/test/*.test.js` | 验证加密令牌信封、会话级并发互斥锁、上游事件流归约器、管理控制台排空生命周期、公共基础层零反向导入契约，以及本地开发静态服务路径防穿越、回环同源白名单与外发私网拦截边界。 |

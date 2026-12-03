@@ -21,7 +21,7 @@
 - 边界约束与后续扩展点
 
 **目标文件：** `docs/en/architecture/directline-service.md`
-**中文版：** `docs/zh/architecture/directline-service.md`
+**中文参考：** `docs/zh/architecture/README.md`
 
 ### A2: Conversation-Aware Thinking 功能文档
 
