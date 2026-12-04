@@ -405,11 +405,21 @@ test('Responsive shell layout eliminates narrow-screen Home left gap, aligns 769
     assert.ok(desktopCss.includes('@media (min-width: 769px) and (max-width: 900px)'), 'desktop.css must scope narrow-desktop layout to 769px~900px');
     assert.ok(desktopCss.includes('@media (min-width: 769px)'), 'desktop.css must scope .leftPanelCollapsed #leftPanel { display: none } to desktop so mobile drawer works');
 
-    // 4. Mobile CSS has no contradictory #container { margin-top: 0px; height: 100vh } override hiding chat header behind #mobileHeader
+    // 4. Mobile CSS has no contradictory #container { margin-top: 0px; height: 100vh } override hiding chat header behind #mobileHeader,
+    //    and explicitly clears desktop backdrop-filter on #container so fixed descendants (#mobileHeader, #leftPanel, #mobileOverlay) stay anchored to viewport
     assert.ok(!/margin-top:\s*0px;/.test(mobileCss), 'mobile.css must not reset #container margin-top to 0px below fixed #mobileHeader');
+    const mobileContainerBlock = mobileCss.match(/@media\s+screen\s+and\s*\(max-width:\s*768px\)\s*\{[\s\S]*?#container\s*\{([\s\S]*?)\}/);
+    assert.ok(mobileContainerBlock, 'mobile.css must define #container rule under @media screen and (max-width: 768px)');
+    assert.match(mobileContainerBlock[1], /-webkit-backdrop-filter:\s*none;/, 'mobile.css #container must reset -webkit-backdrop-filter: none');
+    assert.match(mobileContainerBlock[1], /(?:^|[^-])backdrop-filter:\s*none;/m, 'mobile.css #container must reset backdrop-filter: none');
     assert.ok(navCss.includes('.mobile-overlay'), 'navigation.css must style .mobile-overlay backdrop');
     assert.ok(panelsCss.includes('z-index: var(--z-appearance-panel, 10020);'), 'panels.css must elevate .appearance-side-panel above Home');
     assert.ok(modalsCss.includes('z-index: var(--z-modal, 10030);'), 'modals.css must elevate .modal above Home & Appearance panel');
+    const themeOptionsBlocks = [...modalsCss.matchAll(/\.theme-options\s*\{([\s\S]*?)\}/g)];
+    assert.ok(themeOptionsBlocks.length >= 1, 'modals.css must define .theme-options');
+    for (const [, blockBody] of themeOptionsBlocks) {
+        assert.ok(!/max-height\s*:/.test(blockBody), '.theme-options must not impose nested max-height clipping inside scrollable appearance panel');
+    }
 
     // 5. HTML exposes complete data-nav-action triggers on Home narrow nav, mobile header, and desktop sideCommandBar
     for (const action of ['appearance', 'documentation', 'knowledgeHub', 'settings']) {

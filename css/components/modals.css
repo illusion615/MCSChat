@@ -1818,8 +1818,6 @@ select:hover {
     border-radius: 8px;
     border: 1px solid rgba(0, 0, 0, 0.06);
     margin-bottom: 16px;
-    max-height: 280px;
-    overflow-y: auto;
 }
 
 .theme-preview-card {
@@ -1850,8 +1848,6 @@ select:hover {
     grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
     gap: 12px;
     margin-bottom: 12px;
-    max-height: 200px;
-    overflow-y: auto;
 }
 
 .theme-option {
@@ -2080,7 +2076,6 @@ select:hover {
     .theme-options {
         grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
         gap: 8px;
-        max-height: 150px;
     }
 
     .font-size-control {

@@ -208,7 +208,8 @@
         display: none;
     }
 
-    /* Adjust main container for mobile - single authoritative offset below fixed #mobileHeader */
+    /* Adjust main container for mobile - single authoritative offset below fixed #mobileHeader.
+       Reset desktop backdrop-filter so #container does not hijack the containing block of fixed descendants (#mobileHeader, #leftPanel, #mobileOverlay, #llmAnalysisPanel). */
     #container {
         margin: var(--mobile-header-height, 60px) 0 0 0;
         padding: 0;
@@ -226,6 +227,8 @@
         flex-direction: row;
         overflow: hidden;
         background: white;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
     /* Transform left panel to mobile sidebar drawer */
