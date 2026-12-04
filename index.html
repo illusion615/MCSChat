@@ -256,6 +256,7 @@
                     <select id="agentEditType" class="form-select">
                         <option value="copilot" data-i18n="agentEdit.typeCopilot">Copilot Studio Agent (Direct Line)</option>
                         <option value="directengine" data-i18n="agentEdit.typeDirectEngine">Copilot Studio Agent (Direct-to-Engine)</option>
+                        <option value="localrouter" data-i18n="agentEdit.typeLocalRouter">Local D2E Router Gateway</option>
                         <option value="website" data-i18n="agentEdit.typeWebsite">Website</option>
                     </select>
                 </div>
@@ -268,6 +269,14 @@
                     <input type="password" id="agentEditSecret" placeholder="Enter DirectLine secret" required />
                 </div>
                 <div id="agentEditD2EGroup" style="display: none;">
+                    <div class="form-group">
+                        <label for="agentEditD2ERuntimeMode" data-i18n="agentEdit.runtimeMode">Agent Runtime Mode:</label>
+                        <select id="agentEditD2ERuntimeMode" class="form-select">
+                            <option value="classic" data-i18n="agentEdit.runtimeModeClassic">Classic Agent (dataverse-backed)</option>
+                            <option value="new" data-i18n="agentEdit.runtimeModeNew">New Copilot Agent (/agenticruntime/3p)</option>
+                        </select>
+                        <small class="help-text" data-i18n="agentEdit.runtimeModeHelp">Select New Copilot Agent to stream structured reasoning thoughts and tool call stages.</small>
+                    </div>
                     <div class="form-group">
                         <label for="agentEditAppClientId">App Client ID:</label>
                         <input type="text" id="agentEditAppClientId" placeholder="Entra app (client) ID" autocomplete="off" />
@@ -284,7 +293,23 @@
                     <div class="form-group">
                         <label for="agentEditSchemaName">Schema Name:</label>
                         <input type="text" id="agentEditSchemaName" placeholder="Agent schema name (Settings → Advanced → Metadata)" autocomplete="off" />
-                        <small class="help-text">Direct-to-Engine streams token-by-token. Requires an anonymous agent and interactive sign-in.</small>
+                        <small class="help-text">Direct-to-Engine streams token-by-token via Entra interactive SSO.</small>
+                    </div>
+                </div>
+                <div id="agentEditRouterGroup" style="display: none;">
+                    <div class="form-group">
+                        <label for="agentEditRouterBaseUrl" data-i18n="agentEdit.routerBaseUrl">Router Base URL:</label>
+                        <input type="url" id="agentEditRouterBaseUrl" placeholder="http://127.0.0.1:8090" value="http://127.0.0.1:8090" autocomplete="off" />
+                        <small class="help-text" data-i18n="agentEdit.routerBaseUrlHelp">Loopback address of the local D2E Router (default: http://127.0.0.1:8090).</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="agentEditRouterApiKey" data-i18n="agentEdit.routerApiKey">Router API Key:</label>
+                        <input type="password" id="agentEditRouterApiKey" placeholder="LOCAL_PROTOTYPE_API_KEY" autocomplete="off" />
+                        <small class="help-text" data-i18n="agentEdit.routerApiKeyHelp">LOCAL_PROTOTYPE_API_KEY from gateway/.env.local (optional when running on the same loopback origin).</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="agentEditRouterAgentId" data-i18n="agentEdit.routerAgentId">Router Agent ID:</label>
+                        <input type="text" id="agentEditRouterAgentId" placeholder="knowledge-new" value="knowledge-new" autocomplete="off" />
                     </div>
                 </div>
                 <div class="form-group" id="agentEditUrlGroup" style="display: none;">
@@ -389,7 +414,16 @@
                         <h3 id="agentConversationTitle" data-i18n="chat.title">Agent Conversation</h3>
                     </div>
                     <div>
-                    <div class="panel-controls">
+                    <div class="panel-controls panel-controls-right">
+                        <span id="agentIdentityBadge" class="agent-identity-badge" style="display: none;" title="">
+                            <span id="agentIdentityAvatar" class="agent-identity-avatar">?</span>
+                            <span id="agentIdentityName" class="agent-identity-name"></span>
+                        </span>
+                        <button type="button" id="sessionCreditBadgeBtn" class="session-credit-badge" aria-haspopup="dialog" title="Click to inspect session Credit breakdown">
+                            <span id="sessionCreditBadgeLabel" class="session-credit-label" data-i18n="credit.sessionLabel">⚡ Session</span>
+                            <span id="sessionCreditBadgeValue" class="session-credit-value">~0.0 Cr</span>
+                            <span id="sessionCreditBadgeTurns" class="session-credit-turns">0 turns</span>
+                        </button>
                         <span id="agentStatus" class="status-indicator" data-tooltip="Agent: Disconnected"></span>
                         <span id="agentName" class="agent-name"></span>
                         <button id="togglerightpanelbtn" class="icon-button" title="Toggle Right Panel"

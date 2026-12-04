@@ -1677,3 +1677,212 @@
     max-width: 100%;
     word-break: break-word;
 }
+
+/* ── Collapsible Turn Reasoning & Tool Progress Panel (TurnWorkPanel) ── */
+
+.turn-work-container {
+    margin: 4px 0 2px 44px;
+}
+
+.hideMessageIcons .turn-work-container {
+    margin-left: 0;
+}
+
+.turn-work-panel {
+    max-width: var(--msg-max-width, 90%);
+    color: var(--color-text-secondary, #4b5563);
+    font-size: var(--font-size-sm, 13px);
+    background: rgba(248, 250, 252, 0.92);
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: var(--radius-lg, 12px);
+    padding: 8px 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.turn-work-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--color-text-primary, #1f2937);
+    user-select: none;
+}
+
+.turn-work-summary::-webkit-details-marker {
+    display: none;
+}
+
+.turn-work-indicator {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.turn-work-panel:not(.done) .turn-work-indicator {
+    border: 2px solid var(--color-primary, #0078d4);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: turnWorkSpin 0.75s linear infinite;
+}
+
+.turn-work-panel.done .turn-work-indicator {
+    color: var(--color-success, #16a34a);
+}
+
+.turn-work-panel.done.failed .turn-work-indicator {
+    color: var(--color-danger, #d13438);
+}
+
+.turn-work-chevron {
+    color: var(--color-neutral, #8a8886);
+    transition: transform 0.16s ease;
+    display: inline-block;
+}
+
+.turn-work-panel[open] .turn-work-chevron {
+    transform: rotate(90deg);
+}
+
+.turn-work-body {
+    margin: 8px 0 2px 22px;
+    padding-left: 12px;
+    border-left: 2px solid var(--color-border, #e2e8f0);
+    display: grid;
+    gap: 8px;
+}
+
+.turn-work-reasoning[hidden],
+.turn-work-stages[hidden] {
+    display: none;
+}
+
+.turn-work-label {
+    color: var(--color-text-secondary, #6b7280);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 3px;
+}
+
+.turn-work-reasoning-text {
+    margin: 0;
+    color: var(--color-text-primary, #374151);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.turn-work-stages {
+    display: grid;
+    gap: 5px;
+}
+
+.turn-work-stage {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-text-secondary, #6b7280);
+    font-size: 0.8125rem;
+}
+
+.turn-work-stage-mark {
+    width: 14px;
+    height: 14px;
+    text-align: center;
+    flex: 0 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.turn-work-stage.active .turn-work-stage-mark {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-primary, #0078d4);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: turnWorkSpin 0.75s linear infinite;
+}
+
+.turn-work-stage.done .turn-work-stage-mark {
+    color: var(--color-success, #16a34a);
+    font-weight: 700;
+}
+
+.turn-work-stage.failed .turn-work-stage-mark {
+    color: var(--color-danger, #d13438);
+    font-weight: 700;
+}
+
+@keyframes turnWorkSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* ── Per-Turn Credit Estimation Pill in Message Metadata ── */
+
+.message-metadata {
+    flex-wrap: wrap;
+}
+
+.metadata-credit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #0f6cbd;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.metadata-credit-badge:hover,
+.metadata-credit-badge:focus-visible {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+    outline: none;
+}
+
+.metadata-credit-badge:focus-visible {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+}
+
+.metadata-credit-badge .credit-est-label {
+    color: #3b82f6;
+    font-weight: 500;
+}
+
+.metadata-credit-badge .credit-est-bound {
+    color: #475569;
+    font-weight: 500;
+}
+
+.metadata-credit-badge .credit-est-info {
+    font-size: 10px;
+    opacity: 0.78;
+}
+
+@media (max-width: 768px) {
+    .turn-work-container {
+        margin-left: 0;
+    }
+
+    .turn-work-panel {
+        max-width: 100%;
+    }
+}

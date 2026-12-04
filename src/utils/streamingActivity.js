@@ -24,23 +24,21 @@
  */
 export function getStreamInfo(activity) {
     const cd = (activity && activity.channelData) || {};
-    if (cd.streamType !== undefined || cd.streamId !== undefined || cd.streamSequence !== undefined) {
-        return {
-            streamType: cd.streamType,
-            streamId: cd.streamId,
-            streamSequence: cd.streamSequence,
-            chunkType: cd.chunkType,
-        };
-    }
     const e = Array.isArray(activity && activity.entities)
         ? activity.entities.find(x => x && x.type === 'streaminfo')
         : null;
-    if (e) {
+    if (
+        cd.streamType !== undefined
+        || cd.streamId !== undefined
+        || cd.streamSequence !== undefined
+        || cd.chunkType !== undefined
+        || e
+    ) {
         return {
-            streamType: e.streamType,
-            streamId: e.streamId,
-            streamSequence: e.streamSequence,
-            chunkType: e.chunkType,
+            streamType: cd.streamType !== undefined ? cd.streamType : (e ? e.streamType : undefined),
+            streamId: cd.streamId !== undefined ? cd.streamId : (e ? e.streamId : undefined),
+            streamSequence: cd.streamSequence !== undefined ? cd.streamSequence : (e ? e.streamSequence : undefined),
+            chunkType: cd.chunkType !== undefined ? cd.chunkType : (e ? e.chunkType : undefined),
         };
     }
     return { streamType: undefined, streamId: undefined, streamSequence: undefined, chunkType: undefined };
@@ -232,6 +230,11 @@ export function estimateTurnCredits(input = {}) {
     let loops = 0;
     let inThinkingBlock = false;
     let sawHarnessSignal = Boolean(input.isHarness);
+    let sawExplicitTrace = false;
+    let sawGenerativeStream = false;
+    let informativeStepCount = 0;
+    const informativeStages = new Set();
+    let streamingChunkCount = 0;
     let hasAiActivity = false;
     let hooksFlows = 0;
     let genAnswers = 0;
@@ -250,11 +253,14 @@ export function estimateTurnCredits(input = {}) {
         const name = String(act.name || '');
         const vtype = String(act.valueType || '');
         const val = act.value && typeof act.value === 'object' ? act.value : null;
+        const s = getStreamInfo(act);
+        const actText = typeof act.text === 'string' ? act.text.trim() : '';
 
         // 1. Live D2E `/3p` entities: thought & toolCall
         const thoughts = getThoughtTexts(act);
         if (thoughts.length > 0) {
             sawHarnessSignal = true;
+            sawExplicitTrace = true;
             hasAiActivity = true;
             if (!inThinkingBlock) {
                 loops += 1;
@@ -264,6 +270,7 @@ export function estimateTurnCredits(input = {}) {
         const entityTools = getToolCallEvents(act);
         if (entityTools.length > 0) {
             sawHarnessSignal = true;
+            sawExplicitTrace = true;
             hasAiActivity = true;
             inThinkingBlock = false;
             for (const tc of entityTools) {
@@ -283,9 +290,28 @@ export function estimateTurnCredits(input = {}) {
             }
         }
 
-        // 2. Copilot Harness & Standard Harness trace/event activities
+        // 2. Livestreaming progress (`informative`) and chunk (`streaming`/`final`) signals
+        // Classic D2E (`dataverse-backed`) emits `type="typing"` with `streamType="informative"`
+        // (which drives the UI's `Worked for Xs` panel) and `streamType="streaming"` chunks,
+        // while the terminal `message` may omit `streamType="final"`.
+        if (s.streamType === 'informative') {
+            sawGenerativeStream = true;
+            informativeStepCount += 1;
+            if (actText) informativeStages.add(actText.toLowerCase());
+        } else if (
+            s.streamType === 'streaming'
+            || (s.streamType !== 'final' && (s.streamSequence !== undefined || (type === 'typing' && actText.length > 0)))
+        ) {
+            sawGenerativeStream = true;
+            streamingChunkCount += 1;
+        } else if (s.streamType === 'final') {
+            sawGenerativeStream = true;
+        }
+
+        // 3. Copilot Harness & Standard Harness trace/event activities
         if (type === 'event' && name === 'ThinkingTrace') {
             sawHarnessSignal = true;
+            sawExplicitTrace = true;
             hasAiActivity = true;
             if (!inThinkingBlock) {
                 loops += 1;
@@ -296,6 +322,7 @@ export function estimateTurnCredits(input = {}) {
             }
         } else if (type === 'event' && name === 'ToolCallTrace:Started') {
             sawHarnessSignal = true;
+            sawExplicitTrace = true;
             hasAiActivity = true;
             inThinkingBlock = false;
             if (val && val.toolCallId) seenToolIds.add(`id:${val.toolCallId}`);
@@ -304,6 +331,7 @@ export function estimateTurnCredits(input = {}) {
             }
         } else if (type === 'event' && (name === 'ToolCallTrace:Completed' || name === 'ToolCallTrace')) {
             sawHarnessSignal = true;
+            sawExplicitTrace = true;
             hasAiActivity = true;
             inThinkingBlock = false;
             if (val && val.toolCallId) seenToolIds.add(`id:${val.toolCallId}`);
@@ -313,17 +341,20 @@ export function estimateTurnCredits(input = {}) {
             }
         } else if (type === 'event' && name === 'HookCallTrace:Completed') {
             sawHarnessSignal = true;
+            sawExplicitTrace = true;
             hooksFlows += 1;
             if (val && val.output !== undefined) {
                 tokToolOut += estimateBilingualTokens(JSON.stringify(val.output));
             }
-        } else if (vtype === 'DynamicPlanStepTriggered') {
+        } else if (vtype === 'DynamicPlanStepTriggered' || name === 'DynamicPlanStepTriggered') {
+            sawExplicitTrace = true;
             hasAiActivity = true;
             inThinkingBlock = false;
             const taskId = String((val && val.taskDialogId) || name || '');
             if (/workflow|flow/i.test(taskId)) hooksFlows += 1;
             else anonymousToolCount += 1;
-        } else if (vtype === 'KnowledgeTraceData') {
+        } else if (vtype === 'KnowledgeTraceData' || name === 'KnowledgeTraceData') {
+            sawExplicitTrace = true;
             hasAiActivity = true;
             inThinkingBlock = false;
             const rawStr = JSON.stringify(val || {}).toLowerCase();
@@ -332,14 +363,16 @@ export function estimateTurnCredits(input = {}) {
             } else {
                 genAnswers += 1;
             }
-        } else if (type === 'message' && act.text) {
+        } else if (type === 'message' && actText.length > 0) {
             inThinkingBlock = false;
-            // Classic / Standard streaming informative steps with no explicit trace indicate generative answer
-            const s = getStreamInfo(act);
-            if (!sawHarnessSignal && (s.streamType === 'streaming' || s.streamType === 'final') && !hasAiActivity) {
-                genAnswers = Math.max(genAnswers, 1);
-            }
         }
+    }
+
+    // In Standard/Classic mode, any `informative` progress stage or `streaming` chunk
+    // indicates generative orchestration/knowledge synthesis rather than a 1.0 Cr static Classic reply.
+    if (!sawHarnessSignal && sawGenerativeStream && genAnswers === 0 && graphGroundings === 0) {
+        genAnswers = 1;
+        hasAiActivity = true;
     }
 
     const tools = seenToolIds.size + anonymousToolCount;
@@ -499,13 +532,19 @@ export function estimateTurnCredits(input = {}) {
     const rangeLow = Math.max(0.1, Math.round(estimatedCredits * (1 - band) * 100) / 100);
     const rangeHigh = Math.round(estimatedCredits * (1 + band) * 100) / 100;
     const visibleTokens = Math.round(tokInNew + tokOut);
+    const informativeSteps = informativeStages.size || informativeStepCount;
+    const streamingChunks = streamingChunkCount;
+    const traceStripped = !hasHarness && !sawExplicitTrace && (sawGenerativeStream || Boolean(answerText.trim()));
 
-    const breakdownText =
-        `本轮近实时 Credit 预估 (${mode}): ~${estimatedCredits.toFixed(1)} Cr `
-        + `(参考区间 ${rangeLow.toFixed(1)}–${rangeHigh.toFixed(1)} Cr) · `
-        + `${loops} loops · ${tools} tools · ${visibleTokens} vis tokens`
-        + (hooksFlows > 0 ? ` · ${hooksFlows} flows/hooks` : '')
-        + ` · 点击查看公式与占比详情`;
+    const breakdownText = traceStripped
+        ? `本轮近实时 Credit 预估 (${mode} · 客户端可观测下界): ≥ ~${estimatedCredits.toFixed(1)} Cr `
+            + `(Classic D2E 实时流仅透出 ${informativeSteps} 个进度帧 / ${streamingChunks} 个流式分片，未透出后端 Action/Flow/Graph Trace；若含工具/检索/Flow 实际账单通常约 7–20+ Cr) · `
+            + `${visibleTokens} vis tokens · 点击查看详情`
+        : `本轮近实时 Credit 预估 (${mode}): ~${estimatedCredits.toFixed(1)} Cr `
+            + `(参考区间 ${rangeLow.toFixed(1)}–${rangeHigh.toFixed(1)} Cr) · `
+            + `${loops} loops · ${tools} tools · ${visibleTokens} vis tokens`
+            + (hooksFlows > 0 ? ` · ${hooksFlows} flows/hooks` : '')
+            + ` · 点击查看公式与占比详情`;
 
     return {
         mode,
@@ -517,6 +556,11 @@ export function estimateTurnCredits(input = {}) {
         isWarm,
         bandPct: Math.round(band * 100),
         floorApplied,
+        traceStripped,
+        sawExplicitTrace,
+        sawGenerativeStream,
+        informativeSteps,
+        streamingChunks,
         loops,
         tools,
         hooksFlows,
@@ -591,18 +635,32 @@ export function buildCreditExplanationMarkdown(est) {
             `- **输出侧 $T_{\\text{out}} = ${t.out}$ tok**：推理思维链 \`${t.thinking}\` + 工具入参 \`${t.toolIn}\` + 最终回答 \`${t.answer}\``,
         ].join('\n')
         : [
-            '### 观测到的流式信号',
+            '### 观测到的流式信号与协议边界（为什么低于 ~15–20 Cr？）',
             '',
-            `- 当前未检测到 Copilot Harness 推理事件（\`ThinkingTrace\` / \`thought\`），自动采用 **Standard Harness 费率卡 (M1)**。`,
-            `- 可见文本约 \`${est.visibleTokens}\` tokens（输入 \`${t.inNew}\` / 输出 \`${t.out}\`），作为参考信息不叠加 Token 计费。`,
+            `- **当前计费模式**：未检测到 Copilot Harness 推理事件（\`ThinkingTrace\` / \`thought\`），自动采用 **Standard Harness 费率卡 (\`M1-Standard\`)**。`,
+            `- **本轮实时 SSE 可见帧**：进度阶段帧 \`streamType="informative"\` **\`${est.informativeSteps || 0}\` 个**（驱动页面 \`✓ Worked for Xs\`）、流式分片 \`streamType="streaming"\` **\`${est.streamingChunks || 0}\` 帧**、服务端编排 Trace 事件 **\`${est.sawExplicitTrace ? '已捕获' : '0 帧（Classic D2E 未透出）'}\`**。`,
+            `- **可见文本折算**：约 \`${est.visibleTokens}\` tokens（输入 \`${t.inNew}\` / 输出 \`${t.out}\`），在 \`M1-Standard\` 中作为参考信息，不重复叠加 Token 计费。`,
+            ...(est.traceStripped
+                ? [
+                    '',
+                    '> **⚠️ 客户端可观测下界说明（Classic D2E vs. New Copilot / Dataverse `~15–20 Cr`）**：',
+                    '> 1. **为何不再是 `1.00 Cr`**：本轮包含 `informative` 工作进度帧或 `streaming` 流式回答分片，已识别为 **生成式回答（`2.00 Cr`）**，不再误判为静态经典应答（`1.00 Cr`）。',
+                    '> 2. **为何仍低于 `~15–20 Cr`（协议裁剪边界）**：Classic Agent 走 `/copilotstudio/dataverse-backed/...` 实时 SSE 时，**服务端不向客户端透出 `DynamicPlanStepTriggered`（工具动作 `5.00 Cr/次`、Agent Flow `0.13 Cr/步`）与 `KnowledgeTraceData`（Tenant Graph 接地 `10.00 Cr/次`）等内部编排 Trace**。因此前端只能给出**可观测下界 `≥ ~2.00 Cr`**；若后台在十余秒 `Worked` 期间实际执行了 Agent Flow + 知识库/Graph 检索，Dataverse `conversationtranscript` 事后落盘或 PPAC 账单通常为 $2 + 5 + 10 + 0.13\\times N \\approx 17\\text{–}20\\text{ Cr}$。',
+                    '> 3. **对比 New Copilot (`/3p`, `M2-Harness`)**：New Copilot 走 `/agenticruntime/3p` 协议，在实时 SSE 中直接下发 `thought`（`3.00 Cr/轮`）与 `toolCall`（`5.00 Cr/次`）实体及基础轮次（`2.00 Cr`），因此单轮实时预估可直接显示 `~10–20 Cr`。',
+                ]
+                : []),
         ].join('\n');
 
+    const headlineBlock = est.traceStripped
+        ? `> **预估结果（客户端可观测下界）**：**\`≥ ~${est.estimatedCredits.toFixed(2)} Cr\`**（当前仅凭实时 SSE 可见帧计入生成式回答下界；若后台含隐藏 Action / Flow / Graph 检索，实际账单通常约 **\`7.00 – 20.00+ Cr\`**）`
+        : `> **预估结果**：**\`~${est.estimatedCredits.toFixed(2)} Cr\`**（${est.isWarm ? '历史校准暖态 ±35%' : '冷启动 ±50%'}参考区间：**\`${est.rangeLow.toFixed(2)} – ${est.rangeHigh.toFixed(2)} Cr\`**）`;
+
     return [
-        `### 计算模型与本轮代入（\`${est.mode}\`${alphaNote}）`,
+        `### 计算模型与本轮代入（\`${est.mode}\`${est.traceStripped ? ' · 可观测下界' : ''}${alphaNote}）`,
         '',
         formulaBlock,
         '',
-        `> **预估结果**：**\`~${est.estimatedCredits.toFixed(2)} Cr\`**（${est.isWarm ? '历史校准暖态 ±35%' : '冷启动 ±50%'}参考区间：**\`${est.rangeLow.toFixed(2)} – ${est.rangeHigh.toFixed(2)} Cr\`**）`,
+        headlineBlock,
         '',
         '### 各要素 Credit 预估构成与占比',
         '',
@@ -680,10 +738,12 @@ export function summarizeConversationCredits(turnEntries = []) {
         : modes.size === 1
             ? Array.from(modes)[0]
             : 'Mixed (M1+M2)';
+    const hasTraceStripped = valid.some((entry) => Boolean(entry.estimate.traceStripped));
 
     return {
         turnCount: valid.length,
         mode: modeLabel,
+        hasTraceStripped,
         estimatedCredits: roundedTotal,
         rangeLow: Math.round(totalRangeLow * 100) / 100,
         rangeHigh: Math.round(totalRangeHigh * 100) / 100,
@@ -751,7 +811,10 @@ export function buildConversationCreditExplanationMarkdown(summary, meta = {}) {
 
     const turnRows = summary.turns.map((t) => {
         const e = t.estimate;
-        return `| #${t.index} | ${truncate(t.question)} | \`${e.mode}\` | ${e.tools} / ${e.loops} / ${e.visibleTokens} | **${e.estimatedCredits.toFixed(2)} Cr** | ${t.sharePct.toFixed(1)}% |`;
+        const turnCrLabel = e.traceStripped
+            ? `**≥ ${e.estimatedCredits.toFixed(2)} Cr** (下界)`
+            : `**${e.estimatedCredits.toFixed(2)} Cr**`;
+        return `| #${t.index} | ${truncate(t.question)} | \`${e.mode}\` | ${e.tools} / ${e.loops} / ${e.visibleTokens} | ${turnCrLabel} | ${t.sharePct.toFixed(1)}% |`;
     });
 
     const contextLine = [
@@ -760,6 +823,10 @@ export function buildConversationCreditExplanationMarkdown(summary, meta = {}) {
         `累计轮次：**${summary.turnCount} 轮**`,
     ].filter(Boolean).join(' · ');
 
+    const convHeadline = summary.hasTraceStripped
+        ? `> **会话预估总计（含 Classic 可观测下界）**：**\`≥ ~${summary.estimatedCredits.toFixed(2)} Cr\`**（Classic D2E 不透出服务端 Action/Flow/Graph 编排 Trace，当前仅汇总客户端可见下界 · 累计 \`${summary.tools}\` tools / \`${summary.loops}\` loops / \`${summary.visibleTokens}\` vis tokens）`
+        : `> **会话预估总计**：**\`~${summary.estimatedCredits.toFixed(2)} Cr\`**（参考区间：**\`${summary.rangeLow.toFixed(2)} – ${summary.rangeHigh.toFixed(2)} Cr\`** · 累计 \`${summary.tools}\` tools / \`${summary.loops}\` loops / \`${summary.visibleTokens}\` vis tokens）`;
+
     return [
         '### 本次 Conversation 累计 Credit 预估公式',
         '',
@@ -767,7 +834,7 @@ export function buildConversationCreditExplanationMarkdown(summary, meta = {}) {
         '',
         formulaBlock,
         '',
-        `> **会话预估总计**：**\`~${summary.estimatedCredits.toFixed(2)} Cr\`**（参考区间：**\`${summary.rangeLow.toFixed(2)} – ${summary.rangeHigh.toFixed(2)} Cr\`** · 累计 \`${summary.tools}\` tools / \`${summary.loops}\` loops / \`${summary.visibleTokens}\` vis tokens）`,
+        convHeadline,
         '',
         '### 各计费要素累计占比',
         '',
@@ -784,6 +851,9 @@ export function buildConversationCreditExplanationMarkdown(summary, meta = {}) {
         '### 核销口径提示',
         '',
         '- 本会话总计严格等于当前会话内各轮气泡底部 `Est.` 预估值之和；点击 **+ New conversation** 或切换 Agent 后自动归零。',
+        ...(summary.hasTraceStripped
+            ? ['- **Classic D2E 下界提示**：`M1-Standard` 轮次在 Classic D2E 实时流中不透出后台 `Agent Flow` / `Action` / `Graph Grounding` Trace 事件，因此表中 `≥ 2.00 Cr` 为客户端可观测下界（若后台执行了工具或图谱检索，Dataverse `conversationtranscript` / PPAC 实际结算通常为 `~7–20+ Cr/轮`）。']
+            : []),
         '- 正式部门分账与个人归因请以次日 PPAC 账单与 `cc_externalsessionmap` 对账结果为准。',
     ].join('\n');
 }

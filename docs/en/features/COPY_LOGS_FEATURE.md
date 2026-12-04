@@ -10,7 +10,7 @@ Scope boundaries:
 
 1. **Single Runtime Logging Manager**: The workbench standardizes on `src/services/simpleLoggingManager.js` (`BaseLoggingManager` and its default `LoggingManager` export) as the sole runtime logger. Unreferenced parallel logging managers and zero-byte UI shells have been retired from `src/`.
 2. **Client-Local Persistence Only**: Diagnostic logs remain in browser memory and `localStorage` (capped at 1,000 in-memory entries and 500 persisted entries) until the developer explicitly copies or exports them as JSON. No diagnostic telemetry is transmitted to external servers.
-3. **Standalone Diagnostic Page Parity**: Standalone streaming test harnesses under `examples/` expose one-click clipboard copy and log-clear controls in their debug log headers so developers can share reproducible protocol traces without manual text selection.
+3. **Standalone Diagnostic Page Parity & Zero-Regression Boundary**: Standalone streaming test harnesses under `examples/` (`directline-streaming-test.html`, `d2e-streaming-test.html`, and `d2e-router-streaming-test.html`) expose one-click clipboard copy, raw SSE trace export, and log-clear controls in their floating debug headers while remaining untouched as self-contained external communication prototypes; the primary Agent Hub workbench shares the same underlying `src/utils/streamingActivity.js` reducers and clipboard copy fallback in its interactive Credit breakdown modal without mutating the standalone test pages.
 
 ## Core User Roles & Journeys（核心用户角色与旅程）
 
@@ -42,4 +42,4 @@ Scope boundaries:
 </div>
 ```
 
-- **Clipboard API with Legacy Fallback**: Clicking `Copy` prepends generation timestamp, `navigator.userAgent`, and page URL to the joined `.log-entry` lines, writes to `navigator.clipboard.writeText()` in secure contexts (`https:` or `localhost` / `127.0.0.1`), and falls back to a hidden `<textarea>` with `document.execCommand('copy')` when the async Clipboard API is unavailable. The button disables briefly for 2,000 ms to confirm completion or report failure.
+- **Clipboard API with Legacy Fallback**: Clicking `Copy` in diagnostic log headers or `Copy Markdown` in the workbench Credit breakdown modal (`src/ui/creditBreakdownModal.js`) writes to `navigator.clipboard.writeText()` in secure contexts (`https:` or `localhost` / `127.0.0.1`), and falls back to a hidden `<textarea>` with `document.execCommand('copy')` when the async Clipboard API is unavailable. Controls briefly lock during copy feedback to prevent duplicate triggers.

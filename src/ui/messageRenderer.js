@@ -12,6 +12,8 @@
 import { DOMUtils } from '../utils/domUtils.js';
 import { Utils } from '../utils/helpers.js';
 import { globalAdaptiveCardModal } from '../components/AdaptiveCardModal.js';
+import { turnWorkPanel } from './turnWorkPanel.js';
+import { creditBreakdownModal } from './creditBreakdownModal.js';
 
 const MESSAGE_RENDERER_VERSION = '2.1.0';
 
@@ -578,6 +580,9 @@ export class MessageRenderer {
 
                 // Insert at end to avoid reordering issues that cause flickering
                 this.elements.chatWindow.appendChild(messageContainer);
+                if (!isUser && !isCompanionResponse) {
+                    turnWorkPanel.anchorBeforeReply(messageContainer);
+                }
 
                 // Add response metadata (only if we have a message container)
                 this.addResponseMetadata(messageContainer, activity);
@@ -836,6 +841,9 @@ export class MessageRenderer {
 
             // Insert at end to avoid reordering issues that cause flickering
             this.elements.chatWindow.appendChild(streamingState.messageContainer);
+            if (!isUser && !isCompanionResponse) {
+                turnWorkPanel.anchorBeforeReply(streamingState.messageContainer);
+            }
 
             // Store the streaming state
             this.streamingStates.set(messageId, streamingState);
@@ -2564,11 +2572,19 @@ export class MessageRenderer {
                 metadata.appendChild(timeSpentSpan);
             }
 
-            // Show TTFT if available
-            if (this.responseTimeTracking.ttft !== null) {
+            // Show TTFT if available (true first non-empty content token latency)
+            const entryFirstTokenMs = (activity?.metrics?.firstTokenTime && this._lastCapturedRequestStart)
+                ? Math.max(0, activity.metrics.firstTokenTime - this._lastCapturedRequestStart)
+                : null;
+            const resolvedTtft = this.responseTimeTracking.ttft !== null
+                ? this.responseTimeTracking.ttft
+                : entryFirstTokenMs;
+            this._lastCapturedRequestStart = null;
+
+            if (resolvedTtft !== null) {
                 const ttftSpan = DOMUtils.createElement('span', {
-                    className: 'metadata-duration'
-                }, `TTFT: ${this.formatDuration(this.responseTimeTracking.ttft)}`);
+                    className: 'metadata-duration metadata-ttft'
+                }, `TTFT: ${this.formatDuration(resolvedTtft)}`);
 
                 metadata.appendChild(DOMUtils.createElement('span', { className: 'metadata-separator' }, ' · '));
                 metadata.appendChild(ttftSpan);
@@ -2576,6 +2592,15 @@ export class MessageRenderer {
                 // Reset TTFT after displaying
                 this.responseTimeTracking.ttft = null;
                 this.responseTimeTracking.ttftRecorded = false;
+            }
+
+            // Show real-time Credit estimate badge for non-companion bot replies
+            if (!isCompanion && activity?.meta?.creditEstimate) {
+                const creditBadge = creditBreakdownModal.createTurnCreditBadge(activity.meta.creditEstimate);
+                if (creditBadge) {
+                    metadata.appendChild(DOMUtils.createElement('span', { className: 'metadata-separator' }, ' · '));
+                    metadata.appendChild(creditBadge);
+                }
             }
 
             // Add speaker button and progress bar for bot messages
@@ -2649,16 +2674,18 @@ export class MessageRenderer {
             return null;
         }
 
-        // Record TTFT fallback: if typing event was missed, record at message arrival
-        if (this.responseTimeTracking.requestStartTime && !this.responseTimeTracking.ttftRecorded) {
+        // Record TTFT fallback: if streaming chunk did not record it yet, record when non-empty message content arrives
+        const hasNonEmptyText = Boolean(activity?.text && String(activity.text).trim().length > 0);
+        if (hasNonEmptyText && this.responseTimeTracking.requestStartTime && !this.responseTimeTracking.ttftRecorded) {
             this.responseTimeTracking.ttft = Date.now() - this.responseTimeTracking.requestStartTime;
             this.responseTimeTracking.ttftRecorded = true;
-            console.log(`[MessageRenderer] TTFT (fallback, no typing received): ${this.responseTimeTracking.ttft}ms`);
+            console.log(`[MessageRenderer] TTFT (recorded at complete message content): ${this.responseTimeTracking.ttft}ms`);
         }
 
         // Always prefer global request-to-response timing when available
         if (this.responseTimeTracking.requestStartTime) {
             const duration = Date.now() - this.responseTimeTracking.requestStartTime;
+            this._lastCapturedRequestStart = this.responseTimeTracking.requestStartTime;
 
             // Reset tracking for next request
             this.responseTimeTracking.requestStartTime = null;
@@ -2690,7 +2717,22 @@ export class MessageRenderer {
         this.responseTimeTracking.lastRequestId = requestId;
         this.responseTimeTracking.ttftRecorded = false;
         this.responseTimeTracking.ttft = null;
+        this._lastCapturedRequestStart = null;
         console.log(`[MessageRenderer] Started response time tracking at ${this.responseTimeTracking.requestStartTime}`);
+    }
+
+    /**
+     * Record true Time-To-First-Token on the first non-empty answer content chunk/message
+     * (ignores empty typing frames and informative status frames).
+     * @returns {number|null}
+     */
+    recordFirstContentToken() {
+        if (this.responseTimeTracking.requestStartTime && !this.responseTimeTracking.ttftRecorded) {
+            this.responseTimeTracking.ttft = Math.max(0, Date.now() - this.responseTimeTracking.requestStartTime);
+            this.responseTimeTracking.ttftRecorded = true;
+            console.log(`[MessageRenderer] True TTFT recorded on first non-empty content: ${this.responseTimeTracking.ttft}ms`);
+        }
+        return this.responseTimeTracking.ttft;
     }
 
     /**

@@ -30,9 +30,49 @@ const locales = {
         'agentEdit.type': 'Agent Type:',
         'agentEdit.typeCopilot': 'Copilot Studio Agent (Direct Line)',
         'agentEdit.typeDirectEngine': 'Copilot Studio Agent (Direct-to-Engine)',
+        'agentEdit.typeLocalRouter': 'Local D2E Router Gateway',
         'agentEdit.typeWebsite': 'Website',
+        'agentEdit.runtimeMode': 'Agent Runtime Mode:',
+        'agentEdit.runtimeModeClassic': 'Classic Agent (dataverse-backed)',
+        'agentEdit.runtimeModeNew': 'New Copilot Agent (/agenticruntime/3p)',
+        'agentEdit.runtimeModeHelp': 'Select New Copilot Agent to stream structured reasoning thoughts and tool call stages.',
+        'agentEdit.routerBaseUrl': 'Router Base URL:',
+        'agentEdit.routerBaseUrlHelp': 'Loopback address of the local D2E Router (default: http://127.0.0.1:8090).',
+        'agentEdit.routerApiKey': 'Router API Key:',
+        'agentEdit.routerApiKeyHelp': 'LOCAL_PROTOTYPE_API_KEY from gateway/.env.local (optional when running on the same loopback origin).',
+        'agentEdit.routerAgentId': 'Router Agent ID:',
         'agentEdit.websiteUrl': 'Website URL:',
         'agentEdit.websiteUrlHelp': 'The URL to embed in the chat area when this agent is opened',
+        'home.localRouter': 'Local Router',
+        'home.d2eNew': 'New Copilot · D2E',
+        'home.d2eClassic': 'Classic · D2E',
+
+        // Structured reasoning & tool progress panel
+        'work.ariaLabel': 'Agent reasoning and tool execution progress',
+        'work.working': 'Working…',
+        'work.reasoning': 'Reasoning',
+        'work.workedFor': 'Worked for ${seconds}s',
+        'work.cancelled': 'Reply withdrawn',
+        'work.interrupted': 'Interrupted after ${seconds}s',
+
+        // Real-time Copilot Credit estimation & breakdown modal
+        'credit.sessionLabel': '⚡ Session',
+        'credit.turnsCount': '${count} turns',
+        'credit.lowerBound': 'Observable lower bound',
+        'credit.lowerBoundShort': 'lower bound',
+        'credit.clickForDetails': 'Click to inspect Credit formula & share breakdown',
+        'credit.sessionTooltip': 'Session cumulative estimate ~${credits} Cr (${turns} turns, range ${low}–${high} Cr) · Click for formula & breakdown',
+        'credit.sessionTooltipLowerBound': 'Session cumulative estimate (observable lower bound) ≥ ~${credits} Cr (${turns} turns; Classic D2E omits backend Action/Flow/Graph traces) · Click for details',
+        'credit.sessionTooltipEmpty': 'No billed turns yet in this session · Click for model details',
+        'credit.turnModalTitle': 'Turn Credit Estimation Breakdown',
+        'credit.sessionModalTitle': 'Session Cumulative Credit (${turns} turns)',
+        'credit.shareHeading': 'Estimated Credit Share by Component',
+        'credit.rangeBand': 'Reference range ${low} – ${high} Cr (±${band}%)',
+        'credit.rangeLowerBound': 'Client observable lower bound ≥ ${credits} Cr · Classic D2E omits backend Action/Flow/Graph traces',
+        'credit.modalHint': 'Rendered with Markdown & KaTeX math · Press Esc or click backdrop to close',
+        'credit.copyMarkdown': 'Copy Markdown',
+        'credit.copied': '✓ Copied',
+        'credit.greetingOrCard': '(Greeting / Card action)',
 
         // Navigation & sidebar
         'nav.backToHome': 'Back to Home',
@@ -392,10 +432,50 @@ const locales = {
         // Agent edit form
         'agentEdit.type': '智能体类型：',
         'agentEdit.typeCopilot': 'Copilot Studio 智能体（Direct Line）',
-        'agentEdit.typeDirectEngine': 'Copilot Studio 智能体（Direct-to-Engine）',
+        'agentEdit.typeDirectEngine': 'Copilot Studio 智能体（Direct-to-Engine 直连）',
+        'agentEdit.typeLocalRouter': '本地 D2E 路由网关（Local Router）',
         'agentEdit.typeWebsite': '网站',
+        'agentEdit.runtimeMode': '智能体运行模式：',
+        'agentEdit.runtimeModeClassic': '经典智能体（Classic · dataverse-backed）',
+        'agentEdit.runtimeModeNew': '新一代智能体（New Copilot · /agenticruntime/3p）',
+        'agentEdit.runtimeModeHelp': '选择新一代智能体可实时流式接收推理思考摘要与结构化工具调用进度。',
+        'agentEdit.routerBaseUrl': '路由网关地址：',
+        'agentEdit.routerBaseUrlHelp': '本地 D2E Router 回环服务地址（默认 http://127.0.0.1:8090）。',
+        'agentEdit.routerApiKey': '网关访问凭据（API Key）：',
+        'agentEdit.routerApiKeyHelp': '填写 gateway/.env.local 中的 LOCAL_PROTOTYPE_API_KEY（同源回环会话可留空）。',
+        'agentEdit.routerAgentId': '网关智能体标识：',
         'agentEdit.websiteUrl': '网站地址：',
         'agentEdit.websiteUrlHelp': '打开此智能体时在聊天区域中嵌入的网页地址',
+        'home.localRouter': '本地网关',
+        'home.d2eNew': '新一代 · 直连',
+        'home.d2eClassic': '经典 · 直连',
+
+        // Structured reasoning & tool progress panel
+        'work.ariaLabel': '智能体思考推理与工具执行进度',
+        'work.working': '正在思考与执行…',
+        'work.reasoning': '思考推理',
+        'work.workedFor': '思考与执行耗时 ${seconds} 秒',
+        'work.cancelled': '回复已撤回',
+        'work.interrupted': '执行中断（${seconds} 秒）',
+
+        // Real-time Copilot Credit estimation & breakdown modal
+        'credit.sessionLabel': '⚡ 本次会话',
+        'credit.turnsCount': '${count} 轮',
+        'credit.lowerBound': '可观测下界',
+        'credit.lowerBoundShort': '下界',
+        'credit.clickForDetails': '点击查看 Credit 预估公式与要素占比明细',
+        'credit.sessionTooltip': '本次会话累计预估 ~${credits} Cr（${turns} 轮，参考区间 ${low}–${high} Cr）· 点击查看汇总公式与占比',
+        'credit.sessionTooltipLowerBound': '本次会话累计预估（客户端可观测下界）≥ ~${credits} Cr（${turns} 轮；经典 D2E 未透出后端动作/流程轨迹）· 点击查看详情',
+        'credit.sessionTooltipEmpty': '当前会话暂无计费轮次 · 点击查看估算说明',
+        'credit.turnModalTitle': '单轮 Credit 预估计算详情',
+        'credit.sessionModalTitle': '本次会话总 Credit（${turns} 轮）',
+        'credit.shareHeading': '各要素 Credit 预估占比',
+        'credit.rangeBand': '参考区间 ${low} – ${high} Cr (±${band}%)',
+        'credit.rangeLowerBound': '客户端可观测下界 ≥ ${credits} Cr · Classic D2E 未透出后端 Action/Flow/Graph 轨迹',
+        'credit.modalHint': '支持 Markdown 与 LaTeX 数学公式渲染 · 按 Esc 或点击遮罩关闭',
+        'credit.copyMarkdown': '复制计算明细',
+        'credit.copied': '✓ 已复制',
+        'credit.greetingOrCard': '（开场欢迎语 / 卡片交互）',
 
         // Navigation & sidebar
         'nav.backToHome': '返回主页',
@@ -734,7 +814,8 @@ const locales = {
 
 class I18n {
     constructor() {
-        this._lang = localStorage.getItem('appLanguage') || 'en';
+        const storage = typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null;
+        this._lang = storage?.getItem?.('appLanguage') || 'en';
     }
 
     get language() {
@@ -744,7 +825,9 @@ class I18n {
     setLanguage(lang) {
         if (!locales[lang]) return;
         this._lang = lang;
-        localStorage.setItem('appLanguage', lang);
+        if (typeof globalThis.localStorage !== 'undefined') {
+            globalThis.localStorage?.setItem?.('appLanguage', lang);
+        }
         this.applyToDOM();
     }
 
@@ -764,23 +847,25 @@ class I18n {
      * Apply translations to all DOM elements with data-i18n attributes
      */
     applyToDOM() {
+        const doc = typeof globalThis.document !== 'undefined' ? globalThis.document : null;
+        if (!doc || typeof doc.querySelectorAll !== 'function') return;
         // Text content
-        document.querySelectorAll('[data-i18n]').forEach(el => {
+        doc.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
             el.textContent = this.t(key);
         });
         // Placeholders
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        doc.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
             const key = el.getAttribute('data-i18n-placeholder');
             el.placeholder = this.t(key);
         });
         // Titles (tooltips)
-        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        doc.querySelectorAll('[data-i18n-title]').forEach(el => {
             const key = el.getAttribute('data-i18n-title');
             el.title = this.t(key);
         });
         // Aria labels
-        document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        doc.querySelectorAll('[data-i18n-aria]').forEach(el => {
             const key = el.getAttribute('data-i18n-aria');
             el.setAttribute('aria-label', this.t(key));
         });

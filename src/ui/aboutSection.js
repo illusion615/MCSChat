@@ -65,12 +65,12 @@ function populateModuleVersions() {
         { 
             id: 'aboutCoreModules', 
             name: 'Core', 
-            modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService']
+            modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService', 'DirectEngineConnector', 'LocalRouterConnector']
         },
         { 
             id: 'aboutUIModules', 
             name: 'UI', 
-            modules: ['MessageRenderer', 'EnhancedTypingIndicator']
+            modules: ['MessageRenderer', 'TurnWorkPanel', 'CreditBreakdownModal', 'EnhancedTypingIndicator']
         },
         { 
             id: 'aboutAIModules', 
@@ -245,8 +245,8 @@ function generateVersionInfoText() {
     
     // Organize modules by category
     const categories = [
-        { name: 'Core Modules', modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService'] },
-        { name: 'UI Modules', modules: ['MessageRenderer', 'EnhancedTypingIndicator'] },
+        { name: 'Core Modules', modules: ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService', 'DirectEngineConnector', 'LocalRouterConnector'] },
+        { name: 'UI Modules', modules: ['MessageRenderer', 'TurnWorkPanel', 'CreditBreakdownModal', 'EnhancedTypingIndicator'] },
         { name: 'AI & Speech Modules', modules: ['AICompanion', 'CompanionSpeechController', 'AutoQAEngine', 'ModelRegistry', 'SpeechEngine', 'SpeechQueueManager', 'PromptManager'] },
         { name: 'Services Modules', modules: ['SessionManager', 'AgentManager', 'UnifiedNotificationManager', 'KnowledgeHubService'] },
         { name: 'Components Modules', modules: ['AdaptiveCardModal', 'IconManager'] },

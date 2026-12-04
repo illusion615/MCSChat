@@ -25,9 +25,13 @@ export const MODULE_VERSIONS = {
     
     // DirectLine & Connection
     'DirectLineService': '1.0.0',
+    'DirectEngineConnector': '1.1.0',
+    'LocalRouterConnector': '1.0.0',
     
     // UI Modules
-    'MessageRenderer': '2.2.0',
+    'MessageRenderer': '2.3.0',
+    'TurnWorkPanel': '1.0.0',
+    'CreditBreakdownModal': '1.0.0',
     'EnhancedTypingIndicator': '1.0.0',
     
     // AI & Speech
@@ -123,14 +127,14 @@ export function logAllVersions() {
     console.log(`📅 Build Date: ${BUILD_DATE}\n`);
     
     console.log('🔧 Core Modules:');
-    ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService'].forEach(module => {
+    ['Application', 'HomeController', 'AppearanceController', 'FileUploadController', 'DirectLineService', 'DirectEngineConnector', 'LocalRouterConnector'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }
     });
     
     console.log('\n🎨 UI Modules:');
-    ['MessageRenderer', 'EnhancedTypingIndicator'].forEach(module => {
+    ['MessageRenderer', 'TurnWorkPanel', 'CreditBreakdownModal', 'EnhancedTypingIndicator'].forEach(module => {
         if (MODULE_VERSIONS[module]) {
             console.log(`   ${module}: v${MODULE_VERSIONS[module]}`);
         }

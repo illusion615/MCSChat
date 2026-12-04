@@ -507,6 +507,11 @@ export class DirectLineService extends EventEmitter {
         return this._status;
     }
 
+    /** Active DirectLine conversation ID when connected. */
+    getConversationId() {
+        return this._directLine?.conversationId || null;
+    }
+
     // ── Private: Subscriptions ──────────────────────────────
 
     _subscribe() {
@@ -564,6 +569,8 @@ export class DirectLineService extends EventEmitter {
 
     _handleActivity(activity) {
         if (activity.from?.role === 'user' || activity.from?.id === this._userId || activity.from?.id === 'user') return;
+
+        this.emit('activity', activity);
 
         // Parse livestreaming metadata (channelData OR entities[type="streaminfo"])
         const stream = getStreamInfo(activity);

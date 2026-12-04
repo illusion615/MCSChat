@@ -384,8 +384,10 @@ class GlobalIconManager {
 // === GLOBAL INSTANCE ===
 const Icon = new GlobalIconManager();
 
-// Make globally available
-window.Icon = Icon;
+// Make globally available in browser environments
+if (typeof globalThis.window !== 'undefined') {
+    globalThis.window.Icon = Icon;
+}
 
 // === SIMPLE EXPORTS ===
 export default Icon;

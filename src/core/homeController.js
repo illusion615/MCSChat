@@ -9,6 +9,7 @@ import { agentManager } from '../managers/agentManager.js';
 import { sessionManager } from '../managers/sessionManager.js';
 import { directLineService } from '../components/directline/DirectLineService.js';
 import { directEngineConnector } from '../components/directline/DirectEngineConnector.js';
+import { localRouterConnector } from '../components/directline/LocalRouterConnector.js';
 import { messageRenderer } from '../ui/messageRenderer.js';
 import { Icon } from '../components/svg-icon-manager/index.js';
 import { Utils } from '../utils/helpers.js';
@@ -192,7 +193,16 @@ export class HomeController {
             const descriptionHtml = agent.description
                 ? `<p class="home-agent-card-description">${Utils.escapeHtml(agent.description)}</p>`
                 : '';
-            const statusLabel = isWebsite ? i18n.t('home.website') : i18n.t('home.ready');
+            let statusLabel = i18n.t('home.ready');
+            if (isWebsite) {
+                statusLabel = i18n.t('home.website');
+            } else if (agent.agentType === 'localrouter') {
+                statusLabel = i18n.t('home.localRouter');
+            } else if (agent.agentType === 'directengine') {
+                statusLabel = (agent.directEngine?.runtimeMode === 'new' || agent.directEngine?.runtimeFamily === 'agentic3p')
+                    ? i18n.t('home.d2eNew')
+                    : i18n.t('home.d2eClassic');
+            }
             const paramsHtml = (!isWebsite && hasParams) ? `<span class="home-agent-params-badge">${agent.initParams.length} ${i18n.t('home.params')}</span>` : '';
             card.innerHTML = `
                 <h3 class="home-agent-card-name">${Utils.escapeHtml(agent.name)}</h3>
@@ -303,6 +313,7 @@ export class HomeController {
             this.cleanupWebsiteAgent();
             directLineService.disconnect();
             directEngineConnector.disconnect();
+            localRouterConnector.disconnect();
             this.app.state.isConnected = false;
             this.showHomePage();
         };
@@ -657,6 +668,7 @@ export class HomeController {
             connectionAborted = true;
             directLineService.disconnect();
             directEngineConnector.disconnect();
+            localRouterConnector.disconnect();
             this.app.state.isConnected = false;
             progressSection.style.display = 'none';
             cancelProgressSection.style.display = 'none';
@@ -710,9 +722,12 @@ export class HomeController {
             messageRenderer.clearMessages();
             messageRenderer.setTargetWindow('chatWindow');
 
-            const success = agent.agentType === 'directengine'
-                ? await connector.connect(agent.directEngine || {})
-                : await connector.connect(agent.secret);
+            const connectPayload = agent.agentType === 'directengine'
+                ? (agent.directEngine || {})
+                : agent.agentType === 'localrouter'
+                    ? (agent.localRouter || {})
+                    : agent.secret;
+            const success = await connector.connect(connectPayload);
             if (isAborted()) return;
 
             if (success) {
@@ -725,9 +740,10 @@ export class HomeController {
                 this.app.initializeSession();
                 this.app.updateAgentStatus('connected', agent.name);
 
-                const fadeOutOnFirstMessage = () => {
+                const dismissSplash = () => {
                     if (isAborted()) return;
-                    connector.off('message', fadeOutOnFirstMessage);
+                    connector.off('message', dismissSplash);
+                    connector.off('greetingTimeout', dismissSplash);
 
                     overlay.style.transition = 'opacity 0.4s ease';
                     overlay.style.opacity = '0';
@@ -749,11 +765,13 @@ export class HomeController {
                         }
                     }, 400);
                 };
-                connector.on('message', fadeOutOnFirstMessage);
+                connector.on('message', dismissSplash);
+                connector.on('greetingTimeout', dismissSplash);
 
                 setTimeout(() => {
                     if (overlay.style.display !== 'none') {
-                        connector.off('message', fadeOutOnFirstMessage);
+                        connector.off('message', dismissSplash);
+                        connector.off('greetingTimeout', dismissSplash);
                         overlay.style.display = 'none';
                         this.hideHomePage();
                     }
@@ -809,24 +827,39 @@ export class HomeController {
         if (urlInput) urlInput.value = isEdit ? (agent.websiteUrl || '') : '';
 
         const d2eGroup = document.getElementById('agentEditD2EGroup');
+        const d2eRuntimeMode = document.getElementById('agentEditD2ERuntimeMode');
         const d2eAppClientId = document.getElementById('agentEditAppClientId');
         const d2eTenantId = document.getElementById('agentEditTenantId');
         const d2eEnvironmentId = document.getElementById('agentEditEnvironmentId');
         const d2eSchemaName = document.getElementById('agentEditSchemaName');
         const d2e = isEdit ? (agent.directEngine || {}) : {};
+        if (d2eRuntimeMode) {
+            d2eRuntimeMode.value = (d2e.runtimeMode === 'new' || d2e.runtimeFamily === 'agentic3p') ? 'new' : 'classic';
+        }
         if (d2eAppClientId) d2eAppClientId.value = d2e.appClientId || '';
         if (d2eTenantId) d2eTenantId.value = d2e.tenantId || '';
         if (d2eEnvironmentId) d2eEnvironmentId.value = d2e.environmentId || '';
         if (d2eSchemaName) d2eSchemaName.value = d2e.schemaName || '';
 
+        const routerGroup = document.getElementById('agentEditRouterGroup');
+        const routerBaseUrl = document.getElementById('agentEditRouterBaseUrl');
+        const routerApiKey = document.getElementById('agentEditRouterApiKey');
+        const routerAgentId = document.getElementById('agentEditRouterAgentId');
+        const routerCfg = isEdit ? (agent.localRouter || {}) : {};
+        if (routerBaseUrl) routerBaseUrl.value = routerCfg.baseUrl || 'http://127.0.0.1:8090';
+        if (routerApiKey) routerApiKey.value = routerCfg.apiKey || '';
+        if (routerAgentId) routerAgentId.value = routerCfg.agentId || 'knowledge-new';
+
         const updateTypeFields = (type) => {
             const isCopilot = type === 'copilot';
             const isDirectEngine = type === 'directengine';
+            const isLocalRouter = type === 'localrouter';
             const isWebsite = type === 'website';
             if (secretGroup) secretGroup.style.display = isCopilot ? '' : 'none';
             if (d2eGroup) d2eGroup.style.display = isDirectEngine ? '' : 'none';
+            if (routerGroup) routerGroup.style.display = isLocalRouter ? '' : 'none';
             if (urlGroup) urlGroup.style.display = isWebsite ? '' : 'none';
-            if (paramsSection) paramsSection.style.display = (isCopilot || isDirectEngine) ? '' : 'none';
+            if (paramsSection) paramsSection.style.display = (isCopilot || isDirectEngine || isLocalRouter) ? '' : 'none';
             if (secretInput) secretInput.required = isCopilot;
         };
         updateTypeFields(agentType);
@@ -864,11 +897,20 @@ export class HomeController {
             const secret = secretInput.value.trim();
             const websiteUrl = document.getElementById('agentEditUrl')?.value.trim() || '';
 
+            const runtimeMode = document.getElementById('agentEditD2ERuntimeMode')?.value === 'new' ? 'new' : 'classic';
             const d2eConfig = {
                 appClientId: document.getElementById('agentEditAppClientId')?.value.trim() || '',
                 tenantId: document.getElementById('agentEditTenantId')?.value.trim() || '',
                 environmentId: document.getElementById('agentEditEnvironmentId')?.value.trim() || '',
                 schemaName: document.getElementById('agentEditSchemaName')?.value.trim() || '',
+                runtimeMode,
+                runtimeFamily: runtimeMode === 'new' ? 'agentic3p' : 'classic',
+            };
+
+            const localRouterConfig = {
+                baseUrl: document.getElementById('agentEditRouterBaseUrl')?.value.trim() || 'http://127.0.0.1:8090',
+                apiKey: document.getElementById('agentEditRouterApiKey')?.value.trim() || '',
+                agentId: document.getElementById('agentEditRouterAgentId')?.value.trim() || 'knowledge-new',
             };
 
             if (!name) return;
@@ -879,10 +921,13 @@ export class HomeController {
                     return;
                 }
             }
+            if (currentType === 'localrouter' && !localRouterConfig.baseUrl) {
+                return;
+            }
 
             const rows = paramsList.querySelectorAll('.param-row');
             const initParams = [];
-            if (currentType === 'copilot' || currentType === 'directengine') {
+            if (currentType === 'copilot' || currentType === 'directengine' || currentType === 'localrouter') {
                 rows.forEach(row => {
                     const key = row.querySelector('.param-key-input')?.value.trim();
                     const display = row.querySelector('.param-display-input')?.value.trim();
@@ -895,6 +940,7 @@ export class HomeController {
             agentManager.agents[savedId].agentType = currentType;
             agentManager.agents[savedId].websiteUrl = currentType === 'website' ? websiteUrl : '';
             agentManager.agents[savedId].directEngine = currentType === 'directengine' ? d2eConfig : null;
+            agentManager.agents[savedId].localRouter = currentType === 'localrouter' ? localRouterConfig : null;
             const descEl = document.getElementById('agentEditDescription');
             if (descEl) {
                 agentManager.agents[savedId].description = descEl.value.trim().substring(0, 200);

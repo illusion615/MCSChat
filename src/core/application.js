@@ -15,7 +15,11 @@ import { sessionManager } from '../managers/sessionManager.js';
 import { directLineService } from '../components/directline/DirectLineService.js';
 // Direct-to-Engine connector — alternative streaming transport (isolated, opt-in per agent)
 import { directEngineConnector } from '../components/directline/DirectEngineConnector.js';
+// Local D2E Router connector — loopback delegated gateway transport
+import { localRouterConnector } from '../components/directline/LocalRouterConnector.js';
 import { messageRenderer } from '../ui/messageRenderer.js';
+import { turnWorkPanel } from '../ui/turnWorkPanel.js';
+import { creditBreakdownModal } from '../ui/creditBreakdownModal.js';
 import { DOMUtils } from '../utils/domUtils.js';
 import { Utils } from '../utils/helpers.js';
 import { SecureStorage } from '../utils/secureStorage.js';
@@ -405,10 +409,12 @@ export class Application {
         // Configure MessageRenderer to target the agent chat window (middle panel)
         messageRenderer.setTargetWindow('chatWindow');
 
-        // Wire connector events. Both transports emit the SAME event surface, so
+        // Wire connector events. All three transports emit the SAME event surface, so
         // the rendering pipeline is identical. Only one is connected at a time.
         this.wireConnectorEvents(directLineService);
         this.wireConnectorEvents(directEngineConnector);
+        this.wireConnectorEvents(localRouterConnector);
+        creditBreakdownModal.syncHeaderBadges();
 
         // Initialize logging UI manager - temporarily disabled
         // this.loggingUIManager = new LoggingUIManager(this.loggingManager);
@@ -428,19 +434,32 @@ export class Application {
      */
     wireConnectorEvents(connector) {
         connector.on('statusChange', (status) => this.handleConnectionStatus(status));
+        connector.on('identityChange', (identity) => {
+            if (connector === this.getConnectorForAgent()) {
+                creditBreakdownModal.setIdentity(identity);
+            }
+        });
+        connector.on('activity', (activity) => {
+            if (connector === this.getConnectorForAgent()) {
+                turnWorkPanel.recordActivity(activity);
+            }
+        });
+        connector.on('reasoning', (reasoning) => {
+            this._awaitingAgentResponse = false;
+            this.hideProgressIndicator();
+            this._lastMessageTime = Date.now();
+            turnWorkPanel.addReasoning(reasoning);
+        });
+        connector.on('toolCall', (toolCall) => {
+            this._awaitingAgentResponse = false;
+            this.hideProgressIndicator();
+            this._lastMessageTime = Date.now();
+            turnWorkPanel.addToolCall(toolCall);
+        });
         connector.on('message', (entry) => this.handleCompleteMessage(entry));
         connector.on('messageChunk', (entry) => this.handleStreamingChunk(entry));
         connector.on('streamCancelled', (entry) => this.handleStreamCancelled(entry));
         connector.on('typing', () => {
-            // Record true TTFT: time from user send to first typing signal from bot
-            if (messageRenderer.responseTimeTracking.requestStartTime &&
-                !messageRenderer.responseTimeTracking.ttftRecorded) {
-                messageRenderer.responseTimeTracking.ttft =
-                    Date.now() - messageRenderer.responseTimeTracking.requestStartTime;
-                messageRenderer.responseTimeTracking.ttftRecorded = true;
-                console.log(`[TTFT] Recorded from typing activity: ${messageRenderer.responseTimeTracking.ttft}ms`);
-            }
-
             const useAIThinking = window.aiCompanion?.isEnabled === true && localStorage.getItem('useAIThinking') !== 'false';
             if (useAIThinking) return;
             // Suppress typing indicator for 500ms after a message arrives to prevent re-show flicker
@@ -463,6 +482,10 @@ export class Application {
             // Release splash screen immediately on connection — don't wait for greeting to finish
             document.dispatchEvent(new CustomEvent('app:init:complete', { detail: { hasAgent: true } }));
             this.hideProgressIndicator();
+            if (connector === this.getConnectorForAgent()) {
+                creditBreakdownModal.setConversationId(connector.getConversationId?.() || null);
+                creditBreakdownModal.setIdentity(connector.getAccountIdentity?.() || null);
+            }
         });
         connector.on('disconnected', () => {
             // If connection drops before greeting, release splash screen
@@ -484,14 +507,31 @@ export class Application {
     }
 
     /**
-     * Return the connector for a given agent (Direct-to-Engine vs classic DirectLine).
+     * Return the connector for a given agent (Local Router vs Direct-to-Engine vs classic DirectLine).
      * @param {Object} [agent] - agent config; defaults to the current agent
-     * @returns {Object} directEngineConnector | directLineService
+     * @returns {Object} localRouterConnector | directEngineConnector | directLineService
      * @private
      */
     getConnectorForAgent(agent) {
         const a = agent || agentManager.getCurrentAgent();
-        return a && a.agentType === 'directengine' ? directEngineConnector : directLineService;
+        if (a?.agentType === 'localrouter') return localRouterConnector;
+        if (a?.agentType === 'directengine') return directEngineConnector;
+        return directLineService;
+    }
+
+    /**
+     * Whether an agent runs on the New Copilot (`/agenticruntime/3p`) harness.
+     * @param {Object} [agent]
+     * @returns {boolean}
+     */
+    isHarnessAgent(agent) {
+        const a = agent || this.state.currentAgent || agentManager.getCurrentAgent();
+        if (!a) return false;
+        if (a.agentType === 'localrouter') return true;
+        if (a.agentType === 'directengine') {
+            return a.directEngine?.runtimeMode === 'new' || a.directEngine?.runtimeFamily === 'agentic3p';
+        }
+        return false;
     }
 
     /**
@@ -1294,7 +1334,12 @@ export class Application {
             if (agentId) {
                 // Disconnect and reconnect to new agent via overlay
                 directLineService.disconnect();
+                directEngineConnector.disconnect();
+                localRouterConnector.disconnect();
                 this.state.isConnected = false;
+                turnWorkPanel.reset();
+                creditBreakdownModal.resetSession();
+                creditBreakdownModal.setIdentity(null);
                 messageRenderer.clearMessages();
                 messageRenderer.setTargetWindow('chatWindow');
                 const hasParams = agentManager.agentHasInitParams(agentId);
@@ -1545,6 +1590,7 @@ export class Application {
 
             // Start response time tracking for accurate request-to-response timing
             messageRenderer.startResponseTimeTracking();
+            turnWorkPanel.beginTurn(messageText, { isHarness: this.isHarnessAgent() });
 
             // Update per-agent stats for user message
             this.homeController.updateCurrentAgentStats();
@@ -1617,6 +1663,7 @@ export class Application {
                     console.error('[Application] Message send failed (transport):', err);
                     this._awaitingAgentResponse = false;
                     this.hideProgressIndicator();
+                    turnWorkPanel.conclude('failed');
                     this.isEvaluatingThinkingSimulation = false;
                     if (window.aiCompanion?.isThinkingActive?.()) {
                         try { window.aiCompanion.emergencyStopThinking?.(); } catch (_) { /* ignore */ }
@@ -1686,10 +1733,14 @@ export class Application {
             return;
         }
 
-        // Disconnect current session
+        // Disconnect current session across all transports
         directLineService.disconnect();
+        directEngineConnector.disconnect();
+        localRouterConnector.disconnect();
         this.state.isConnected = false;
         this._awaitingAgentResponse = false;
+        turnWorkPanel.reset();
+        creditBreakdownModal.resetSession();
 
         // Clear chat
         messageRenderer.clearMessages();
@@ -1723,6 +1774,11 @@ export class Application {
         // Start new session
         const newSessionId = sessionManager.startNewSession();
         this.state.currentSession = newSessionId;
+        turnWorkPanel.beginTurn('', { isHarness: this.isHarnessAgent() });
+        creditBreakdownModal.resetSession();
+        const activeConnector = this.getConnectorForAgent();
+        creditBreakdownModal.setConversationId(activeConnector.getConversationId?.() || newSessionId);
+        creditBreakdownModal.setIdentity(activeConnector.getAccountIdentity?.() || null);
 
         console.log('Session initialized:', newSessionId);
     }
@@ -1886,6 +1942,10 @@ export class Application {
         // Skip leading empty chunks that would create an empty bubble
         if (!entry.text?.trim()) return;
 
+        // True TTFT: record on first non-empty answer content arrival
+        messageRenderer.recordFirstContentToken();
+        turnWorkPanel.conclude('complete');
+
         // Stream diagnostic: one concise line per chunk showing the growing
         // content tail, so the live answer is readable in the console.
         const _streamText = typeof entry.text === 'string' ? entry.text : '';
@@ -1915,6 +1975,7 @@ export class Application {
      */
     handleStreamCancelled(entry) {
         const messageId = entry.id || `stream-${entry.timestamp}`;
+        turnWorkPanel.conclude('cancelled');
         messageRenderer.cancelStreamingMessage(messageId);
     }
 
@@ -2047,6 +2108,26 @@ export class Application {
             } catch (error) {
                 console.error('[Application] Error waiting for thinking completion:', error);
             }
+        }
+
+        // Attach real-time per-turn Credit estimation before rendering metadata
+        if (activity.from && activity.from.id !== 'user') {
+            if (activity.text?.trim()) {
+                messageRenderer.recordFirstContentToken();
+            }
+            const completedTurn = turnWorkPanel.conclude('complete');
+            const activeConnector = this.getConnectorForAgent();
+            creditBreakdownModal.setConversationId(activeConnector.getConversationId?.() || this.state.currentSession);
+            const creditEst = creditBreakdownModal.recordTurnEstimate({
+                turnId: completedTurn?.id || activity.id || Date.now(),
+                userText: completedTurn?.userText || '',
+                answerText: activity.text || '',
+                reasoningText: completedTurn?.reasoningText || '',
+                activities: completedTurn?.activities || [],
+                isHarness: completedTurn?.isHarness ?? this.isHarnessAgent(),
+            });
+            activity.meta = activity.meta || {};
+            activity.meta.creditEstimate = creditEst;
         }
 
         // Add to session (only for bot messages, user messages are handled in sendMessage)
@@ -2263,52 +2344,17 @@ export class Application {
      * @private
      */
     handleInformativeActivity(info) {
-        if (!info.text?.trim()) return;
+        if (!info || !info.text?.trim()) return;
+        if (info.kind === 'thought') return;
 
         // The agent has started reporting progress — close the waiting turn so
-        // the generic indicator yields to the informative (thinking) indicator.
+        // the generic indicator yields to the persistent collapsible TurnWorkPanel.
         this._awaitingAgentResponse = false;
         this.hideProgressIndicator();
         this._lastMessageTime = Date.now();
 
-        const chatWindow = this.elements.chatWindow;
-        if (!chatWindow) return;
-
-        // Reuse existing informative indicator or create new one
-        let indicator = chatWindow.querySelector('#informativeIndicator');
-        if (!indicator) {
-            indicator = document.createElement('div');
-            indicator.id = 'informativeIndicator';
-            indicator.className = 'messageContainer botMessage informative-indicator';
-
-            const wrapper = document.createElement('div');
-            wrapper.className = 'message-wrapper';
-
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'messageContent informative-content';
-
-            const dots = document.createElement('span');
-            dots.className = 'informative-dots';
-            dots.textContent = '';
-
-            const textSpan = document.createElement('span');
-            textSpan.className = 'informative-text';
-
-            contentDiv.appendChild(dots);
-            contentDiv.appendChild(textSpan);
-            wrapper.appendChild(contentDiv);
-            indicator.appendChild(wrapper);
-            chatWindow.appendChild(indicator);
-        }
-
-        // Update the thinking text
-        const textSpan = indicator.querySelector('.informative-text');
-        if (textSpan) {
-            textSpan.textContent = info.text;
-        }
-
-        chatWindow.scrollTop = chatWindow.scrollHeight;
-        console.log(`[Application] Informative: "${info.text}"`);
+        turnWorkPanel.addInformative(info);
+        console.log(`[Application] Informative stage recorded: "${info.text}"`);
     }
 
     /**
@@ -2627,6 +2673,7 @@ export class Application {
         // D2E agent has no secret and throws "DirectLine secret is required".
         if (detail.agent.agentType === 'website') return;
         if (detail.agent.agentType === 'directengine') return;
+        if (detail.agent.agentType === 'localrouter') return;
         this.connectToAgent(detail.agent.secret);
     }
 
@@ -5054,8 +5101,10 @@ export class Application {
             console.log('[Application] Stopped logging auto-save interval');
         }
         
-        // Stop DirectLine connection
+        // Stop all active transport connections
         directLineService.disconnect();
+        directEngineConnector.disconnect();
+        localRouterConnector.disconnect();
         
         console.log('[Application] Cleanup completed');
     }

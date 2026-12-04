@@ -54,11 +54,46 @@ export class DirectEngineConnector extends EventEmitter {
     // ── Public status ──
     getStatus() { return this._status; }
     getHistory() { return this._entries.filter(e => e.from?.id !== 'user'); }
+    getConversationId() { return this._conversationId; }
+    getAccountIdentity() {
+        if (!this._account) {
+            return {
+                connected: false,
+                mode: 'd2e',
+                label: 'Not signed in',
+                initials: '?',
+                title: 'Entra ID interactive sign-in pending',
+            };
+        }
+        const display = this._account.name || this._account.username || 'Signed-in User';
+        const upn = this._account.username || '';
+        const words = String(display).trim().split(/[\s.@_-]+/).filter(Boolean);
+        const initials = words.length >= 2
+            ? (words[0][0] + words[1][0]).toUpperCase()
+            : String(display).slice(0, 2).toUpperCase() || 'U';
+        return {
+            connected: this._status === 'connected',
+            mode: 'd2e',
+            label: display,
+            username: upn,
+            initials,
+            title: [
+                `Signed in: ${display}`,
+                upn && upn !== display ? `UPN: ${upn}` : null,
+                this._account.localAccountId ? `OID: ${this._account.localAccountId}` : null,
+            ].filter(Boolean).join('\n'),
+        };
+    }
+
+    _emitIdentityChange() {
+        this.emit('identityChange', this.getAccountIdentity());
+    }
 
     _setStatus(s) {
         if (this._status === s) return;
         this._status = s;
         this.emit('statusChange', s);
+        this._emitIdentityChange();
     }
 
     setInitContext(context) { this._initContext = context; }
@@ -82,12 +117,13 @@ export class DirectEngineConnector extends EventEmitter {
     }
 
     _usesAgenticRuntime() {
-        return this._config?.runtimeFamily === 'agentic3p';
+        return this._config?.runtimeMode === 'new' || this._config?.runtimeFamily === 'agentic3p';
     }
 
-    // ── Auth (MSAL interactive) ──
+    // ── Auth (MSAL interactive with localStorage SSO reuse) ──
     async _ensureMsal() {
-        if (this._msal) return this._msal;
+        const cacheKey = `${this._config.appClientId}::${this._config.tenantId}`;
+        if (this._msal && this._msalCacheKey === cacheKey) return this._msal;
         if (typeof msal === 'undefined') {
             throw new Error('MSAL library not loaded. Check the MSAL CDN script in index.html.');
         }
@@ -97,27 +133,49 @@ export class DirectEngineConnector extends EventEmitter {
                 authority: `https://login.microsoftonline.com/${this._config.tenantId}`,
                 redirectUri: window.location.origin,
             },
-            cache: { cacheLocation: 'sessionStorage' },
+            cache: { cacheLocation: 'localStorage' },
         });
+        this._msalCacheKey = cacheKey;
         await this._msal.initialize();
-        // Reuse an existing signed-in account if present
+        // Reuse an existing same-origin signed-in account across tabs & reloads
         const accounts = this._msal.getAllAccounts();
-        if (accounts.length > 0) this._account = accounts[0];
+        if (accounts.length > 0) {
+            this._account = accounts[0];
+            this._emitIdentityChange();
+        }
         return this._msal;
     }
 
     async _getToken() {
         const pca = await this._ensureMsal();
-        const request = { scopes: [POWER_PLATFORM_SCOPE], account: this._account };
-        try {
-            const r = await pca.acquireTokenSilent(request);
-            this._account = r.account;
-            return r.accessToken;
-        } catch (_) {
-            const r = await pca.acquireTokenPopup({ scopes: [POWER_PLATFORM_SCOPE] });
-            this._account = r.account;
-            return r.accessToken;
+        if (!this._account) {
+            try {
+                const ssoResult = await pca.ssoSilent({ scopes: [POWER_PLATFORM_SCOPE] });
+                if (ssoResult?.account) {
+                    this._account = ssoResult.account;
+                    this._emitIdentityChange();
+                }
+                if (ssoResult?.accessToken) return ssoResult.accessToken;
+            } catch (_) {
+                // Silent SSO unavailable; fall back to acquireTokenPopup below.
+            }
         }
+        if (this._account) {
+            try {
+                const r = await pca.acquireTokenSilent({ scopes: [POWER_PLATFORM_SCOPE], account: this._account });
+                if (r.account) {
+                    this._account = r.account;
+                    this._emitIdentityChange();
+                }
+                return r.accessToken;
+            } catch (_) {
+                // Interactive popup required
+            }
+        }
+        const r = await pca.acquireTokenPopup({ scopes: [POWER_PLATFORM_SCOPE] });
+        this._account = r.account;
+        this._emitIdentityChange();
+        return r.accessToken;
     }
 
     /**
@@ -317,6 +375,7 @@ export class DirectEngineConnector extends EventEmitter {
     // ── Activity handling (shares EventEmitter dispatch with DirectLineService) ──
     _handleActivity(activity) {
         if (activity.from && activity.from.id === 'user') return;
+        this.emit('activity', activity);
         const stream = getStreamInfo(activity);
         this._emitActivityMetadataEvents(activity, stream);
 

@@ -7,4 +7,6 @@
  * @version 1.0.0
  */
 
-export { DirectLineService, directLineService, MessageEntry } from './DirectLineService.js';
+export { DirectLineService, directLineService, EventEmitter, MessageEntry } from './DirectLineService.js';
+export { DirectEngineConnector, directEngineConnector } from './DirectEngineConnector.js';
+export { LocalRouterConnector, localRouterConnector } from './LocalRouterConnector.js';

@@ -172,6 +172,9 @@ export class AppearanceController {
                 } else {
                     this.app.renderHomeAgentCards?.();
                 }
+                import('../ui/creditBreakdownModal.js')
+                    .then(({ creditBreakdownModal }) => creditBreakdownModal.syncHeaderBadges())
+                    .catch(() => {});
             });
         }
 
