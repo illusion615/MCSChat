@@ -1,0 +1,4128 @@
+{
+  "version": 1,
+  "schema": "delivery_board.empirical_scope_graph.v1",
+  "max_recent_deliveries": 24,
+  "updated_at": "2026-12-04T07:05:27+00:00",
+  "goal_edges": {
+    "mod-browser-transports": {
+      "goal_node_id": "mod-browser-transports",
+      "domain_id": "custom-agent-ux-kit",
+      "component_ids": [
+        "directline-transport",
+        "browser-d2e-connector",
+        "streaming-state-engine"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-legacy-connector-guide-and-doc-nav",
+          "commit_sha": "b5e382f2b8f9",
+          "paths": [
+            ".gitignore",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:42:40+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-layer-boundary",
+          "commit_sha": "ad31f34db36b",
+          "paths": [
+            "gateway/src/shared/streamingActivity.js",
+            "src/components/svg-icon-manager/lib/IconLibrary.js",
+            "src/components/svg-icon-manager/unified-index.js",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:49:31+00:00"
+        }
+      ],
+      "total_deliveries": 2,
+      "injected_count": 5,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.5,
+      "qa_first_pass_score": 0.775,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "docs/navigation.json": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.8197,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        ".gitignore": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.4366,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T22:42:40+00:00"
+        },
+        "gateway/src/shared/streamingActivity.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3831,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "src/components/svg-icon-manager/lib/IconLibrary.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3831,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "src/components/svg-icon-manager/unified-index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3831,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-02T23:14:19+00:00"
+    },
+    "mod-agent-hub-theme": {
+      "goal_node_id": "mod-agent-hub-theme",
+      "domain_id": "companion-workbench",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "workbench-orchestrator",
+        "ai-companion-qa-engine"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-showcase-monolith-tight-coupling",
+          "commit_sha": "72e4849e856e",
+          "paths": [
+            "index.html",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/fileUploadController.js",
+            "src/core/homeController.js",
+            "src/core/versionRegistry.js",
+            "src/core/workbenchOrchestrator.test.mjs",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:48:36+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 2,
+      "success_rate": 1.0,
+      "first_pass_rate": 1.0,
+      "qa_first_pass_score": 1.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "index.html": {
+          "hits": 1,
+          "injected_count": 1,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/ai/companionSpeechController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/core/fileUploadController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/core/versionRegistry.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/core/workbenchOrchestrator.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 1,
+          "injected_count": 1,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T22:48:36+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-02T22:57:00+00:00"
+    },
+    "req-four-profile-live-connect": {
+      "goal_node_id": "req-four-profile-live-connect",
+      "domain_id": "custom-agent-ux-kit",
+      "component_ids": [],
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-docs-ghcp-streaming-contradiction-and-",
+          "commit_sha": "f2ace2a057a7",
+          "paths": [
+            "src/core/workbenchOrchestrator.test.mjs"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:05:53+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 1.0,
+      "qa_first_pass_score": 1.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/core/workbenchOrchestrator.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:05:53+00:00"
+        }
+      }
+    },
+    "req-persona-dimension-autoqa": {
+      "goal_node_id": "req-persona-dimension-autoqa",
+      "domain_id": "ai-companion-evaluation",
+      "component_ids": [
+        "rich-message-renderer",
+        "directline-transport",
+        "browser-d2e-connector",
+        "ai-companion-qa-engine"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-code-duplication",
+          "commit_sha": "5f37f027f6ef",
+          "paths": [
+            "docs/navigation.json",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/services/simpleLoggingManager.js",
+            "src/services/speechEngine.js",
+            "src/utils/helpers.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:09:26+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 1.0,
+      "qa_first_pass_score": 1.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "docs/navigation.json": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/ai/companionSpeechController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/components/directline/DirectEngineConnector.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/components/directline/DirectLineService.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/services/simpleLoggingManager.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/services/speechEngine.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/utils/helpers.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        }
+      }
+    },
+    "req-agent-hub-card-grid": {
+      "goal_node_id": "req-agent-hub-card-grid",
+      "domain_id": "companion-workbench",
+      "component_ids": [
+        "companion-shell-ui",
+        "browser-encrypted-storage",
+        "workbench-orchestrator"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-home-card-hover-only-actions-and-light",
+          "commit_sha": "a62378f01806",
+          "paths": [
+            "css/components/home.css",
+            "src/core/homeController.js",
+            "src/core/appearanceController.js",
+            "index.html",
+            "src/ui/aboutSection.js",
+            "css/base/variables.css",
+            "src/core/homeAppearance.test.mjs",
+            "src/utils/i18n.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:10:38+00:00"
+        },
+        {
+          "work_item_id": "scrum-fix-b59e3e2e",
+          "commit_sha": "fa29abdfb63e",
+          "paths": [
+            "css/components/modals.css",
+            "css/responsive/mobile.css",
+            "src/core/homeAppearance.test.mjs",
+            "index.html",
+            "css/components/home.css",
+            "css/components/navigation.css",
+            "css/components/panels.css",
+            "css/layout/desktop.css",
+            "src/main.js",
+            "css/base/variables.css",
+            "src/core/appearanceController.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T06:19:29+00:00"
+        }
+      ],
+      "total_deliveries": 2,
+      "injected_count": 10,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.5,
+      "qa_first_pass_score": 0.775,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "css/base/variables.css": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.9386,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/home.css": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.9386,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "index.html": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.9386,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.8986,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/homeAppearance.test.mjs": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.8986,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.8986,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 1,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.4766,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:10:38+00:00"
+        },
+        "src/utils/i18n.js": {
+          "hits": 1,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 0.775,
+          "confidence": 0.4766,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:10:38+00:00"
+        },
+        "css/components/modals.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/navigation.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/panels.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/layout/desktop.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-04T04:48:33+00:00"
+    },
+    "req-loopback-v1-sse-turns": {
+      "goal_node_id": "req-loopback-v1-sse-turns",
+      "domain_id": "local-d2e-router",
+      "component_ids": [
+        "local-dev-proxies-supervisor"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-local-server-path-traversal-and-open-s",
+          "commit_sha": "876d5ff9c24d",
+          "paths": [
+            "chat-server.js",
+            "ollama-proxy.js",
+            "gateway/scripts/fakeRouterServer.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:21:09+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "chat-server.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:21:09+00:00"
+        },
+        "gateway/scripts/fakeRouterServer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:21:09+00:00"
+        },
+        "ollama-proxy.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:21:09+00:00"
+        }
+      }
+    },
+    "req-contextual-thinking-title": {
+      "goal_node_id": "req-contextual-thinking-title",
+      "domain_id": "ai-companion-evaluation",
+      "component_ids": [
+        "workbench-orchestrator",
+        "ai-companion-qa-engine",
+        "browser-encrypted-storage"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-companion-thinking-and-kpi-untrusted-h",
+          "commit_sha": "7d0cca7a7faa",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/promptManager.js",
+            "src/utils/helpers.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js"
+          ],
+          "qa_retries": 3,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:10:47+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        },
+        "src/ai/autoQAEngine.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        },
+        "src/ai/modelRegistry.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        },
+        "src/ai/promptManager.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        },
+        "src/utils/helpers.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        }
+      }
+    },
+    "mod-router-delegated-auth": {
+      "goal_node_id": "mod-router-delegated-auth",
+      "domain_id": "local-d2e-router",
+      "component_ids": [
+        "d2e-router-http-gateway",
+        "workbench-orchestrator",
+        "ai-companion-qa-engine",
+        "router-turn-lifecycle-core"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-silent-errors",
+          "commit_sha": "418740d8382d",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js",
+            "gateway/src/http/verificationApi.js",
+            "gateway/src/runtime/lifecycle.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:17:00+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "gateway/src/http/verificationApi.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "gateway/src/runtime/lifecycle.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/autoQAEngine.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/modelRegistry.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        }
+      }
+    },
+    "req-standalone-webcomponent-chat": {
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "domain_id": "companion-workbench",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample",
+        "workbench-orchestrator"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+          "commit_sha": "fa5c8550164a",
+          "paths": [
+            "docs/design-archive/figma-mockup/Unified Chat Component.make",
+            "docs/design-archive/figma-mockup/Unified Chat Component.zip",
+            "docs/navigation.json",
+            "examples/agent-ux/ConversationView.browserChecks.js",
+            "examples/agent-ux/ConversationView.js",
+            "examples/agent-ux/agent-ux.test.mjs",
+            "examples/agent-ux/app.js",
+            "examples/agent-ux/index.html",
+            "examples/agent-ux/liveTransport.js",
+            "examples/agent-ux/profiles.js",
+            "examples/agent-ux/replayTransport.js",
+            "examples/agent-ux/styles.css"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:37:12+00:00"
+        },
+        {
+          "work_item_id": "rev-init-fnd-unified-chat-missing-renderer",
+          "commit_sha": "8002d6fca8f1",
+          "paths": [
+            "src/components/chat/styles/component.css",
+            "src/components/chat/ui/UnifiedChat.js",
+            "src/components/chat/ui/UnifiedChat.test.mjs",
+            "src/components/chat/ui/MessageRenderer.js",
+            "src/components/chat/index.js",
+            "src/components/chat/adapters/BaseAdapter.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:48:48+00:00"
+        }
+      ],
+      "total_deliveries": 2,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/components/chat/adapters/BaseAdapter.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/styles/component.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/ui/MessageRenderer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/ui/UnifiedChat.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/ui/UnifiedChat.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "docs/design-archive/figma-mockup/Unified Chat Component.make": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "docs/design-archive/figma-mockup/Unified Chat Component.zip": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "docs/navigation.json": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/ConversationView.browserChecks.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/ConversationView.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/agent-ux.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        }
+      }
+    },
+    "req-kpi-benchmark-analysis": {
+      "goal_node_id": "req-kpi-benchmark-analysis",
+      "domain_id": "ai-companion-evaluation",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "workbench-orchestrator",
+        "ai-companion-qa-engine"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-companion-monolith-passthrough-and-lazy-leak",
+          "commit_sha": "6a336a225860",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/companionKPIService.js",
+            "src/ai/companionSubdomains.test.mjs",
+            "src/ai/companionThinkingController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/versionRegistry.js",
+            "src/services/speechEngine.js",
+            "src/services/speechQueueManager.js",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T09:11:42+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 1.0,
+      "qa_first_pass_score": 1.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ai/companionKPIService.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ai/companionSubdomains.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ai/companionThinkingController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/versionRegistry.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/services/speechEngine.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/services/speechQueueManager.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        }
+      }
+    },
+    "req-browser-d2e-sse-connector": {
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "domain_id": "custom-agent-ux-kit",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport",
+        "browser-d2e-connector"
+      ],
+      "recent_deliveries": [
+        {
+          "work_item_id": "scrum-feat-44df1201",
+          "commit_sha": "d0326c230ad5",
+          "paths": [
+            "css/components/messages.css",
+            "css/components/modals.css",
+            "css/components/panels.css",
+            "index.html",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/components/directline/LocalRouterConnector.js",
+            "src/components/directline/index.js",
+            "src/components/svg-icon-manager/index.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T07:05:27+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 1.0,
+      "qa_first_pass_score": 1.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "css/components/messages.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/modals.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/panels.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "index.html": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/DirectEngineConnector.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/DirectLineService.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/LocalRouterConnector.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/svg-icon-manager/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 1.0,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        }
+      }
+    }
+  },
+  "component_edges": {
+    "directline-transport": {
+      "component_id": "directline-transport",
+      "domain_id": "custom-agent-ux-kit",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-legacy-connector-guide-and-doc-nav",
+          "commit_sha": "b5e382f2b8f9",
+          "paths": [
+            ".gitignore",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:42:40+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-code-duplication",
+          "commit_sha": "5f37f027f6ef",
+          "paths": [
+            "docs/navigation.json",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/services/simpleLoggingManager.js",
+            "src/services/speechEngine.js",
+            "src/utils/helpers.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:09:26+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-layer-boundary",
+          "commit_sha": "ad31f34db36b",
+          "paths": [
+            "gateway/src/shared/streamingActivity.js",
+            "src/components/svg-icon-manager/lib/IconLibrary.js",
+            "src/components/svg-icon-manager/unified-index.js",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:49:31+00:00"
+        },
+        {
+          "work_item_id": "scrum-feat-44df1201",
+          "commit_sha": "d0326c230ad5",
+          "paths": [
+            "css/components/messages.css",
+            "css/components/modals.css",
+            "css/components/panels.css",
+            "index.html",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/components/directline/LocalRouterConnector.js",
+            "src/components/directline/index.js",
+            "src/components/svg-icon-manager/index.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T07:05:27+00:00"
+        }
+      ],
+      "total_deliveries": 4,
+      "injected_count": 10,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.75,
+      "qa_first_pass_score": 2.438,
+      "health_status": "healthy",
+      "metabolism_state": "promoted",
+      "path_stats": {
+        "src/components/directline/DirectEngineConnector.js": {
+          "hits": 2,
+          "injected_count": 5,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.775,
+          "confidence": 0.6338,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/DirectLineService.js": {
+          "hits": 2,
+          "injected_count": 5,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.775,
+          "confidence": 0.6338,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "docs/navigation.json": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.6667,
+          "qa_first_pass_score": 1.438,
+          "confidence": 0.6138,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "css/components/messages.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/modals.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/panels.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "index.html": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/LocalRouterConnector.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/svg-icon-manager/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-02T23:14:19+00:00"
+    },
+    "browser-d2e-connector": {
+      "component_id": "browser-d2e-connector",
+      "domain_id": "custom-agent-ux-kit",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-legacy-connector-guide-and-doc-nav",
+          "commit_sha": "b5e382f2b8f9",
+          "paths": [
+            ".gitignore",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:42:40+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-code-duplication",
+          "commit_sha": "5f37f027f6ef",
+          "paths": [
+            "docs/navigation.json",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/services/simpleLoggingManager.js",
+            "src/services/speechEngine.js",
+            "src/utils/helpers.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:09:26+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-layer-boundary",
+          "commit_sha": "ad31f34db36b",
+          "paths": [
+            "gateway/src/shared/streamingActivity.js",
+            "src/components/svg-icon-manager/lib/IconLibrary.js",
+            "src/components/svg-icon-manager/unified-index.js",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:49:31+00:00"
+        },
+        {
+          "work_item_id": "scrum-feat-44df1201",
+          "commit_sha": "d0326c230ad5",
+          "paths": [
+            "css/components/messages.css",
+            "css/components/modals.css",
+            "css/components/panels.css",
+            "index.html",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/components/directline/LocalRouterConnector.js",
+            "src/components/directline/index.js",
+            "src/components/svg-icon-manager/index.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T07:05:27+00:00"
+        }
+      ],
+      "total_deliveries": 4,
+      "injected_count": 10,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.75,
+      "qa_first_pass_score": 2.438,
+      "health_status": "healthy",
+      "metabolism_state": "promoted",
+      "path_stats": {
+        "src/components/directline/DirectEngineConnector.js": {
+          "hits": 2,
+          "injected_count": 5,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.775,
+          "confidence": 0.6338,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/DirectLineService.js": {
+          "hits": 2,
+          "injected_count": 5,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.775,
+          "confidence": 0.6338,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "docs/navigation.json": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.6667,
+          "qa_first_pass_score": 1.438,
+          "confidence": 0.6138,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "css/components/messages.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/modals.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/panels.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "index.html": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/LocalRouterConnector.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/svg-icon-manager/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3008,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-02T23:14:19+00:00"
+    },
+    "companion-shell-ui": {
+      "component_id": "companion-shell-ui",
+      "domain_id": "custom-agent-ux-kit",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-showcase-monolith-tight-coupling",
+          "commit_sha": "72e4849e856e",
+          "paths": [
+            "index.html",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/fileUploadController.js",
+            "src/core/homeController.js",
+            "src/core/versionRegistry.js",
+            "src/core/workbenchOrchestrator.test.mjs",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:48:36+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-home-card-hover-only-actions-and-light",
+          "commit_sha": "a62378f01806",
+          "paths": [
+            "css/components/home.css",
+            "src/core/homeController.js",
+            "src/core/appearanceController.js",
+            "index.html",
+            "src/ui/aboutSection.js",
+            "css/base/variables.css",
+            "src/core/homeAppearance.test.mjs",
+            "src/utils/i18n.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:10:38+00:00"
+        },
+        {
+          "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+          "commit_sha": "fa5c8550164a",
+          "paths": [
+            "docs/design-archive/figma-mockup/Unified Chat Component.make",
+            "docs/design-archive/figma-mockup/Unified Chat Component.zip",
+            "docs/navigation.json",
+            "examples/agent-ux/ConversationView.browserChecks.js",
+            "examples/agent-ux/ConversationView.js",
+            "examples/agent-ux/agent-ux.test.mjs",
+            "examples/agent-ux/app.js",
+            "examples/agent-ux/index.html",
+            "examples/agent-ux/liveTransport.js",
+            "examples/agent-ux/profiles.js",
+            "examples/agent-ux/replayTransport.js",
+            "examples/agent-ux/styles.css"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:37:12+00:00"
+        },
+        {
+          "work_item_id": "rev-companion-monolith-passthrough-and-lazy-leak",
+          "commit_sha": "6a336a225860",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/companionKPIService.js",
+            "src/ai/companionSubdomains.test.mjs",
+            "src/ai/companionThinkingController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/versionRegistry.js",
+            "src/services/speechEngine.js",
+            "src/services/speechQueueManager.js",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T09:11:42+00:00"
+        },
+        {
+          "work_item_id": "scrum-fix-b59e3e2e",
+          "commit_sha": "fa29abdfb63e",
+          "paths": [
+            "css/components/modals.css",
+            "css/responsive/mobile.css",
+            "src/core/homeAppearance.test.mjs",
+            "index.html",
+            "css/components/home.css",
+            "css/components/navigation.css",
+            "css/components/panels.css",
+            "css/layout/desktop.css",
+            "src/main.js",
+            "css/base/variables.css",
+            "src/core/appearanceController.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T06:19:29+00:00"
+        },
+        {
+          "work_item_id": "scrum-feat-44df1201",
+          "commit_sha": "d0326c230ad5",
+          "paths": [
+            "css/components/messages.css",
+            "css/components/modals.css",
+            "css/components/panels.css",
+            "index.html",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/components/directline/LocalRouterConnector.js",
+            "src/components/directline/index.js",
+            "src/components/svg-icon-manager/index.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T07:05:27+00:00"
+        }
+      ],
+      "total_deliveries": 6,
+      "injected_count": 6,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.6667,
+      "qa_first_pass_score": 3.175,
+      "health_status": "healthy",
+      "metabolism_state": "promoted",
+      "path_stats": {
+        "src/core/appearanceController.js": {
+          "hits": 5,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.8,
+          "qa_first_pass_score": 3.175,
+          "confidence": 0.8069,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "index.html": {
+          "hits": 4,
+          "injected_count": 3,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.75,
+          "qa_first_pass_score": 2.325,
+          "confidence": 0.6925,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 4,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.75,
+          "qa_first_pass_score": 2.325,
+          "confidence": 0.6325,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.475,
+          "confidence": 0.5077,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 3,
+          "injected_count": 3,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.175,
+          "confidence": 0.5062,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "css/components/modals.css": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3607,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "css/components/panels.css": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 1.0,
+          "confidence": 0.3607,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.475,
+          "confidence": 0.3026,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/versionRegistry.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.475,
+          "confidence": 0.3026,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.475,
+          "confidence": 0.3026,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "css/base/variables.css": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.2992,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/home.css": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.2992,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-04T04:48:33+00:00"
+    },
+    "rich-message-renderer": {
+      "component_id": "rich-message-renderer",
+      "domain_id": "custom-agent-ux-kit",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-showcase-monolith-tight-coupling",
+          "commit_sha": "72e4849e856e",
+          "paths": [
+            "index.html",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/fileUploadController.js",
+            "src/core/homeController.js",
+            "src/core/versionRegistry.js",
+            "src/core/workbenchOrchestrator.test.mjs",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:48:36+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-code-duplication",
+          "commit_sha": "5f37f027f6ef",
+          "paths": [
+            "docs/navigation.json",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/services/simpleLoggingManager.js",
+            "src/services/speechEngine.js",
+            "src/utils/helpers.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:09:26+00:00"
+        },
+        {
+          "work_item_id": "rev-companion-monolith-passthrough-and-lazy-leak",
+          "commit_sha": "6a336a225860",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/companionKPIService.js",
+            "src/ai/companionSubdomains.test.mjs",
+            "src/ai/companionThinkingController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/versionRegistry.js",
+            "src/services/speechEngine.js",
+            "src/services/speechQueueManager.js",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T09:11:42+00:00"
+        },
+        {
+          "work_item_id": "scrum-feat-44df1201",
+          "commit_sha": "d0326c230ad5",
+          "paths": [
+            "css/components/messages.css",
+            "css/components/modals.css",
+            "css/components/panels.css",
+            "index.html",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/components/directline/LocalRouterConnector.js",
+            "src/components/directline/index.js",
+            "src/components/svg-icon-manager/index.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T07:05:27+00:00"
+        }
+      ],
+      "total_deliveries": 4,
+      "injected_count": 4,
+      "success_rate": 1.0,
+      "first_pass_rate": 1.0,
+      "qa_first_pass_score": 3.325,
+      "health_status": "healthy",
+      "metabolism_state": "promoted",
+      "path_stats": {
+        "src/core/appearanceController.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.55,
+          "confidence": 0.7669,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.55,
+          "confidence": 0.7669,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.325,
+          "confidence": 0.6992,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.325,
+          "confidence": 0.6992,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/components/directline/DirectEngineConnector.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.775,
+          "confidence": 0.5338,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/components/directline/DirectLineService.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.775,
+          "confidence": 0.5338,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 2,
+          "injected_count": 3,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.5262,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "index.html": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.663,
+          "confidence": 0.5,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.663,
+          "confidence": 0.5,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T07:05:27+00:00"
+        },
+        "src/services/speechEngine.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.663,
+          "confidence": 0.5,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/versionRegistry.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.4662,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ai/companionSpeechController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.438,
+          "confidence": 0.4323,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-04T04:48:33+00:00"
+    },
+    "workbench-orchestrator": {
+      "component_id": "workbench-orchestrator",
+      "domain_id": "companion-workbench",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-showcase-monolith-tight-coupling",
+          "commit_sha": "72e4849e856e",
+          "paths": [
+            "index.html",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/fileUploadController.js",
+            "src/core/homeController.js",
+            "src/core/versionRegistry.js",
+            "src/core/workbenchOrchestrator.test.mjs",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:48:36+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-companion-thinking-and-kpi-untrusted-h",
+          "commit_sha": "7d0cca7a7faa",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/promptManager.js",
+            "src/utils/helpers.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js"
+          ],
+          "qa_retries": 3,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:10:47+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-silent-errors",
+          "commit_sha": "418740d8382d",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js",
+            "gateway/src/http/verificationApi.js",
+            "gateway/src/runtime/lifecycle.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:17:00+00:00"
+        },
+        {
+          "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+          "commit_sha": "fa5c8550164a",
+          "paths": [
+            "docs/design-archive/figma-mockup/Unified Chat Component.make",
+            "docs/design-archive/figma-mockup/Unified Chat Component.zip",
+            "docs/navigation.json",
+            "examples/agent-ux/ConversationView.browserChecks.js",
+            "examples/agent-ux/ConversationView.js",
+            "examples/agent-ux/agent-ux.test.mjs",
+            "examples/agent-ux/app.js",
+            "examples/agent-ux/index.html",
+            "examples/agent-ux/liveTransport.js",
+            "examples/agent-ux/profiles.js",
+            "examples/agent-ux/replayTransport.js",
+            "examples/agent-ux/styles.css"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:37:12+00:00"
+        },
+        {
+          "work_item_id": "rev-companion-monolith-passthrough-and-lazy-leak",
+          "commit_sha": "6a336a225860",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/companionKPIService.js",
+            "src/ai/companionSubdomains.test.mjs",
+            "src/ai/companionThinkingController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/versionRegistry.js",
+            "src/services/speechEngine.js",
+            "src/services/speechQueueManager.js",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T09:11:42+00:00"
+        },
+        {
+          "work_item_id": "scrum-fix-b59e3e2e",
+          "commit_sha": "fa29abdfb63e",
+          "paths": [
+            "css/components/modals.css",
+            "css/responsive/mobile.css",
+            "src/core/homeAppearance.test.mjs",
+            "index.html",
+            "css/components/home.css",
+            "css/components/navigation.css",
+            "css/components/panels.css",
+            "css/layout/desktop.css",
+            "src/main.js",
+            "css/base/variables.css",
+            "src/core/appearanceController.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T06:19:29+00:00"
+        }
+      ],
+      "total_deliveries": 6,
+      "injected_count": 4,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.3333,
+      "qa_first_pass_score": 1.55,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/ai/aiCompanion.js": {
+          "hits": 4,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.5459,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 4,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.5459,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.6667,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.4862,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.3333,
+          "qa_first_pass_score": 0.625,
+          "confidence": 0.4268,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 2,
+          "injected_count": 3,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.3779,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/versionRegistry.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.3179,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.55,
+          "confidence": 0.3179,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "index.html": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.625,
+          "confidence": 0.2964,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/ai/autoQAEngine.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.228,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/modelRegistry.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.228,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/companionKPIService.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 0.925,
+          "confidence": 0.1897,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ai/companionSubdomains.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 0.925,
+          "confidence": 0.1897,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-04T04:48:33+00:00"
+    },
+    "ai-companion-qa-engine": {
+      "component_id": "ai-companion-qa-engine",
+      "domain_id": "ai-companion-evaluation",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-init-fnd-showcase-monolith-tight-coupling",
+          "commit_sha": "72e4849e856e",
+          "paths": [
+            "index.html",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/fileUploadController.js",
+            "src/core/homeController.js",
+            "src/core/versionRegistry.js",
+            "src/core/workbenchOrchestrator.test.mjs",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T22:48:36+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-code-duplication",
+          "commit_sha": "5f37f027f6ef",
+          "paths": [
+            "docs/navigation.json",
+            "src/ai/aiCompanion.js",
+            "src/ai/companionSpeechController.js",
+            "src/components/directline/DirectEngineConnector.js",
+            "src/components/directline/DirectLineService.js",
+            "src/services/simpleLoggingManager.js",
+            "src/services/speechEngine.js",
+            "src/utils/helpers.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:09:26+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-companion-thinking-and-kpi-untrusted-h",
+          "commit_sha": "7d0cca7a7faa",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/promptManager.js",
+            "src/utils/helpers.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js"
+          ],
+          "qa_retries": 3,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:10:47+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-silent-errors",
+          "commit_sha": "418740d8382d",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js",
+            "gateway/src/http/verificationApi.js",
+            "gateway/src/runtime/lifecycle.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:17:00+00:00"
+        },
+        {
+          "work_item_id": "rev-companion-monolith-passthrough-and-lazy-leak",
+          "commit_sha": "6a336a225860",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/companionKPIService.js",
+            "src/ai/companionSubdomains.test.mjs",
+            "src/ai/companionThinkingController.js",
+            "src/core/appearanceController.js",
+            "src/core/application.js",
+            "src/core/versionRegistry.js",
+            "src/services/speechEngine.js",
+            "src/services/speechQueueManager.js",
+            "src/ui/aboutSection.js",
+            "src/ui/messageRenderer.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T09:11:42+00:00"
+        }
+      ],
+      "total_deliveries": 5,
+      "injected_count": 5,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.6,
+      "qa_first_pass_score": 2.37,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/ai/aiCompanion.js": {
+          "hits": 5,
+          "injected_count": 1,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.6,
+          "qa_first_pass_score": 2.37,
+          "confidence": 0.916,
+          "health_status": "healthy",
+          "metabolism_state": "promoted",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 4,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 1.64,
+          "confidence": 0.718,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/messageRenderer.js": {
+          "hits": 3,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 2.37,
+          "confidence": 0.578,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/ui/aboutSection.js": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.64,
+          "confidence": 0.44,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/services/speechEngine.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.73,
+          "confidence": 0.422,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.64,
+          "confidence": 0.4,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/versionRegistry.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.64,
+          "confidence": 0.4,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T09:11:42+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.64,
+          "confidence": 0.3381,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/companionSpeechController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 1.0,
+          "qa_first_pass_score": 1.37,
+          "confidence": 0.3341,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-02T23:09:26+00:00"
+        },
+        "src/ai/autoQAEngine.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.318,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/modelRegistry.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.318,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/utils/helpers.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.73,
+          "confidence": 0.314,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T00:10:47+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-04T04:48:33+00:00"
+    },
+    "browser-encrypted-storage": {
+      "component_id": "browser-encrypted-storage",
+      "domain_id": "companion-workbench",
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-home-card-hover-only-actions-and-light",
+          "commit_sha": "a62378f01806",
+          "paths": [
+            "css/components/home.css",
+            "src/core/homeController.js",
+            "src/core/appearanceController.js",
+            "index.html",
+            "src/ui/aboutSection.js",
+            "css/base/variables.css",
+            "src/core/homeAppearance.test.mjs",
+            "src/utils/i18n.js"
+          ],
+          "qa_retries": 0,
+          "first_pass_qa": true,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:10:38+00:00"
+        },
+        {
+          "work_item_id": "auto-heal-companion-thinking-and-kpi-untrusted-h",
+          "commit_sha": "7d0cca7a7faa",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/promptManager.js",
+            "src/utils/helpers.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js"
+          ],
+          "qa_retries": 3,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:10:47+00:00"
+        },
+        {
+          "work_item_id": "scrum-fix-b59e3e2e",
+          "commit_sha": "fa29abdfb63e",
+          "paths": [
+            "css/components/modals.css",
+            "css/responsive/mobile.css",
+            "src/core/homeAppearance.test.mjs",
+            "index.html",
+            "css/components/home.css",
+            "css/components/navigation.css",
+            "css/components/panels.css",
+            "css/layout/desktop.css",
+            "src/main.js",
+            "css/base/variables.css",
+            "src/core/appearanceController.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-04T06:19:29+00:00"
+        }
+      ],
+      "total_deliveries": 3,
+      "injected_count": 6,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.3333,
+      "qa_first_pass_score": 0.7,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "css/base/variables.css": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.6361,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/home.css": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.6361,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "index.html": {
+          "hits": 2,
+          "injected_count": 2,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.6361,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/appearanceController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.5961,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/homeAppearance.test.mjs": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.5961,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 2,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.5,
+          "qa_first_pass_score": 0.7,
+          "confidence": 0.5961,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/modals.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3216,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/navigation.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3216,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/components/panels.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3216,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/layout/desktop.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3216,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "css/responsive/mobile.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3216,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        },
+        "src/main.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.3216,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-04T06:19:29+00:00"
+        }
+      },
+      "last_injected_at": "2026-12-04T04:48:33+00:00"
+    },
+    "local-dev-proxies-supervisor": {
+      "component_id": "local-dev-proxies-supervisor",
+      "domain_id": "local-d2e-router",
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-local-server-path-traversal-and-open-s",
+          "commit_sha": "876d5ff9c24d",
+          "paths": [
+            "chat-server.js",
+            "ollama-proxy.js",
+            "gateway/scripts/fakeRouterServer.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:21:09+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "chat-server.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:21:09+00:00"
+        },
+        "gateway/scripts/fakeRouterServer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:21:09+00:00"
+        },
+        "ollama-proxy.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:21:09+00:00"
+        }
+      }
+    },
+    "streaming-state-engine": {
+      "component_id": "streaming-state-engine",
+      "domain_id": "custom-agent-ux-kit",
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-layer-boundary",
+          "commit_sha": "ad31f34db36b",
+          "paths": [
+            "gateway/src/shared/streamingActivity.js",
+            "src/components/svg-icon-manager/lib/IconLibrary.js",
+            "src/components/svg-icon-manager/unified-index.js",
+            "docs/navigation.json"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-02T23:49:31+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "docs/navigation.json": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "gateway/src/shared/streamingActivity.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "src/components/svg-icon-manager/lib/IconLibrary.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        },
+        "src/components/svg-icon-manager/unified-index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-02T23:49:31+00:00"
+        }
+      }
+    },
+    "d2e-router-http-gateway": {
+      "component_id": "d2e-router-http-gateway",
+      "domain_id": "local-d2e-router",
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-silent-errors",
+          "commit_sha": "418740d8382d",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js",
+            "gateway/src/http/verificationApi.js",
+            "gateway/src/runtime/lifecycle.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:17:00+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "gateway/src/http/verificationApi.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "gateway/src/runtime/lifecycle.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/autoQAEngine.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/modelRegistry.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        }
+      }
+    },
+    "router-turn-lifecycle-core": {
+      "component_id": "router-turn-lifecycle-core",
+      "domain_id": "local-d2e-router",
+      "recent_deliveries": [
+        {
+          "work_item_id": "auto-heal-silent-errors",
+          "commit_sha": "418740d8382d",
+          "paths": [
+            "src/ai/aiCompanion.js",
+            "src/ai/autoQAEngine.js",
+            "src/ai/modelRegistry.js",
+            "src/core/application.js",
+            "gateway/src/http/verificationApi.js",
+            "gateway/src/runtime/lifecycle.js",
+            "src/core/homeController.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T00:17:00+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "gateway/src/http/verificationApi.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "gateway/src/runtime/lifecycle.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/aiCompanion.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/autoQAEngine.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/ai/modelRegistry.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/core/application.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        },
+        "src/core/homeController.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.82,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T00:17:00+00:00"
+        }
+      }
+    },
+    "interactive-card-citation-ui": {
+      "component_id": "interactive-card-citation-ui",
+      "domain_id": "companion-workbench",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+          "commit_sha": "fa5c8550164a",
+          "paths": [
+            "docs/design-archive/figma-mockup/Unified Chat Component.make",
+            "docs/design-archive/figma-mockup/Unified Chat Component.zip",
+            "docs/navigation.json",
+            "examples/agent-ux/ConversationView.browserChecks.js",
+            "examples/agent-ux/ConversationView.js",
+            "examples/agent-ux/agent-ux.test.mjs",
+            "examples/agent-ux/app.js",
+            "examples/agent-ux/index.html",
+            "examples/agent-ux/liveTransport.js",
+            "examples/agent-ux/profiles.js",
+            "examples/agent-ux/replayTransport.js",
+            "examples/agent-ux/styles.css"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:37:12+00:00"
+        },
+        {
+          "work_item_id": "rev-init-fnd-unified-chat-missing-renderer",
+          "commit_sha": "8002d6fca8f1",
+          "paths": [
+            "src/components/chat/styles/component.css",
+            "src/components/chat/ui/UnifiedChat.js",
+            "src/components/chat/ui/UnifiedChat.test.mjs",
+            "src/components/chat/ui/MessageRenderer.js",
+            "src/components/chat/index.js",
+            "src/components/chat/adapters/BaseAdapter.js"
+          ],
+          "qa_retries": 1,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:48:48+00:00"
+        }
+      ],
+      "total_deliveries": 2,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "src/components/chat/adapters/BaseAdapter.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/index.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/styles/component.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/ui/MessageRenderer.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/ui/UnifiedChat.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "src/components/chat/ui/UnifiedChat.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.462,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:48:48+00:00"
+        },
+        "docs/design-archive/figma-mockup/Unified Chat Component.make": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "docs/design-archive/figma-mockup/Unified Chat Component.zip": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "docs/navigation.json": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/ConversationView.browserChecks.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/ConversationView.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/agent-ux.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.2969,
+          "health_status": "healthy",
+          "metabolism_state": "demoted",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        }
+      }
+    },
+    "lightweight-agent-ux-sample": {
+      "component_id": "lightweight-agent-ux-sample",
+      "domain_id": "companion-workbench",
+      "recent_deliveries": [
+        {
+          "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+          "commit_sha": "fa5c8550164a",
+          "paths": [
+            "docs/design-archive/figma-mockup/Unified Chat Component.make",
+            "docs/design-archive/figma-mockup/Unified Chat Component.zip",
+            "docs/navigation.json",
+            "examples/agent-ux/ConversationView.browserChecks.js",
+            "examples/agent-ux/ConversationView.js",
+            "examples/agent-ux/agent-ux.test.mjs",
+            "examples/agent-ux/app.js",
+            "examples/agent-ux/index.html",
+            "examples/agent-ux/liveTransport.js",
+            "examples/agent-ux/profiles.js",
+            "examples/agent-ux/replayTransport.js",
+            "examples/agent-ux/styles.css"
+          ],
+          "qa_retries": 2,
+          "first_pass_qa": false,
+          "succeeded": true,
+          "delivered_at": "2026-12-03T08:37:12+00:00"
+        }
+      ],
+      "total_deliveries": 1,
+      "injected_count": 0,
+      "success_rate": 1.0,
+      "first_pass_rate": 0.0,
+      "qa_first_pass_score": 0.0,
+      "health_status": "healthy",
+      "metabolism_state": "active",
+      "path_stats": {
+        "docs/design-archive/figma-mockup/Unified Chat Component.make": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "docs/design-archive/figma-mockup/Unified Chat Component.zip": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "docs/navigation.json": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/ConversationView.browserChecks.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/ConversationView.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/agent-ux.test.mjs": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/app.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/index.html": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/liveTransport.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/profiles.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/replayTransport.js": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        },
+        "examples/agent-ux/styles.css": {
+          "hits": 1,
+          "injected_count": 0,
+          "success_rate": 1.0,
+          "first_pass_rate": 0.0,
+          "qa_first_pass_score": 0.0,
+          "confidence": 0.68,
+          "health_status": "healthy",
+          "metabolism_state": "active",
+          "last_seen_at": "2026-12-03T08:37:12+00:00"
+        }
+      }
+    }
+  },
+  "archived_stale_paths": [
+    {
+      "bucket": "goal",
+      "node_id": "req-persona-dimension-autoqa",
+      "path": "src/services/loggingManager.js",
+      "reason": "source_path_deleted",
+      "archived_at": "2026-12-03T08:37:12+00:00",
+      "previous_hits": 1,
+      "injected_count": 0
+    },
+    {
+      "bucket": "component",
+      "node_id": "directline-transport",
+      "path": "src/services/loggingManager.js",
+      "reason": "source_path_deleted",
+      "archived_at": "2026-12-03T08:37:12+00:00",
+      "previous_hits": 1,
+      "injected_count": 0
+    },
+    {
+      "bucket": "component",
+      "node_id": "browser-d2e-connector",
+      "path": "src/services/loggingManager.js",
+      "reason": "source_path_deleted",
+      "archived_at": "2026-12-03T08:37:12+00:00",
+      "previous_hits": 1,
+      "injected_count": 0
+    },
+    {
+      "bucket": "component",
+      "node_id": "rich-message-renderer",
+      "path": "src/services/loggingManager.js",
+      "reason": "source_path_deleted",
+      "archived_at": "2026-12-03T08:37:12+00:00",
+      "previous_hits": 1,
+      "injected_count": 0
+    }
+  ],
+  "index_miss_events": [
+    {
+      "work_item_id": "rev-init-fnd-legacy-connector-guide-and-doc-nav",
+      "goal_node_id": "mod-browser-transports",
+      "component_ids": [
+        "directline-transport",
+        "browser-d2e-connector"
+      ],
+      "missed_path": ".gitignore",
+      "miss_kind": "novel_extension",
+      "pattern_key": "ext:no_ext",
+      "auto_remediated": false,
+      "recorded_at": "2026-12-02T22:42:40+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/ConversationView.browserChecks.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/ConversationView.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/agent-ux.test.mjs",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/app.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/index.html",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/liveTransport.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/profiles.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/replayTransport.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "goal_node_id": "req-standalone-webcomponent-chat",
+      "component_ids": [
+        "companion-shell-ui",
+        "interactive-card-citation-ui",
+        "lightweight-agent-ux-sample"
+      ],
+      "missed_path": "examples/agent-ux/styles.css",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-standalone-webcomponent-chat->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-03T08:37:12+00:00"
+    },
+    {
+      "work_item_id": "scrum-fix-b59e3e2e",
+      "goal_node_id": "req-agent-hub-card-grid",
+      "component_ids": [
+        "companion-shell-ui",
+        "workbench-orchestrator",
+        "browser-encrypted-storage"
+      ],
+      "missed_path": "src/core/homeAppearance.test.mjs",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-agent-hub-card-grid->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T06:19:29+00:00"
+    },
+    {
+      "work_item_id": "scrum-fix-b59e3e2e",
+      "goal_node_id": "req-agent-hub-card-grid",
+      "component_ids": [
+        "companion-shell-ui",
+        "workbench-orchestrator",
+        "browser-encrypted-storage"
+      ],
+      "missed_path": "src/core/homeController.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-agent-hub-card-grid->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T06:19:29+00:00"
+    },
+    {
+      "work_item_id": "scrum-fix-b59e3e2e",
+      "goal_node_id": "req-agent-hub-card-grid",
+      "component_ids": [
+        "companion-shell-ui",
+        "workbench-orchestrator",
+        "browser-encrypted-storage"
+      ],
+      "missed_path": "src/utils/mobileUtils.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-agent-hub-card-grid->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T06:19:29+00:00"
+    },
+    {
+      "work_item_id": "scrum-feat-44df1201",
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport"
+      ],
+      "missed_path": "css/components/messages.css",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-browser-d2e-sse-connector->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "work_item_id": "scrum-feat-44df1201",
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport"
+      ],
+      "missed_path": "css/components/modals.css",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-browser-d2e-sse-connector->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "work_item_id": "scrum-feat-44df1201",
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport"
+      ],
+      "missed_path": "css/components/panels.css",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-browser-d2e-sse-connector->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "work_item_id": "scrum-feat-44df1201",
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport"
+      ],
+      "missed_path": "src/core/streamingHubParity.test.mjs",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-browser-d2e-sse-connector->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "work_item_id": "scrum-feat-44df1201",
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport"
+      ],
+      "missed_path": "src/ui/creditBreakdownModal.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-browser-d2e-sse-connector->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "work_item_id": "scrum-feat-44df1201",
+      "goal_node_id": "req-browser-d2e-sse-connector",
+      "component_ids": [
+        "companion-shell-ui",
+        "rich-message-renderer",
+        "directline-transport"
+      ],
+      "missed_path": "src/ui/turnWorkPanel.js",
+      "miss_kind": "missing_ontology_edge",
+      "pattern_key": "edge:req-browser-d2e-sse-connector->companion-shell-ui",
+      "auto_remediated": true,
+      "recorded_at": "2026-12-04T07:05:27+00:00"
+    }
+  ],
+  "index_miss_insights": [
+    {
+      "pattern_key": "ext:no_ext",
+      "miss_kind": "novel_extension",
+      "hit_count": 1,
+      "sample_paths": [
+        ".gitignore"
+      ],
+      "upgrade_recommended": false,
+      "recommendation": "观察中（1/2）：ext:no_ext",
+      "updated_at": "2026-12-04T07:05:27+00:00"
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "schema": "delivery_board.conventions.v1",
+  "design_principles": [],
+  "quality_rules": [
+    {
+      "id": "qr-dom-sanitization-and-behavioral-tests",
+      "version": 1,
+      "status": "active",
+      "title": "前端非受信内容净化与工作台行为级单测准则",
+      "statement": "所有将外部文本、文件名或 Markdown 插入 DOM 的路径必须使用 textContent、Utils.escapeHtml 或 DOMPurify.sanitize 净化；新增或重构工作台控制器时必须配备驱动真实状态与 DOM 交互的行为级单测，不得仅以源码字符串正则匹配代替行为验证。",
+      "component_ids": [
+        "lightweight-agent-ux-sample",
+        "workbench-orchestrator"
+      ],
+      "goal_ids": [],
+      "sources": [
+        "src/core/workbenchOrchestrator.test.mjs",
+        "examples/agent-ux/ConversationView.js",
+        "src/core/fileUploadController.js"
+      ],
+      "updated_at": "2026-12-02T23:05:01.278354+00:00",
+      "rule": "所有将外部文本、文件名或 Markdown 插入 DOM 的路径必须使用 textContent、Utils.escapeHtml 或 DOMPurify.sanitize 净化；新增或重构工作台控制器时必须配备驱动真实状态与 DOM 交互的行为级单测，不得仅以源码字符串正则匹配代替行为验证。",
+      "kind": "must",
+      "idle_deliveries_since_hit": 0,
+      "qa_first_pass_score": 2.3,
+      "qa_first_pass_count": 3,
+      "last_qa_pass_work_item_id": "scrum-feat-44df1201",
+      "last_qa_pass_at": "2026-12-04T07:05:27+00:00",
+      "injected_count": 20,
+      "hit_count": 20,
+      "qa_rework_count": 4,
+      "health_status": "healthy",
+      "source_health": {
+        "status": "healthy",
+        "valid_sources": [
+          "src/core/workbenchOrchestrator.test.mjs",
+          "examples/agent-ux/ConversationView.js",
+          "src/core/fileUploadController.js"
+        ],
+        "missing_sources": [],
+        "missing_symbols": []
+      },
+      "metabolism_score": 6.075,
+      "metabolism_state": "promoted",
+      "pinned": true,
+      "last_injected_at": "2026-12-04T06:49:15+00:00",
+      "last_hit_at": "2026-12-04T06:49:15+00:00"
+    },
+    {
+      "id": "qr-cand-antipatch-a149c5ff",
+      "version": 1,
+      "status": "retired",
+      "title": "[候选待审·结构收敛防复发] index.html 单一真源反补丁门禁",
+      "statement": "【反补丁自进化候选 · 源自 scrum-fix-b59e3e2e】在 `index.html` 严禁局部套壳遮罩或复制散装 if/else 分支；同类状态/契约变更必须收敛至唯一权威纯函数；600~799 行仅软提醒，超过 800 行才由大文件塞肉否决（沉淀依据：通过 --shell-sidebar-offset 与统一 z-index 令牌收敛桌面与窄屏壳层布局，在 mobile.css 重置 #container backdrop-filter:none 恢复视口 fixed 包含块，移除 modals.css 主题卡片嵌套 max-height 截断，并通过 NAV_ACTION_ICONS 与 [data-n）。",
+      "severity": "WARNING",
+      "component_ids": [
+        "companion-shell-ui",
+        "browser-encrypted-storage",
+        "speech-knowledge-services"
+      ],
+      "goal_ids": [
+        "req-agent-hub-card-grid"
+      ],
+      "sources": [
+        "index.html",
+        "css/components/home.css",
+        "css/components/navigation.css",
+        "css/components/panels.css"
+      ],
+      "updated_at": "2026-12-04T06:19:29+00:00",
+      "source_origin": "self_evolved",
+      "rule": "【反补丁自进化候选 · 源自 scrum-fix-b59e3e2e】在 `index.html` 严禁局部套壳遮罩或复制散装 if/else 分支；同类状态/契约变更必须收敛至唯一权威纯函数；600~799 行仅软提醒，超过 800 行才由大文件塞肉否决（沉淀依据：通过 --shell-sidebar-offset 与统一 z-index 令牌收敛桌面与窄屏壳层布局，在 mobile.css 重置 #container backdrop-filter:none 恢复视口 fixed 包含块，移除 modals.css 主题卡片嵌套 max-height 截断，并通过 NAV_ACTION_ICONS 与 [data-n）。",
+      "kind": "should",
+      "metabolism_state": "archived_zombie"
+    },
+    {
+      "id": "qr-cand-antipatch-e9583449",
+      "version": 1,
+      "status": "retired",
+      "title": "[候选待审·结构收敛防复发] aiCompanion.js 单一真源反补丁门禁",
+      "statement": "【反补丁自进化候选 · 源自 auto-heal-silent-errors】在 `aiCompanion.js` 严禁局部套壳遮罩或复制散装 if/else 分支；同类状态/契约变更必须收敛至唯一权威纯函数；600~799 行仅软提醒，超过 800 行才由大文件塞肉否决（沉淀依据：1) 合入最新本地 main（7d0cca7），无损解决 docs/ARCHITECTURE_BLUEPRINT.md 与 docs/MODULE_CONTRACTS.md 并发冲突，同时保留单向分层隔离、Utils.escapeHtml 单真源与异常可观测隔离契约；2) 完整保留并复验 8 处异常可观测收敛修复（verificationApi.js::pa）。",
+      "severity": "WARNING",
+      "component_ids": [
+        "ai-companion-qa-engine",
+        "workbench-orchestrator",
+        "directline-transport",
+        "browser-d2e-connector"
+      ],
+      "goal_ids": [
+        "mod-router-delegated-auth"
+      ],
+      "sources": [
+        "src/ai/aiCompanion.js",
+        "src/ai/autoQAEngine.js",
+        "src/ai/modelRegistry.js",
+        "src/core/application.js"
+      ],
+      "updated_at": "2026-12-03T00:17:00+00:00",
+      "source_origin": "self_evolved",
+      "rule": "【反补丁自进化候选 · 源自 auto-heal-silent-errors】在 `aiCompanion.js` 严禁局部套壳遮罩或复制散装 if/else 分支；同类状态/契约变更必须收敛至唯一权威纯函数；600~799 行仅软提醒，超过 800 行才由大文件塞肉否决（沉淀依据：1) 合入最新本地 main（7d0cca7），无损解决 docs/ARCHITECTURE_BLUEPRINT.md 与 docs/MODULE_CONTRACTS.md 并发冲突，同时保留单向分层隔离、Utils.escapeHtml 单真源与异常可观测隔离契约；2) 完整保留并复验 8 处异常可观测收敛修复（verificationApi.js::pa）。",
+      "kind": "should",
+      "metabolism_state": "archived_zombie"
+    },
+    {
+      "id": "qr-cand-antipatch-b9a88244",
+      "version": 1,
+      "status": "retired",
+      "title": "[候选待审·禁症状遮罩] verificationApi.js 单一真源反补丁门禁",
+      "statement": "【反补丁自进化候选 · 源自 auto-heal-silent-errors】在 `verificationApi.js` 严禁局部套壳遮罩或复制散装 if/else 分支；同类状态/契约变更必须收敛至唯一权威纯函数；600~799 行仅软提醒，超过 800 行才由大文件塞肉否决（沉淀依据：拉取并合入最新本地 main（7d0cca7），无损解决 docs/ARCHITECTURE_BLUEPRINT.md（架构级守恒不变量第 1-3 条）与 docs/MODULE_CONTRACTS.md（测试矩阵条目）并发合流冲突，保留单向分层、实体转义单真源与异常可观测隔离全部条款并通过三阶段门禁与 35 项单测。）。",
+      "severity": "WARNING",
+      "component_ids": [
+        "d2e-router-http-gateway",
+        "workbench-orchestrator",
+        "ai-companion-qa-engine",
+        "router-turn-lifecycle-core"
+      ],
+      "goal_ids": [
+        "mod-router-delegated-auth"
+      ],
+      "sources": [
+        "gateway/src/http/verificationApi.js",
+        "gateway/src/runtime/lifecycle.js",
+        "src/ai/aiCompanion.js",
+        "src/core/homeController.js"
+      ],
+      "updated_at": "2026-12-03T00:14:46+00:00",
+      "source_origin": "self_evolved",
+      "rule": "【反补丁自进化候选 · 源自 auto-heal-silent-errors】在 `verificationApi.js` 严禁局部套壳遮罩或复制散装 if/else 分支；同类状态/契约变更必须收敛至唯一权威纯函数；600~799 行仅软提醒，超过 800 行才由大文件塞肉否决（沉淀依据：拉取并合入最新本地 main（7d0cca7），无损解决 docs/ARCHITECTURE_BLUEPRINT.md（架构级守恒不变量第 1-3 条）与 docs/MODULE_CONTRACTS.md（测试矩阵条目）并发合流冲突，保留单向分层、实体转义单真源与异常可观测隔离全部条款并通过三阶段门禁与 35 项单测。）。",
+      "kind": "should",
+      "metabolism_state": "archived_zombie"
+    }
+  ],
+  "architecture_decisions": [],
+  "memory_cards": [],
+  "po_feedback_lessons": [
+    {
+      "id": "exp-9b0263eea0",
+      "version": 1,
+      "status": "active",
+      "source_kind": "qa_rework_loop",
+      "title": "返修防复发：拉取并合入最新本地 main（7d0cca7），无损解决…",
+      "statement": "返修防复发：拉取并合入最新本地 main（7d0cca7），无损解决 docs/ARCHITECTURE_BLUEPRINT.md（架构级守恒不变量第 1…",
+      "domain_id": "local-d2e-router",
+      "component_ids": [
+        "ai-companion-qa-engine",
+        "workbench-orchestrator"
+      ],
+      "goal_ids": [
+        "mod-router-delegated-auth"
+      ],
+      "sources": [
+        "src/ai/aiCompanion.js",
+        "src/ai/autoQAEngine.js",
+        "src/ai/modelRegistry.js",
+        "src/core/application.js"
+      ],
+      "hit_count": 14,
+      "injected_count": 14,
+      "qa_first_pass_score": 2.0,
+      "qa_first_pass_count": 2,
+      "qa_rework_count": 2,
+      "idle_deliveries_since_hit": 0,
+      "reinforce_count": 1,
+      "max_stale_limit": 24,
+      "origin_work_item_id": "auto-heal-silent-errors",
+      "created_at": "2026-12-03T00:17:00+00:00",
+      "updated_at": "2026-12-03T00:17:00+00:00",
+      "last_hit_at": "2026-12-04T06:49:15+00:00",
+      "health_status": "healthy",
+      "source_health": {
+        "status": "healthy",
+        "valid_sources": [
+          "src/ai/aiCompanion.js",
+          "src/ai/autoQAEngine.js",
+          "src/ai/modelRegistry.js",
+          "src/core/application.js"
+        ],
+        "missing_sources": [],
+        "missing_symbols": []
+      },
+      "metabolism_score": 6.6,
+      "metabolism_state": "promoted",
+      "pinned": true,
+      "last_injected_at": "2026-12-04T06:49:15+00:00",
+      "last_qa_pass_work_item_id": "scrum-feat-44df1201",
+      "last_qa_pass_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "id": "exp-0e25e59ad2",
+      "version": 1,
+      "status": "active",
+      "source_kind": "qa_rework_loop",
+      "title": "返修防复发：业务代码清理、56/56 定向单测及浏览器实机核验均已达…",
+      "statement": "返修防复发：业务代码清理、56/56 定向单测及浏览器实机核验均已达标，但 execute_deterministic_release 调用的全仓四位一体…",
+      "domain_id": "companion-workbench",
+      "component_ids": [
+        "companion-shell-ui",
+        "workbench-orchestrator",
+        "browser-encrypted-storage"
+      ],
+      "goal_ids": [
+        "req-standalone-webcomponent-chat"
+      ],
+      "sources": [
+        "src/main.js",
+        "src/utils/localStorageProtection.js",
+        "src/core/versionRegistry.js",
+        "src/ui/aboutSection.js"
+      ],
+      "hit_count": 10,
+      "injected_count": 10,
+      "qa_first_pass_score": 2.0,
+      "qa_first_pass_count": 2,
+      "qa_rework_count": 3,
+      "idle_deliveries_since_hit": 0,
+      "reinforce_count": 1,
+      "max_stale_limit": 24,
+      "origin_work_item_id": "rev-workspace-dead-queues-and-mockup-bloat",
+      "created_at": "2026-12-03T08:37:12+00:00",
+      "updated_at": "2026-12-03T08:37:12+00:00",
+      "last_hit_at": "2026-12-04T06:49:15+00:00",
+      "health_status": "healthy",
+      "source_health": {
+        "status": "healthy",
+        "valid_sources": [
+          "src/main.js",
+          "src/utils/localStorageProtection.js",
+          "src/core/versionRegistry.js",
+          "src/ui/aboutSection.js"
+        ],
+        "missing_sources": [],
+        "missing_symbols": []
+      },
+      "metabolism_score": 5.65,
+      "metabolism_state": "promoted",
+      "pinned": true,
+      "last_injected_at": "2026-12-04T06:49:15+00:00",
+      "last_qa_pass_work_item_id": "scrum-feat-44df1201",
+      "last_qa_pass_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "id": "exp-daf0ad52e4",
+      "version": 1,
+      "status": "active",
+      "source_kind": "qa_rework_loop",
+      "title": "返修防复发：1) 移动端 css/responsive/mobile…",
+      "statement": "返修防复发：1) 移动端 css/responsive/mobile.css 的 #container 未清除 desktop.css 继承的 backd…",
+      "domain_id": "companion-workbench",
+      "component_ids": [
+        "companion-shell-ui"
+      ],
+      "goal_ids": [
+        "req-agent-hub-card-grid"
+      ],
+      "sources": [
+        "index.html",
+        "css/components/home.css",
+        "css/components/navigation.css",
+        "css/components/panels.css"
+      ],
+      "hit_count": 2,
+      "injected_count": 2,
+      "qa_first_pass_score": 1.0,
+      "qa_first_pass_count": 1,
+      "qa_rework_count": 0,
+      "idle_deliveries_since_hit": 0,
+      "reinforce_count": 1,
+      "max_stale_limit": 24,
+      "origin_work_item_id": "scrum-fix-b59e3e2e",
+      "created_at": "2026-12-04T06:19:29+00:00",
+      "updated_at": "2026-12-04T06:19:29+00:00",
+      "last_hit_at": "2026-12-04T06:49:15+00:00",
+      "health_status": "healthy",
+      "source_health": {
+        "status": "healthy",
+        "valid_sources": [
+          "index.html",
+          "css/components/home.css",
+          "css/components/navigation.css",
+          "css/components/panels.css"
+        ],
+        "missing_sources": [],
+        "missing_symbols": []
+      },
+      "metabolism_score": 2.95,
+      "metabolism_state": "active",
+      "pinned": false,
+      "last_injected_at": "2026-12-04T06:49:15+00:00",
+      "last_qa_pass_work_item_id": "scrum-feat-44df1201",
+      "last_qa_pass_at": "2026-12-04T07:05:27+00:00"
+    },
+    {
+      "id": "exp-d4b291a64f",
+      "version": 1,
+      "status": "active",
+      "source_kind": "qa_rework_loop",
+      "title": "返修防复发：同步合入最新 main 分支（fa5c855）并解决 d…",
+      "statement": "返修防复发：同步合入最新 main 分支（fa5c855）并解决 docs/MODULE_CONTRACTS.md 兼容与测试矩阵行的合并冲突，同时完整保…",
+      "domain_id": "companion-workbench",
+      "component_ids": [
+        "interactive-card-citation-ui"
+      ],
+      "goal_ids": [
+        "req-standalone-webcomponent-chat"
+      ],
+      "sources": [
+        "src/components/chat/ui/UnifiedChat.js",
+        "src/components/chat/ui/MessageRenderer.js",
+        "src/components/chat/index.js",
+        "src/components/chat/styles/component.css"
+      ],
+      "hit_count": 1,
+      "injected_count": 1,
+      "qa_first_pass_score": 0.0,
+      "qa_first_pass_count": 0,
+      "qa_rework_count": 1,
+      "idle_deliveries_since_hit": 1,
+      "reinforce_count": 2,
+      "max_stale_limit": 24,
+      "origin_work_item_id": "rev-init-fnd-unified-chat-missing-renderer",
+      "created_at": "2026-12-03T08:41:19+00:00",
+      "updated_at": "2026-12-03T08:48:48+00:00",
+      "last_hit_at": "2026-12-03T08:41:19+00:00",
+      "health_status": "healthy",
+      "source_health": {
+        "status": "healthy",
+        "valid_sources": [
+          "src/components/chat/ui/UnifiedChat.js",
+          "src/components/chat/ui/MessageRenderer.js",
+          "src/components/chat/index.js",
+          "src/components/chat/styles/component.css"
+        ],
+        "missing_sources": [],
+        "missing_symbols": []
+      },
+      "metabolism_score": 1.15,
+      "metabolism_state": "active",
+      "pinned": false,
+      "last_injected_at": "2026-12-03T08:41:19+00:00"
+    },
+    {
+      "id": "exp-ad12980563",
+      "version": 1,
+      "status": "active",
+      "source_kind": "qa_rework_loop",
+      "title": "返修防复发：根目录本地开发静态服务与代理脚本未默认绑定 127.0.…",
+      "statement": "返修防复发：根目录本地开发静态服务与代理脚本未默认绑定 127.0.0.1 回环接口，缺少统一的 realpath 根目录沙箱、回环同源 CORS 守卫与…",
+      "domain_id": "local-d2e-router",
+      "component_ids": [
+        "local-dev-proxies-supervisor"
+      ],
+      "goal_ids": [
+        "req-loopback-v1-sse-turns"
+      ],
+      "sources": [
+        "chat-server.js",
+        "ollama-proxy.js",
+        "gateway/scripts/fakeRouterServer.js",
+        "gateway/test/localDevServersSecurity.test.js"
+      ],
+      "hit_count": 0,
+      "injected_count": 0,
+      "qa_first_pass_score": 0.0,
+      "qa_first_pass_count": 0,
+      "qa_rework_count": 0,
+      "idle_deliveries_since_hit": 1,
+      "reinforce_count": 1,
+      "max_stale_limit": 24,
+      "origin_work_item_id": "auto-heal-local-server-path-traversal-and-open-s",
+      "created_at": "2026-12-02T23:21:09+00:00",
+      "updated_at": "2026-12-02T23:21:09+00:00",
+      "last_hit_at": "",
+      "health_status": "healthy",
+      "source_health": {
+        "status": "healthy",
+        "valid_sources": [
+          "chat-server.js",
+          "ollama-proxy.js",
+          "gateway/scripts/fakeRouterServer.js",
+          "gateway/test/localDevServersSecurity.test.js"
+        ],
+        "missing_sources": [],
+        "missing_symbols": []
+      },
+      "metabolism_score": 1.0,
+      "metabolism_state": "active",
+      "pinned": false
+    }
+  ],
+  "metabolism_audit_log": [
+    {
+      "timestamp": "2026-12-02T23:49:31+00:00",
+      "section": "po_feedback_lessons",
+      "id": "auto-heal-layer-boundary",
+      "transition": "admission->rejected_noise",
+      "reason": "guardrail_blocked:raw_error_or_conflict_code",
+      "source_kind": "qa_rework_loop",
+      "domain_id": "custom-agent-ux-kit",
+      "component_ids": [
+        "directline-transport"
+      ],
+      "sample": "合入本地主干门禁/冲突拦截（独立合流重试，不计入 QA 返修配额）：worktree_merge_conflict:illusion615/swarm-auto-heal-layer-boun",
+      "score": 0.0
+    },
+    {
+      "timestamp": "2026-12-03T00:10:47+00:00",
+      "section": "po_feedback_lessons",
+      "id": "auto-heal-companion-thinking-and-kpi-untrusted-h",
+      "transition": "admission->rejected_noise",
+      "reason": "guardrail_blocked:raw_error_or_conflict_code",
+      "source_kind": "qa_rework_loop",
+      "domain_id": "ai-companion-evaluation",
+      "component_ids": [
+        "ai-companion-qa-engine"
+      ],
+      "sample": "合入本地主干门禁/冲突拦截（独立合流重试，不计入 QA 返修配额）：worktree_merge_conflict:illusion615/swarm-auto-heal-companion-",
+      "score": 0.0
+    },
+    {
+      "timestamp": "2026-12-03T09:11:43+00:00",
+      "section": "po_feedback_lessons",
+      "id": "exp-9b0263eea0",
+      "transition": "active->promoted",
+      "reason": "high_vitality_first_pass_reinforcement",
+      "score": 4.6
+    },
+    {
+      "timestamp": "2026-12-03T09:11:43+00:00",
+      "section": "po_feedback_lessons",
+      "id": "exp-0e25e59ad2",
+      "transition": "active->promoted",
+      "reason": "high_vitality_first_pass_reinforcement",
+      "score": 2.4
+    }
+  ],
+  "metabolism_updated_at": "2026-12-04T07:05:27+00:00"
+}

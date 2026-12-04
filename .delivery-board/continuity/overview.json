@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "summary": "MCSChat 帮助开发者用原生浏览器技术定制 Microsoft Copilot Studio 智能体对话界面，无需前端打包工具即可直接运行。项目既提供方便提取复用的流式通信模块与四类轻量真实连接示例，也内置支持多智能体管理、流式消息渲染、AI 质量分析、语音播报和本地 D2E 路由网关的完整评测工作台。",
+  "source_kind": "native_source_analysis",
+  "sources": [
+    "README.md",
+    "docs/README.md",
+    "docs/zh/setup/quick-start.md",
+    "docs/zh/development/reuse-guide.md",
+    "examples/agent-ux/README.md",
+    "gateway/README.md"
+  ],
+  "generated_at": "2026-12-03T07:18:11.316909+00:00",
+  "overview_generated_at": "2026-12-03T07:18:11.316909+00:00"
+}

@@ -1,0 +1,19 @@
+rules:
+  - id: mcschat-no-unsanitized-marked-innerhtml
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "禁止将未经 DOMPurify.sanitize 净化的 marked.parse 输出直接赋值给 innerHTML，防止模型输出或对话摘要触发跨站脚本注入。"
+    metadata:
+      dimension_id: dim_7
+      decision_mode: auto_heal
+    pattern: |
+      $EL.innerHTML = marked.parse(...)
+  - id: mcschat-no-vacuous-test-assertion
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "禁止编写 assert.ok(true) 或 assert.equal(1, 1) 等恒真空壳断言；控制器与交互单测必须校验真实状态变更、DOM 输出或返回结果。"
+    metadata:
+      dimension_id: dim_3
+      decision_mode: auto_heal
+    pattern: |
+      assert.ok(true, ...)

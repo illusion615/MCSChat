@@ -1,0 +1,2463 @@
+{
+  "version": 1,
+  "kind": "native_source_analysis",
+  "summary": "MCSChat 是一套面向 Microsoft Copilot Studio 自定义智能体交互体验（Custom Agent UX）的原生前端参考实现与全功能 Companion 评测工作台，同时附带可选的本机 D2E 路由守护服务。系统完整覆盖 DirectLine 与 Direct-to-Engine 双通道流式通信、轻量四象限接入示例、多智能体与会话工作台、AI 伴侣对话评测与自动化质检，以及本机受控身份代理网关。",
+  "analysis_note": "由Scrum Master基于源码与文档分析生成。",
+  "components": [
+    {
+      "id": "companion-shell-ui",
+      "title": "智能体中心与导航壳层",
+      "path": "src/ui",
+      "source": "src/main.js",
+      "sources": [
+        "index.html",
+        "src/main.js",
+        "src/ui/aboutSection.js",
+        "css/base/variables.css",
+        "css/layout/desktop.css",
+        "css/components/home.css",
+        "css/responsive/mobile.css"
+      ],
+      "technology": "Browser ES Modules + CSS Design Tokens",
+      "description": "负责完整展示应用的页面入口启动、智能体卡片网格主页、侧边毛玻璃命令栏、外观与双语切换面板以及运行日志抽屉。",
+      "layer": "presentation",
+      "group": "主工作台界面簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "companion-workbench",
+      "invariants": "严格维持基础令牌、桌面布局、组件样式到移动端媒体查询的 CSS 加载顺序，启动超时 10 秒内必定移除首屏遮罩。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-agent-hub-theme",
+          "relation": "implements",
+          "reason": "提供智能体卡片主页展示、背景主题定制、中英文界面切换与侧边导航栏交互。",
+          "sources": [
+            "index.html",
+            "src/main.js",
+            "css/components/home.css"
+          ]
+        }
+      ],
+      "file_count": 7,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-agent-hub-theme"
+      ],
+      "doc_paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/en/README.md",
+        "docs/zh/README.md",
+        "docs/en/setup/quick-start.md",
+        "docs/zh/setup/quick-start.md",
+        "docs/en/setup/installation.md",
+        "docs/en/setup/configuration.md",
+        "docs/en/deployment/GITHUB_PAGES_DEPLOYMENT.md",
+        "docs/en/architecture/overview.md",
+        "docs/en/architecture/components.md",
+        "docs/zh/architecture/README.md",
+        "src/components/svg-icon-manager/README.md",
+        "docs/en/features/COPY_LOGS_FEATURE.md",
+        "docs/en/features/ENHANCED_DEBUGGING_FEATURES.md",
+        "docs/en/features/ENHANCED_ERROR_CAPTURE.md",
+        "docs/en/features/README.md",
+        "docs/en/features/mobile-responsive.md",
+        "docs/en/features/overview.md",
+        "docs/en/features/settings-panel-reorganization.md",
+        "docs/en/features/unified-conversation-experience.md",
+        "docs/zh/features/README.md",
+        "docs/en/troubleshooting/README.md",
+        "docs/en/troubleshooting/TEST_PAGE_TROUBLESHOOTING.md",
+        "docs/en/troubleshooting/mobile-issues.md",
+        "docs/zh/troubleshooting/README.md",
+        "docs/en/development/CONTRIBUTING.md",
+        "docs/zh/development/README.md",
+        "CHANGELOG.md",
+        "TODO.md",
+        "src/components/svg-icon-manager/CHANGELOG.md",
+        "docs/en/PROJECT_STATISTICS.md",
+        "docs/en/development/CODEBASE_IMPACT_ANALYSIS.md",
+        "docs/en/performance/CSS_MODULARIZATION_COMPLETE.md",
+        "docs/en/performance/ICON_MANAGER_ENHANCEMENT.md",
+        "docs/en/performance/LAYOUT_UPDATE_SUMMARY.md",
+        "docs/en/performance/PERFORMANCE_OPTIMIZATION.md",
+        "docs/en/performance/PERFORMANCE_OPTIMIZATION_COMPLETE.md",
+        "docs/en/performance/README.md",
+        "docs/en/migration/CSS_ICON_CLEANUP_COMPLETE.md",
+        "docs/en/migration/CSS_SIMPLIFICATION_COMPLETE.md",
+        "docs/en/migration/DEPRECATED_FILE_CLEANUP.md",
+        "docs/en/migration/ICONNITIALIZER_CLEANUP_COMPLETE.md",
+        "docs/en/migration/ICONNITIALIZER_MIGRATION_COMPLETE.md",
+        "docs/en/migration/ICON_STYLE_OPTIMIZATION_GUIDE.md",
+        "docs/en/migration/LEGACY_ICON_ANALYSIS.md",
+        "docs/en/migration/LEGACY_MIGRATION_SUMMARY.md",
+        "docs/en/migration/MIGRATION_COMPLETE.md",
+        "docs/en/migration/STYLES_MIGRATION_SUMMARY.md",
+        "docs/en/migration/SVG_ICON_MIGRATION_SUMMARY.md",
+        "docs/en/migration/TESTS_REMOVAL_SUMMARY.md",
+        "docs/en/migration/TEST_CLEANUP_SUMMARY.md",
+        "docs/en/migration/UNIFIED_ICON_API.md",
+        "docs/zh/migration/CSS简化完成.md",
+        "docs/en/development/CODE_CLEANUP_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_CLEANUP_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_CONSOLIDATION_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_REORGANIZATION_SUMMARY.md",
+        "docs/en/development/PROJECT_CONSOLIDATION_SUMMARY.md",
+        "docs/en/development/ROOT_CLEANUP_SUMMARY.md",
+        "docs/en/development/TESTS_REMOVAL_SUMMARY.md",
+        "docs/iterations/TODO.md",
+        "docs/iterations/HISTORY_REVIEW_2026-03-15.md",
+        "docs/iterations/batch-1-root-cleanup/checklist.md",
+        "docs/iterations/batch-1-root-cleanup/design.md",
+        "docs/iterations/batch-1-root-cleanup/requirements.md",
+        "docs/iterations/batch-1-root-cleanup/test-plan.md",
+        "docs/iterations/batch-2-module-cleanup/checklist.md",
+        "docs/iterations/batch-2-module-cleanup/design.md",
+        "docs/iterations/batch-2-module-cleanup/requirements.md",
+        "docs/iterations/batch-2-module-cleanup/test-plan.md",
+        "docs/iterations/batch-4-css-token-migration/checklist.md",
+        "docs/iterations/batch-4-css-token-migration/design.md",
+        "docs/iterations/batch-4-css-token-migration/requirements.md",
+        "docs/iterations/batch-4-css-token-migration/test-plan.md",
+        "docs/iterations/batch-5-docs-and-exports/checklist.md",
+        "docs/iterations/batch-5-docs-and-exports/design.md",
+        "docs/iterations/batch-5-docs-and-exports/requirements.md",
+        "docs/iterations/batch-5-docs-and-exports/test-plan.md",
+        "docs/iterations/batch-11-streaming-styles/checklist.md",
+        "docs/iterations/batch-11-streaming-styles/design.md",
+        "docs/iterations/batch-11-streaming-styles/requirements.md",
+        "docs/iterations/batch-11-streaming-styles/test-plan.md",
+        "docs/iterations/batch-12-appearance-sidebar/checklist.md",
+        "docs/iterations/batch-12-appearance-sidebar/design.md",
+        "docs/iterations/batch-12-appearance-sidebar/requirements.md",
+        "docs/iterations/batch-12-appearance-sidebar/test-plan.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/checklist.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/design.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/requirements.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/test-plan.md",
+        "docs/iterations/batch-18-dead-code-cleanup/checklist.md",
+        "docs/iterations/batch-18-dead-code-cleanup/design.md",
+        "docs/iterations/batch-18-dead-code-cleanup/requirements.md",
+        "docs/iterations/batch-18-dead-code-cleanup/test-plan.md",
+        "docs/iterations/batch-20-home-enhancement/checklist.md",
+        "docs/iterations/batch-20-home-enhancement/design.md",
+        "docs/iterations/batch-20-home-enhancement/requirements.md",
+        "docs/iterations/batch-20-home-enhancement/test-plan.md",
+        "docs/iterations/batch-21-file-split/checklist.md",
+        "docs/iterations/batch-21-file-split/design.md",
+        "docs/iterations/batch-21-file-split/requirements.md",
+        "docs/iterations/batch-21-file-split/test-plan.md"
+      ]
+    },
+    {
+      "id": "rich-message-renderer",
+      "title": "富文本与流式消息视图",
+      "path": "src/ui",
+      "source": "src/ui/messageRenderer.js",
+      "sources": [
+        "src/ui/messageRenderer.js",
+        "src/ui/enhancedTypingIndicator.js",
+        "css/components/chat.css",
+        "css/components/messages.css",
+        "src/ui/turnWorkPanel.js",
+        "src/ui/creditBreakdownModal.js"
+      ],
+      "technology": "Vanilla DOM + Marked + DOMPurify + KaTeX",
+      "description": "负责主聊天窗口的流式打字动画、Markdown 安全渲染、数学公式排版、思考等待动效、建议操作按钮以及消息耗时指标展示。",
+      "layer": "presentation",
+      "group": "主工作台界面簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "companion-workbench",
+      "invariants": "按消息唯一标识隔离流式渲染状态防止并发串台，所有外部富文本必须经过本地净化器过滤可执行脚本。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-rich-chat-canvas",
+          "relation": "implements",
+          "reason": "承载主对话窗口的多种流式输出动画、数学公式渲染、建议操作与首字延迟统计展示。",
+          "sources": [
+            "src/ui/messageRenderer.js",
+            "src/ui/enhancedTypingIndicator.js"
+          ]
+        }
+      ],
+      "file_count": 6,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-rich-chat-canvas"
+      ],
+      "doc_paths": [
+        "docs/ARCHITECTURE_BLUEPRINT.md",
+        "docs/MODULE_CONTRACTS.md",
+        "docs/AdaptiveCardModal.md",
+        "docs/en/features/ADAPTIVE_CARD_ENHANCEMENT.md",
+        "docs/en/features/AdaptiveCardModal.md",
+        "docs/en/features/enhanced-waiting-experience.md",
+        "docs/en/features/local-ai-console-messages.md",
+        "docs/en/features/mobile-responsive.md",
+        "docs/en/features/unified-message-system.md",
+        "docs/en/troubleshooting/mobile-issues.md",
+        "docs/en/performance/CSS_MODULARIZATION_COMPLETE.md",
+        "docs/en/performance/LAYOUT_UPDATE_SUMMARY.md",
+        "docs/WEBCHAT_CUSTOMIZATION_GUIDE.md",
+        "docs/QUEUE_SYSTEM_DESIGN.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_ARCHITECTURE_UPGRADE_REPORT.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_README.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_UPGRADE_COMPLETE_SUMMARY.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_LAYOUT_FIX_REPORT.md",
+        "docs/en/migration/CSS_SIMPLIFICATION_COMPLETE.md",
+        "docs/en/migration/STYLES_MIGRATION_SUMMARY.md",
+        "docs/zh/migration/CSS简化完成.md",
+        "docs/en/development/MESSAGE_STRUCTURE_REVISION_SUMMARY.md",
+        "docs/design-archive/figma-mockup/README.md",
+        "docs/design-archive/figma-mockup/Attributions.md",
+        "docs/iterations/batch-4-css-token-migration/checklist.md",
+        "docs/iterations/batch-4-css-token-migration/design.md",
+        "docs/iterations/batch-4-css-token-migration/requirements.md",
+        "docs/iterations/batch-4-css-token-migration/test-plan.md",
+        "docs/iterations/batch-6-message-metrics/checklist.md",
+        "docs/iterations/batch-6-message-metrics/design.md",
+        "docs/iterations/batch-6-message-metrics/requirements.md",
+        "docs/iterations/batch-6-message-metrics/test-plan.md",
+        "docs/iterations/batch-10-ime-bugfix/checklist.md",
+        "docs/iterations/batch-10-ime-bugfix/design.md",
+        "docs/iterations/batch-10-ime-bugfix/requirements.md",
+        "docs/iterations/batch-10-ime-bugfix/test-plan.md",
+        "docs/iterations/batch-11-streaming-styles/checklist.md",
+        "docs/iterations/batch-11-streaming-styles/design.md",
+        "docs/iterations/batch-11-streaming-styles/requirements.md",
+        "docs/iterations/batch-11-streaming-styles/test-plan.md",
+        "docs/iterations/batch-12-appearance-sidebar/checklist.md",
+        "docs/iterations/batch-12-appearance-sidebar/design.md",
+        "docs/iterations/batch-12-appearance-sidebar/requirements.md",
+        "docs/iterations/batch-12-appearance-sidebar/test-plan.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/checklist.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/design.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/requirements.md",
+        "docs/iterations/batch-15-home-page-and-flow-unification/test-plan.md",
+        "docs/iterations/batch-16-file-upload/checklist.md",
+        "docs/iterations/batch-16-file-upload/design.md",
+        "docs/iterations/batch-16-file-upload/requirements.md",
+        "docs/iterations/batch-16-file-upload/test-plan.md",
+        "docs/iterations/batch-19-image-paste/checklist.md",
+        "docs/iterations/batch-19-image-paste/design.md",
+        "docs/iterations/batch-19-image-paste/requirements.md",
+        "docs/iterations/batch-19-image-paste/test-plan.md",
+        "docs/iterations/batch-20-home-enhancement/checklist.md",
+        "docs/iterations/batch-20-home-enhancement/design.md",
+        "docs/iterations/batch-20-home-enhancement/requirements.md",
+        "docs/iterations/batch-20-home-enhancement/test-plan.md"
+      ]
+    },
+    {
+      "id": "interactive-card-citation-ui",
+      "title": "交互卡片与引用预览面板",
+      "path": "src/components",
+      "source": "src/components/AdaptiveCardModal.js",
+      "sources": [
+        "src/components/AdaptiveCardModal.js",
+        "src/components/chat/ui/UnifiedChat.js",
+        "src/components/chat/index.js",
+        "src/components/chat/ui/MessageRenderer.js",
+        "src/components/chat/styles/component.css"
+      ],
+      "technology": "Adaptive Cards SDK + Side Iframe Panel",
+      "description": "在对话过程中弹出可交互的微软自适应卡片表单并回传提交结果，同时提供应用内侧边栏网页预览以查看引用来源与附件。",
+      "layer": "presentation",
+      "group": "富媒体交互面板簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "companion-workbench",
+      "invariants": "卡片表单动作通过回调事件回传而不直接耦合底层连接器，侧边预览支持快捷键安全关闭。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-rich-chat-canvas",
+          "relation": "implements",
+          "reason": "支持自适应卡片弹窗交互填报以及引用链接、附件的应用内分屏预览。",
+          "sources": [
+            "src/components/AdaptiveCardModal.js"
+          ]
+        }
+      ],
+      "file_count": 5,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-rich-chat-canvas"
+      ],
+      "doc_paths": [
+        "docs/AdaptiveCardModal.md",
+        "docs/en/features/ADAPTIVE_CARD_ENHANCEMENT.md",
+        "docs/en/features/AdaptiveCardModal.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_ARCHITECTURE_UPGRADE_REPORT.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_README.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_UPGRADE_COMPLETE_SUMMARY.md",
+        "docs/zh/features/custom-chat/CUSTOM_CHAT_LAYOUT_FIX_REPORT.md",
+        "docs/design-archive/figma-mockup/README.md",
+        "docs/design-archive/figma-mockup/Attributions.md"
+      ]
+    },
+    {
+      "id": "lightweight-agent-ux-sample",
+      "title": "四象限轻量连接示例视图",
+      "path": "examples/agent-ux",
+      "source": "examples/agent-ux/app.js",
+      "sources": [
+        "examples/agent-ux/index.html",
+        "examples/agent-ux/app.js",
+        "examples/agent-ux/ConversationView.js",
+        "examples/agent-ux/profiles.js",
+        "examples/agent-ux/liveTransport.js",
+        "examples/agent-ux/styles.css"
+      ],
+      "technology": "Zero-Build ES Modules + Independent Split Pane",
+      "description": "面向外部开发者的最小可复用对话界面，左侧展示流式气泡与推理工具进度，右侧统一配置四类智能体接入参数并提供字段级指引。",
+      "layer": "presentation",
+      "group": "开发者示例与运维视图簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "custom-agent-ux-kit",
+      "invariants": "不依赖主展示控制器与分析模块，仅连接真实智能体且不在前端虚构模拟回复，正文首字到达时自动折叠推理过程。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-lightweight-ux-samples",
+          "relation": "implements",
+          "reason": "提供四种底座与传输组合的真实智能体连接示例、参数获取提示及紧凑左右气泡对话视图。",
+          "sources": [
+            "examples/agent-ux/app.js",
+            "examples/agent-ux/ConversationView.js",
+            "examples/agent-ux/profiles.js"
+          ]
+        }
+      ],
+      "file_count": 6,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-lightweight-ux-samples"
+      ],
+      "doc_paths": [
+        "README.md",
+        "examples/agent-ux/README.md",
+        "docs/iterations/batch-30-sample-onboarding/checklist.md",
+        "docs/iterations/batch-30-sample-onboarding/design.md",
+        "docs/iterations/batch-30-sample-onboarding/requirements.md",
+        "docs/iterations/batch-31-harness-examples/checklist.md",
+        "docs/iterations/batch-31-harness-examples/design.md",
+        "docs/iterations/batch-31-harness-examples/requirements.md"
+      ]
+    },
+    {
+      "id": "streaming-diagnostics-admin-ui",
+      "title": "流式诊断与网关控制台视图",
+      "path": "examples",
+      "source": "gateway/public/admin.html",
+      "sources": [
+        "gateway/public/admin.html",
+        "examples/directline-streaming-test.html",
+        "examples/d2e-streaming-test.html",
+        "examples/d2e-router-streaming-test.html"
+      ],
+      "technology": "Standalone HTML Diagnostics + Router Admin UI",
+      "description": "提供三套独立的协议流式诊断与延迟基准测试页，以及本机 D2E 路由网关的可视化身份授权、实时流量曲线与日志审计控制台。",
+      "layer": "presentation",
+      "group": "开发者示例与运维视图簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "管理控制台受严格内容安全策略保护且登录密钥不落浏览器本地存储，诊断页支持原始事件流导出比对。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-streaming-diagnostics",
+          "relation": "implements",
+          "reason": "提供 DirectLine、浏览器直连 D2E 与本地网关三套独立流式抓包和性能基准测试页面。",
+          "sources": [
+            "examples/directline-streaming-test.html",
+            "examples/d2e-streaming-test.html",
+            "examples/d2e-router-streaming-test.html"
+          ]
+        },
+        {
+          "goal_node_id": "mod-router-admin-observability",
+          "relation": "implements",
+          "reason": "提供本机路由网关的身份授权引导、实时吞吐监控、会话审计与服务平滑重启界面。",
+          "sources": [
+            "gateway/public/admin.html"
+          ]
+        }
+      ],
+      "file_count": 4,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-streaming-diagnostics",
+        "mod-router-admin-observability"
+      ],
+      "doc_paths": [
+        "docs/iterations/batch-27-router-admin-console/checklist.md",
+        "docs/iterations/batch-27-router-admin-console/design.md",
+        "docs/iterations/batch-27-router-admin-console/requirements.md"
+      ]
+    },
+    {
+      "id": "directline-transport",
+      "title": "DirectLine 流式通信连接器",
+      "path": "src/components/directline",
+      "source": "src/components/directline/DirectLineService.js",
+      "sources": [
+        "src/components/directline/DirectLineService.js",
+        "src/components/directline/index.js"
+      ],
+      "technology": "BotFramework DirectLine JS + WebSocket",
+      "description": "封装无界面依赖的 DirectLine 通道连接、会话令牌或密钥认证、附件上传、用户回显过滤以及流式分块与完成事件分发。",
+      "layer": "inbound_gateway",
+      "group": "浏览器端智能体传输簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "custom-agent-ux-kit",
+      "invariants": "严禁操作页面元素，支持显式切换会话令牌或通道密钥，基于连接绑定身份精准过滤用户消息回显。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-browser-transports",
+          "relation": "implements",
+          "reason": "实现标准与 GHCP 智能体在 DirectLine 通道下的连接生命周期管理、文件上传及流式与整段双模消息接收。",
+          "sources": [
+            "src/components/directline/DirectLineService.js"
+          ]
+        }
+      ],
+      "file_count": 2,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-browser-transports"
+      ],
+      "doc_paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/en/README.md",
+        "docs/zh/README.md",
+        "docs/en/setup/quick-start.md",
+        "docs/zh/setup/quick-start.md",
+        "docs/en/setup/installation.md",
+        "docs/en/setup/configuration.md",
+        "docs/en/deployment/GITHUB_PAGES_DEPLOYMENT.md",
+        "docs/REQUIREMENTS_SPECIFICATION.md",
+        "docs/ARCHITECTURE_BLUEPRINT.md",
+        "docs/MODULE_CONTRACTS.md",
+        "docs/zh/development/reuse-guide.md",
+        "docs/en/development/reuse-guide.md",
+        "src/components/directline/README.md",
+        "docs/en/architecture/directline-service.md",
+        "docs/en/architecture/overview.md",
+        "docs/en/architecture/components.md",
+        "docs/zh/architecture/README.md",
+        "docs/en/features/COPY_LOGS_FEATURE.md",
+        "docs/en/features/DIRECTLINE_TESTS.md",
+        "docs/en/features/ENHANCED_DEBUGGING_FEATURES.md",
+        "docs/en/features/ENHANCED_ERROR_CAPTURE.md",
+        "docs/en/features/README.md",
+        "docs/en/features/SECRET_LOADING_ENHANCEMENT.md",
+        "docs/en/features/SECRET_LOADING_FIX.md",
+        "docs/en/features/overview.md",
+        "docs/en/features/settings-panel-reorganization.md",
+        "docs/en/features/unified-conversation-experience.md",
+        "docs/zh/features/README.md",
+        "docs/en/troubleshooting/CONNECTION_DEBUGGING_FIXES.md",
+        "docs/en/troubleshooting/DIRECTLINE_COMPLETE_FIX.md",
+        "docs/en/troubleshooting/DIRECTLINE_ERROR_ANALYSIS.md",
+        "docs/en/troubleshooting/README.md",
+        "docs/en/troubleshooting/RETRY_LOOP_BUG_FIX.md",
+        "docs/en/troubleshooting/TEST_PAGE_TROUBLESHOOTING.md",
+        "docs/en/troubleshooting/WELCOME_MESSAGE_FIX.md",
+        "docs/zh/troubleshooting/README.md",
+        "docs/en/development/CONTRIBUTING.md",
+        "docs/zh/development/README.md",
+        "CHANGELOG.md",
+        "TODO.md",
+        "docs/en/PROJECT_STATISTICS.md",
+        "docs/en/development/CODEBASE_IMPACT_ANALYSIS.md",
+        "docs/en/performance/PERFORMANCE_OPTIMIZATION.md",
+        "docs/en/performance/PERFORMANCE_OPTIMIZATION_COMPLETE.md",
+        "docs/en/performance/README.md",
+        "docs/DirectLineConnector-Guide.md",
+        "docs/zh/architecture/directline/DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md",
+        "docs/zh/architecture/directline/DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md",
+        "docs/zh/architecture/directline/DIRECTLINE_SEPARATION_OF_CONCERNS_ANALYSIS.md",
+        "docs/zh/development/directline/DIRECTLINE_CONNECTOR_FEASIBILITY_ANALYSIS.md",
+        "docs/zh/development/directline/DIRECTLINE_CONNECTOR_IMPLEMENTATION_PLAN.md",
+        "docs/zh/development/directline/DIRECTLINE_REFACTORING_COMPLETION_REPORT.md",
+        "docs/zh/development/directline/DIRECTLINE_TEST_TOOLS_GUIDE.md",
+        "docs/en/migration/DEPRECATED_FILE_CLEANUP.md",
+        "docs/en/migration/LEGACY_MIGRATION_SUMMARY.md",
+        "docs/en/migration/MIGRATION_COMPLETE.md",
+        "docs/en/migration/TESTS_REMOVAL_SUMMARY.md",
+        "docs/en/migration/TEST_CLEANUP_SUMMARY.md",
+        "docs/en/development/CODE_CLEANUP_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_CLEANUP_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_CONSOLIDATION_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_REORGANIZATION_SUMMARY.md",
+        "docs/en/development/PROJECT_CONSOLIDATION_SUMMARY.md",
+        "docs/en/development/ROOT_CLEANUP_SUMMARY.md",
+        "docs/en/development/TESTS_REMOVAL_SUMMARY.md",
+        "docs/iterations/TODO.md",
+        "docs/iterations/HISTORY_REVIEW_2026-03-15.md",
+        "docs/iterations/batch-1-root-cleanup/checklist.md",
+        "docs/iterations/batch-1-root-cleanup/design.md",
+        "docs/iterations/batch-1-root-cleanup/requirements.md",
+        "docs/iterations/batch-1-root-cleanup/test-plan.md",
+        "docs/iterations/batch-2-module-cleanup/checklist.md",
+        "docs/iterations/batch-2-module-cleanup/design.md",
+        "docs/iterations/batch-2-module-cleanup/requirements.md",
+        "docs/iterations/batch-2-module-cleanup/test-plan.md",
+        "docs/iterations/batch-3-directline-refactor/checklist.md",
+        "docs/iterations/batch-3-directline-refactor/design.md",
+        "docs/iterations/batch-3-directline-refactor/requirements.md",
+        "docs/iterations/batch-3-directline-refactor/test-plan.md",
+        "docs/iterations/batch-5-docs-and-exports/checklist.md",
+        "docs/iterations/batch-5-docs-and-exports/design.md",
+        "docs/iterations/batch-5-docs-and-exports/requirements.md",
+        "docs/iterations/batch-5-docs-and-exports/test-plan.md",
+        "docs/iterations/batch-8-native-streaming/checklist.md",
+        "docs/iterations/batch-8-native-streaming/design.md",
+        "docs/iterations/batch-8-native-streaming/requirements.md",
+        "docs/iterations/batch-8-native-streaming/test-plan.md",
+        "docs/iterations/batch-18-dead-code-cleanup/checklist.md",
+        "docs/iterations/batch-18-dead-code-cleanup/design.md",
+        "docs/iterations/batch-18-dead-code-cleanup/requirements.md",
+        "docs/iterations/batch-18-dead-code-cleanup/test-plan.md",
+        "docs/iterations/batch-21-file-split/checklist.md",
+        "docs/iterations/batch-21-file-split/design.md",
+        "docs/iterations/batch-21-file-split/requirements.md",
+        "docs/iterations/batch-21-file-split/test-plan.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/checklist.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/design.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/requirements.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/verification-report.md"
+      ]
+    },
+    {
+      "id": "browser-d2e-connector",
+      "title": "浏览器端 D2E 直连连接器",
+      "path": "src/components/directline",
+      "source": "src/components/directline/DirectEngineConnector.js",
+      "sources": [
+        "src/components/directline/DirectEngineConnector.js",
+        "src/components/directline/LocalRouterConnector.js"
+      ],
+      "technology": "MSAL Browser + Fetch Server-Sent Events",
+      "description": "在浏览器端通过微软企业账号交互式登录获取委派令牌，直连 Power Platform 智能体引擎并实时解析推理过程、工具调用与答案流。",
+      "layer": "inbound_gateway",
+      "group": "浏览器端智能体传输簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "custom-agent-ux-kit",
+      "invariants": "与 DirectLine 连接器保持同构事件订阅接口，前端绝不接收应用客户端密钥，已完结流自动屏蔽迟到分片。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-browser-transports",
+          "relation": "implements",
+          "reason": "支持经典与新一代智能体的浏览器端委派登录及原生 SSE 流式事件订阅。",
+          "sources": [
+            "src/components/directline/DirectEngineConnector.js"
+          ]
+        }
+      ],
+      "file_count": 2,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-browser-transports"
+      ],
+      "doc_paths": [
+        "docs/REQUIREMENTS_SPECIFICATION.md",
+        "docs/ARCHITECTURE_BLUEPRINT.md",
+        "docs/MODULE_CONTRACTS.md",
+        "docs/zh/development/reuse-guide.md",
+        "docs/en/development/reuse-guide.md",
+        "src/components/directline/README.md",
+        "docs/en/architecture/directline-service.md",
+        "docs/en/features/DIRECTLINE_TESTS.md",
+        "docs/en/features/SECRET_LOADING_ENHANCEMENT.md",
+        "docs/en/features/SECRET_LOADING_FIX.md",
+        "docs/en/troubleshooting/CONNECTION_DEBUGGING_FIXES.md",
+        "docs/en/troubleshooting/DIRECTLINE_COMPLETE_FIX.md",
+        "docs/en/troubleshooting/DIRECTLINE_ERROR_ANALYSIS.md",
+        "docs/en/troubleshooting/RETRY_LOOP_BUG_FIX.md",
+        "docs/en/troubleshooting/WELCOME_MESSAGE_FIX.md",
+        "docs/DirectLineConnector-Guide.md",
+        "docs/zh/architecture/directline/DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md",
+        "docs/zh/architecture/directline/DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md",
+        "docs/zh/architecture/directline/DIRECTLINE_SEPARATION_OF_CONCERNS_ANALYSIS.md",
+        "docs/zh/development/directline/DIRECTLINE_CONNECTOR_FEASIBILITY_ANALYSIS.md",
+        "docs/zh/development/directline/DIRECTLINE_CONNECTOR_IMPLEMENTATION_PLAN.md",
+        "docs/zh/development/directline/DIRECTLINE_REFACTORING_COMPLETION_REPORT.md",
+        "docs/zh/development/directline/DIRECTLINE_TEST_TOOLS_GUIDE.md",
+        "docs/iterations/batch-3-directline-refactor/checklist.md",
+        "docs/iterations/batch-3-directline-refactor/design.md",
+        "docs/iterations/batch-3-directline-refactor/requirements.md",
+        "docs/iterations/batch-3-directline-refactor/test-plan.md",
+        "docs/iterations/batch-7-auth-login/checklist.md",
+        "docs/iterations/batch-7-auth-login/design.md",
+        "docs/iterations/batch-7-auth-login/requirements.md",
+        "docs/iterations/batch-7-auth-login/test-plan.md",
+        "docs/iterations/batch-8-native-streaming/checklist.md",
+        "docs/iterations/batch-8-native-streaming/design.md",
+        "docs/iterations/batch-8-native-streaming/requirements.md",
+        "docs/iterations/batch-8-native-streaming/test-plan.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/checklist.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/design.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/requirements.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/verification-report.md"
+      ]
+    },
+    {
+      "id": "d2e-router-http-gateway",
+      "title": "本机 D2E 路由 HTTP/SSE 网关",
+      "path": "gateway/src/http",
+      "source": "gateway/src/http/createApp.js",
+      "sources": [
+        "gateway/src/server.js",
+        "gateway/src/config.js",
+        "gateway/src/errors.js",
+        "gateway/src/http/createApp.js",
+        "gateway/src/http/adminApi.js",
+        "gateway/src/http/verificationApi.js",
+        "gateway/src/http/session.js",
+        "gateway/src/http/sseWriter.js"
+      ],
+      "technology": "Node.js 22 + Express 5 + Helmet + RateLimit",
+      "description": "仅在本机回环网卡暴露第三方会话创建与 SSE 问答接口、管理控制台管理接口及验证透传路由，统一执行调用方鉴权、限流与跨域白名单检查。",
+      "layer": "inbound_gateway",
+      "group": "本机守护网关与代理簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "强制绑定本机 127.0.0.1 地址，严格区分业务流量与管理控制台流量，绝不向下游调用方泄露上游云平台令牌。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-router-gateway-api",
+          "relation": "implements",
+          "reason": "对外提供标准化本地会话与流式问答接口，隔离上游云平台认证细节并实施请求限流保护。",
+          "sources": [
+            "gateway/src/http/createApp.js",
+            "gateway/src/server.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-router-admin-observability",
+          "relation": "supports",
+          "reason": "提供管理控制台所需的会话鉴权、健康检查、实时指标推送与日志导出接口。",
+          "sources": [
+            "gateway/src/http/adminApi.js",
+            "gateway/src/http/verificationApi.js"
+          ]
+        }
+      ],
+      "file_count": 8,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-router-gateway-api",
+        "mod-router-admin-observability"
+      ],
+      "doc_paths": [
+        "docs/REQUIREMENTS_SPECIFICATION.md",
+        "docs/GATEWAY_DOCS_INDEX.md",
+        "gateway/QUICKSTART.md",
+        "gateway/README.md",
+        "docs/gateway-integration.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/checklist.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/design.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/requirements.md",
+        "docs/iterations/batch-27-router-admin-console/checklist.md",
+        "docs/iterations/batch-27-router-admin-console/design.md",
+        "docs/iterations/batch-27-router-admin-console/requirements.md",
+        "docs/iterations/batch-28-router-page-parity/checklist.md",
+        "docs/iterations/batch-28-router-page-parity/design.md",
+        "docs/iterations/batch-28-router-page-parity/requirements.md"
+      ]
+    },
+    {
+      "id": "local-dev-proxies-supervisor",
+      "title": "网关进程守护与本地跨域代理",
+      "path": "gateway/scripts",
+      "source": "gateway/scripts/routerSupervisor.js",
+      "sources": [
+        "gateway/scripts/routerSupervisor.js",
+        "gateway/scripts/verifyLocalRouter.js",
+        "chat-server.js",
+        "ollama-proxy.js"
+      ],
+      "technology": "Node.js Child Process + HTTP Proxy",
+      "description": "提供本机 D2E 路由网关的平滑重启守护进程与密钥生成工具，同时附带网页智能体内容抓取代理与本地 Ollama 大模型跨域转发服务。",
+      "layer": "inbound_gateway",
+      "group": "本机守护网关与代理簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "守护进程在 3 秒内连续崩溃达到 5 次即熔断退出，网页抓取代理仅放行标准 HTTP/HTTPS 协议请求。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-router-admin-observability",
+          "relation": "supports",
+          "reason": "监听控制台发出的特定退出码自动拉起新网关进程，并提供一键密钥生成与命令行实测验活。",
+          "sources": [
+            "gateway/scripts/routerSupervisor.js",
+            "gateway/scripts/verifyLocalRouter.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-ai-companion-models",
+          "relation": "supports",
+          "reason": "为浏览器端连接本地 Ollama 推理服务与外部网页内容提取提供可选跨域代理。",
+          "sources": [
+            "ollama-proxy.js",
+            "chat-server.js"
+          ]
+        }
+      ],
+      "file_count": 4,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-router-admin-observability",
+        "mod-ai-companion-models"
+      ],
+      "doc_paths": [
+        "docs/en/setup/ai-companion.md",
+        "docs/en/features/COMPANION_STATUS_ENHANCEMENT.md",
+        "docs/en/features/ai-companion-expand.md",
+        "docs/en/features/conversation-aware-thinking.md",
+        "docs/en/features/kpi-changes-explained.md",
+        "docs/en/performance/KPI_LAYOUT_OPTIMIZATION.md",
+        "docs/en/performance/THINKING_OPTIMIZATION_SUMMARY.md",
+        "docs/en/development/THINKING_MESSAGE_CSS_FIX.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/checklist.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/design.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/requirements.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/test-plan.md",
+        "docs/iterations/batch-13-openai-compatible/checklist.md",
+        "docs/iterations/batch-13-openai-compatible/design.md",
+        "docs/iterations/batch-13-openai-compatible/requirements.md",
+        "docs/iterations/batch-13-openai-compatible/test-plan.md",
+        "docs/iterations/batch-17-model-registry-editing/checklist.md",
+        "docs/iterations/batch-17-model-registry-editing/design.md",
+        "docs/iterations/batch-17-model-registry-editing/requirements.md",
+        "docs/iterations/batch-27-router-admin-console/checklist.md",
+        "docs/iterations/batch-27-router-admin-console/design.md",
+        "docs/iterations/batch-27-router-admin-console/requirements.md",
+        "docs/iterations/batch-29-debug-retention/checklist.md",
+        "docs/iterations/batch-29-debug-retention/design.md",
+        "docs/iterations/batch-29-debug-retention/requirements.md"
+      ]
+    },
+    {
+      "id": "workbench-orchestrator",
+      "title": "多智能体与会话编排引擎",
+      "path": "src/core",
+      "source": "src/core/application.js",
+      "sources": [
+        "src/core/application.js",
+        "src/core/versionRegistry.js",
+        "src/managers/agentManager.js",
+        "src/managers/sessionManager.js",
+        "src/services/unifiedNotificationManager.js",
+        "src/core/homeController.js",
+        "src/core/appearanceController.js",
+        "src/core/fileUploadController.js"
+      ],
+      "technology": "ES6 Stateful Controller + Event Coordination",
+      "description": "统筹完整工作台中多个智能体卡片的增删改查与拖拽排序、多轮历史会话归档恢复、连接生命周期切换、附件发送以及分区通知调度。",
+      "layer": "domain_core",
+      "group": "会话与流式状态编排簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "companion-workbench",
+      "invariants": "仅当用户实际发送首条消息后才持久化会话记录，避免纯欢迎语产生空白历史垃圾。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-multi-agent-sessions",
+          "relation": "implements",
+          "reason": "管理多类型智能体配置卡片、启动参数收集、历史会话切换恢复及全局状态通知。",
+          "sources": [
+            "src/core/application.js",
+            "src/managers/agentManager.js",
+            "src/managers/sessionManager.js"
+          ]
+        }
+      ],
+      "file_count": 8,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-multi-agent-sessions"
+      ],
+      "doc_paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/en/README.md",
+        "docs/zh/README.md",
+        "docs/en/setup/quick-start.md",
+        "docs/zh/setup/quick-start.md",
+        "docs/en/setup/installation.md",
+        "docs/en/setup/configuration.md",
+        "docs/en/setup/ai-companion.md",
+        "docs/en/deployment/GITHUB_PAGES_DEPLOYMENT.md",
+        "docs/REQUIREMENTS_SPECIFICATION.md",
+        "docs/ARCHITECTURE_BLUEPRINT.md",
+        "docs/MODULE_CONTRACTS.md",
+        "docs/en/architecture/overview.md",
+        "docs/en/architecture/components.md",
+        "docs/zh/architecture/README.md",
+        "docs/en/features/COMPANION_STATUS_ENHANCEMENT.md",
+        "docs/en/features/COPY_LOGS_FEATURE.md",
+        "docs/en/features/ENHANCED_DEBUGGING_FEATURES.md",
+        "docs/en/features/ENHANCED_ERROR_CAPTURE.md",
+        "docs/en/features/README.md",
+        "docs/en/features/ai-companion-expand.md",
+        "docs/en/features/conversation-aware-thinking.md",
+        "docs/en/features/enhanced-waiting-experience.md",
+        "docs/en/features/kpi-changes-explained.md",
+        "docs/en/features/local-ai-console-messages.md",
+        "docs/en/features/overview.md",
+        "docs/en/features/settings-panel-reorganization.md",
+        "docs/en/features/unified-conversation-experience.md",
+        "docs/en/features/unified-message-system.md",
+        "docs/zh/features/README.md",
+        "docs/en/troubleshooting/README.md",
+        "docs/en/troubleshooting/TEST_PAGE_TROUBLESHOOTING.md",
+        "docs/zh/troubleshooting/README.md",
+        "docs/en/development/CONTRIBUTING.md",
+        "docs/zh/development/README.md",
+        "CHANGELOG.md",
+        "TODO.md",
+        "docs/en/PROJECT_STATISTICS.md",
+        "docs/en/development/CODEBASE_IMPACT_ANALYSIS.md",
+        "docs/en/performance/KPI_LAYOUT_OPTIMIZATION.md",
+        "docs/en/performance/PERFORMANCE_OPTIMIZATION.md",
+        "docs/en/performance/PERFORMANCE_OPTIMIZATION_COMPLETE.md",
+        "docs/en/performance/README.md",
+        "docs/en/performance/THINKING_OPTIMIZATION_SUMMARY.md",
+        "docs/WEBCHAT_CUSTOMIZATION_GUIDE.md",
+        "docs/QUEUE_SYSTEM_DESIGN.md",
+        "docs/en/migration/DEPRECATED_FILE_CLEANUP.md",
+        "docs/en/migration/LEGACY_MIGRATION_SUMMARY.md",
+        "docs/en/migration/MIGRATION_COMPLETE.md",
+        "docs/en/migration/TESTS_REMOVAL_SUMMARY.md",
+        "docs/en/migration/TEST_CLEANUP_SUMMARY.md",
+        "docs/en/development/CODE_CLEANUP_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_CLEANUP_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_CONSOLIDATION_SUMMARY.md",
+        "docs/en/development/DOCUMENTATION_REORGANIZATION_SUMMARY.md",
+        "docs/en/development/MESSAGE_STRUCTURE_REVISION_SUMMARY.md",
+        "docs/en/development/PROJECT_CONSOLIDATION_SUMMARY.md",
+        "docs/en/development/ROOT_CLEANUP_SUMMARY.md",
+        "docs/en/development/TESTS_REMOVAL_SUMMARY.md",
+        "docs/en/development/THINKING_MESSAGE_CSS_FIX.md",
+        "docs/iterations/TODO.md",
+        "docs/iterations/HISTORY_REVIEW_2026-03-15.md",
+        "docs/iterations/batch-1-root-cleanup/checklist.md",
+        "docs/iterations/batch-1-root-cleanup/design.md",
+        "docs/iterations/batch-1-root-cleanup/requirements.md",
+        "docs/iterations/batch-1-root-cleanup/test-plan.md",
+        "docs/iterations/batch-2-module-cleanup/checklist.md",
+        "docs/iterations/batch-2-module-cleanup/design.md",
+        "docs/iterations/batch-2-module-cleanup/requirements.md",
+        "docs/iterations/batch-2-module-cleanup/test-plan.md",
+        "docs/iterations/batch-5-docs-and-exports/checklist.md",
+        "docs/iterations/batch-5-docs-and-exports/design.md",
+        "docs/iterations/batch-5-docs-and-exports/requirements.md",
+        "docs/iterations/batch-5-docs-and-exports/test-plan.md",
+        "docs/iterations/batch-6-message-metrics/checklist.md",
+        "docs/iterations/batch-6-message-metrics/design.md",
+        "docs/iterations/batch-6-message-metrics/requirements.md",
+        "docs/iterations/batch-6-message-metrics/test-plan.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/checklist.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/design.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/requirements.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/test-plan.md",
+        "docs/iterations/batch-10-ime-bugfix/checklist.md",
+        "docs/iterations/batch-10-ime-bugfix/design.md",
+        "docs/iterations/batch-10-ime-bugfix/requirements.md",
+        "docs/iterations/batch-10-ime-bugfix/test-plan.md",
+        "docs/iterations/batch-13-openai-compatible/checklist.md",
+        "docs/iterations/batch-13-openai-compatible/design.md",
+        "docs/iterations/batch-13-openai-compatible/requirements.md",
+        "docs/iterations/batch-13-openai-compatible/test-plan.md",
+        "docs/iterations/batch-16-file-upload/checklist.md",
+        "docs/iterations/batch-16-file-upload/design.md",
+        "docs/iterations/batch-16-file-upload/requirements.md",
+        "docs/iterations/batch-16-file-upload/test-plan.md",
+        "docs/iterations/batch-17-model-registry-editing/checklist.md",
+        "docs/iterations/batch-17-model-registry-editing/design.md",
+        "docs/iterations/batch-17-model-registry-editing/requirements.md",
+        "docs/iterations/batch-18-dead-code-cleanup/checklist.md",
+        "docs/iterations/batch-18-dead-code-cleanup/design.md",
+        "docs/iterations/batch-18-dead-code-cleanup/requirements.md",
+        "docs/iterations/batch-18-dead-code-cleanup/test-plan.md",
+        "docs/iterations/batch-19-image-paste/checklist.md",
+        "docs/iterations/batch-19-image-paste/design.md",
+        "docs/iterations/batch-19-image-paste/requirements.md",
+        "docs/iterations/batch-19-image-paste/test-plan.md",
+        "docs/iterations/batch-21-file-split/checklist.md",
+        "docs/iterations/batch-21-file-split/design.md",
+        "docs/iterations/batch-21-file-split/requirements.md",
+        "docs/iterations/batch-21-file-split/test-plan.md"
+      ]
+    },
+    {
+      "id": "streaming-state-engine",
+      "title": "流式消息归并与活动解析引擎",
+      "path": "src/utils",
+      "source": "src/utils/streamingActivity.js",
+      "sources": [
+        "src/utils/streamingActivity.js",
+        "src/components/directline/StreamAssembler.js",
+        "gateway/src/shared/streamingActivity.js"
+      ],
+      "technology": "Pure Deterministic State Machine",
+      "description": "统一解析各通道流式活动中的分块序号、思考摘要与工具调用状态，确定性处理无标识首包、伪增量累计文本、乱序重复包与终态回退归并。",
+      "layer": "domain_core",
+      "group": "会话与流式状态编排簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "custom-agent-ux-kit",
+      "invariants": "纯内存函数与状态机零 DOM 依赖，终态到达或流取消后严格忽略同一流标识的迟到分块。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-stream-normalization",
+          "relation": "implements",
+          "reason": "消除不同智能体底座与传输通道在流式分片、推理片段合并及终态文本对齐上的协议差异。",
+          "sources": [
+            "src/utils/streamingActivity.js",
+            "src/components/directline/StreamAssembler.js"
+          ]
+        }
+      ],
+      "file_count": 3,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-stream-normalization"
+      ],
+      "doc_paths": [
+        "docs/REQUIREMENTS_SPECIFICATION.md",
+        "docs/ARCHITECTURE_BLUEPRINT.md",
+        "docs/MODULE_CONTRACTS.md",
+        "docs/zh/development/reuse-guide.md",
+        "docs/en/development/reuse-guide.md",
+        "src/components/directline/README.md",
+        "docs/en/architecture/directline-service.md",
+        "docs/en/features/DIRECTLINE_TESTS.md",
+        "docs/en/features/SECRET_LOADING_ENHANCEMENT.md",
+        "docs/en/features/SECRET_LOADING_FIX.md",
+        "docs/en/troubleshooting/CONNECTION_DEBUGGING_FIXES.md",
+        "docs/en/troubleshooting/DIRECTLINE_COMPLETE_FIX.md",
+        "docs/en/troubleshooting/DIRECTLINE_ERROR_ANALYSIS.md",
+        "docs/en/troubleshooting/RETRY_LOOP_BUG_FIX.md",
+        "docs/en/troubleshooting/WELCOME_MESSAGE_FIX.md",
+        "docs/DirectLineConnector-Guide.md",
+        "docs/zh/architecture/directline/DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md",
+        "docs/zh/architecture/directline/DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md",
+        "docs/zh/architecture/directline/DIRECTLINE_SEPARATION_OF_CONCERNS_ANALYSIS.md",
+        "docs/zh/development/directline/DIRECTLINE_CONNECTOR_FEASIBILITY_ANALYSIS.md",
+        "docs/zh/development/directline/DIRECTLINE_CONNECTOR_IMPLEMENTATION_PLAN.md",
+        "docs/zh/development/directline/DIRECTLINE_REFACTORING_COMPLETION_REPORT.md",
+        "docs/zh/development/directline/DIRECTLINE_TEST_TOOLS_GUIDE.md",
+        "docs/iterations/batch-3-directline-refactor/checklist.md",
+        "docs/iterations/batch-3-directline-refactor/design.md",
+        "docs/iterations/batch-3-directline-refactor/requirements.md",
+        "docs/iterations/batch-3-directline-refactor/test-plan.md",
+        "docs/iterations/batch-8-native-streaming/checklist.md",
+        "docs/iterations/batch-8-native-streaming/design.md",
+        "docs/iterations/batch-8-native-streaming/requirements.md",
+        "docs/iterations/batch-8-native-streaming/test-plan.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/checklist.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/design.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/requirements.md",
+        "docs/iterations/batch-25-livestreaming-enhancement/verification-report.md"
+      ]
+    },
+    {
+      "id": "ai-companion-qa-engine",
+      "title": "AI 伴侣分析与自动质检引擎",
+      "path": "src/ai",
+      "source": "src/ai/aiCompanion.js",
+      "sources": [
+        "src/ai/aiCompanion.js",
+        "src/ai/autoQAEngine.js",
+        "src/ai/modelRegistry.js",
+        "src/ai/promptManager.js",
+        "src/ai/companionSpeechController.js",
+        "src/ai/companionThinkingController.js",
+        "src/ai/companionKPIService.js"
+      ],
+      "technology": "Multi-Provider LLM Client + Prompt Templates",
+      "description": "实时评估智能体对话质量指标、自动生成精简会话标题、对比通用大模型知识基准，并按不同用户性格与测试维度执行多轮自动化对话质检。",
+      "layer": "domain_core",
+      "group": "智能评测与多模态服务簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "ai-companion-evaluation",
+      "invariants": "通过事件与主对话窗口解耦，模型切换时同步刷新词元消耗统计，自动生成的会话标题严格限制在 20 词以内。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-kpi-companion-analysis",
+          "relation": "implements",
+          "reason": "计算对话质量指标、生成上下文思考提示、自动提炼会话标题并执行通用知识对比评估。",
+          "sources": [
+            "src/ai/aiCompanion.js",
+            "src/ai/promptManager.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-autoqa-runner",
+          "relation": "implements",
+          "reason": "驱动四种模拟用户性格与四类业务合规维度的多轮自动化问答测试与达标判定。",
+          "sources": [
+            "src/ai/autoQAEngine.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-ai-companion-models",
+          "relation": "implements",
+          "reason": "支持多厂商大模型注册编辑、连接可用性测试及按会话和模型的词元用量统计。",
+          "sources": [
+            "src/ai/modelRegistry.js",
+            "src/ai/aiCompanion.js"
+          ]
+        }
+      ],
+      "file_count": 7,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-kpi-companion-analysis",
+        "mod-autoqa-runner",
+        "mod-ai-companion-models"
+      ],
+      "doc_paths": [
+        "docs/en/setup/ai-companion.md",
+        "docs/REQUIREMENTS_SPECIFICATION.md",
+        "docs/ARCHITECTURE_BLUEPRINT.md",
+        "docs/MODULE_CONTRACTS.md",
+        "docs/en/features/COMPANION_STATUS_ENHANCEMENT.md",
+        "docs/en/features/ai-companion-expand.md",
+        "docs/en/features/conversation-aware-thinking.md",
+        "docs/en/features/kpi-changes-explained.md",
+        "docs/en/performance/KPI_LAYOUT_OPTIMIZATION.md",
+        "docs/en/performance/THINKING_OPTIMIZATION_SUMMARY.md",
+        "docs/en/development/THINKING_MESSAGE_CSS_FIX.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/checklist.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/design.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/requirements.md",
+        "docs/iterations/batch-9-thinking-dot-behavior/test-plan.md",
+        "docs/iterations/batch-13-openai-compatible/checklist.md",
+        "docs/iterations/batch-13-openai-compatible/design.md",
+        "docs/iterations/batch-13-openai-compatible/requirements.md",
+        "docs/iterations/batch-13-openai-compatible/test-plan.md",
+        "docs/iterations/batch-17-model-registry-editing/checklist.md",
+        "docs/iterations/batch-17-model-registry-editing/design.md",
+        "docs/iterations/batch-17-model-registry-editing/requirements.md"
+      ]
+    },
+    {
+      "id": "speech-knowledge-services",
+      "title": "多语种语音与文档知识库服务",
+      "path": "src/services",
+      "source": "src/services/speechEngine.js",
+      "sources": [
+        "src/services/speechEngine.js",
+        "src/services/speechQueueManager.js",
+        "src/services/knowledgeHub.js",
+        "src/utils/languageDetector.js"
+      ],
+      "technology": "Web Speech API + Azure Speech + PDF Gallery",
+      "description": "提供支持语种自动识别与队列顺序播放的双引擎语音合成及语音输入能力，并内置本地 PDF 文档上传解析与分页画廊预览管理。",
+      "layer": "domain_core",
+      "group": "智能评测与多模态服务簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "companion-workbench",
+      "invariants": "语音队列保证流式分段按序朗读不重叠，语种检测在置信度不足时自动回退默认语言。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-speech-knowledge-tools",
+          "relation": "implements",
+          "reason": "实现智能体回复的流式同步朗读、多语言语音识别输入以及本地知识文档分页查阅。",
+          "sources": [
+            "src/services/speechEngine.js",
+            "src/services/speechQueueManager.js",
+            "src/services/knowledgeHub.js"
+          ]
+        }
+      ],
+      "file_count": 4,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-speech-knowledge-tools"
+      ],
+      "doc_paths": [
+        "docs/MODULE_CONTRACTS.md",
+        "docs/en/features/SPEECH_STOP_IMPLEMENTATION.md",
+        "docs/en/features/URL_SPEECH_FIX_SUMMARY.md",
+        "docs/en/features/VOICE_PLAYBACK_FIX_REPORT.md",
+        "docs/en/features/enhanced-speech-engine.md",
+        "docs/en/features/local-ai-voice-options.md",
+        "docs/en/features/real-time-streaming-speech.md",
+        "docs/en/features/speech-progress-improvements.md",
+        "docs/en/features/voice-display-improvement.md",
+        "docs/en/features/voice-provider-ui-optimization.md",
+        "docs/en/features/voice-selection-fix-summary.md",
+        "docs/en/troubleshooting/es-module-web-worker-limitation.md",
+        "docs/en/troubleshooting/local-ai-speech-setup.md",
+        "docs/en/performance/speech-optimization.md",
+        "docs/speech-optimization.md"
+      ]
+    },
+    {
+      "id": "router-turn-lifecycle-core",
+      "title": "网关轮次归约与可观测核心",
+      "path": "gateway/src",
+      "source": "gateway/src/d2e/activityReducer.js",
+      "sources": [
+        "gateway/src/d2e/activityReducer.js",
+        "gateway/src/runtime/lifecycle.js",
+        "gateway/src/observability/metrics.js",
+        "gateway/src/observability/logStore.js",
+        "gateway/src/observability/debugCapture.js"
+      ],
+      "technology": "Node.js Turn Reducer + Drain Lifecycle",
+      "description": "将上游智能体原始活动流归约为脱敏的阶段状态、答案快照与终态事件，同时管理网关优雅停机排空、分面指标统计与控制台密码校验。",
+      "layer": "domain_core",
+      "group": "网关领域与治理核心簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "向外输出的阶段事件自动剥离敏感思考原文，收到重启指令后先排空在途请求再以约定状态码退出。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-router-gateway-api",
+          "relation": "implements",
+          "reason": "把上游复杂的智能体流式活动归约为结构化阶段事件与累计答案快照。",
+          "sources": [
+            "gateway/src/d2e/activityReducer.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-router-admin-observability",
+          "relation": "implements",
+          "reason": "采集业务与控制台分离的延迟指标、内存环形日志、脱敏调试轨迹以及优雅排空重启状态。",
+          "sources": [
+            "gateway/src/observability/metrics.js",
+            "gateway/src/observability/logStore.js",
+            "gateway/src/observability/debugCapture.js",
+            "gateway/src/runtime/lifecycle.js"
+          ]
+        }
+      ],
+      "file_count": 5,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-router-gateway-api",
+        "mod-router-admin-observability"
+      ],
+      "doc_paths": [
+        "docs/MODULE_CONTRACTS.md",
+        "docs/GATEWAY_DOCS_INDEX.md",
+        "gateway/QUICKSTART.md",
+        "gateway/README.md",
+        "docs/gateway-integration.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/checklist.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/design.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/requirements.md",
+        "docs/iterations/batch-28-router-page-parity/checklist.md",
+        "docs/iterations/batch-28-router-page-parity/design.md",
+        "docs/iterations/batch-28-router-page-parity/requirements.md",
+        "docs/iterations/batch-29-debug-retention/checklist.md",
+        "docs/iterations/batch-29-debug-retention/design.md",
+        "docs/iterations/batch-29-debug-retention/requirements.md"
+      ]
+    },
+    {
+      "id": "browser-encrypted-storage",
+      "title": "浏览器加密存储与基础工具库",
+      "path": "src/utils",
+      "source": "src/utils/secureStorage.js",
+      "sources": [
+        "src/utils/secureStorage.js",
+        "src/utils/encryption.js",
+        "src/utils/localStorageProtection.js",
+        "src/services/simpleLoggingManager.js",
+        "src/utils/i18n.js",
+        "src/utils/domUtils.js",
+        "src/utils/helpers.js",
+        "src/components/svg-icon-manager/index.js"
+      ],
+      "technology": "Web Crypto AES-256-GCM + LocalStorage Guard",
+      "description": "为前端工作台提供基于浏览器原生加密接口的敏感配置存储、损坏缓存自动清理修复、客户端分类日志持久化、双语词典与矢量图标库。",
+      "layer": "outbound_infrastructure",
+      "group": "前端存储与公共底座簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "companion-workbench",
+      "invariants": "应用启动阶段先行扫描并隔离损坏的本地存储键值，所有敏感配置写入前均经 AES-256-GCM 加密封装。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-multi-agent-sessions",
+          "relation": "supports",
+          "reason": "加密保存本地智能体连接凭据与大模型密钥，并防止损坏的浏览器缓存阻塞应用启动。",
+          "sources": [
+            "src/utils/secureStorage.js",
+            "src/utils/localStorageProtection.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-agent-hub-theme",
+          "relation": "supports",
+          "reason": "提供全局中英文语言包映射与按需异步加载的统一矢量图标库。",
+          "sources": [
+            "src/utils/i18n.js",
+            "src/components/svg-icon-manager/index.js"
+          ]
+        }
+      ],
+      "file_count": 8,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-multi-agent-sessions",
+        "mod-agent-hub-theme"
+      ],
+      "doc_paths": [
+        "docs/MODULE_CONTRACTS.md",
+        "src/components/svg-icon-manager/README.md",
+        "src/components/svg-icon-manager/CHANGELOG.md",
+        "docs/en/performance/ICON_MANAGER_ENHANCEMENT.md",
+        "docs/en/migration/CSS_ICON_CLEANUP_COMPLETE.md",
+        "docs/en/migration/ICONNITIALIZER_CLEANUP_COMPLETE.md",
+        "docs/en/migration/ICONNITIALIZER_MIGRATION_COMPLETE.md",
+        "docs/en/migration/ICON_STYLE_OPTIMIZATION_GUIDE.md",
+        "docs/en/migration/LEGACY_ICON_ANALYSIS.md",
+        "docs/en/migration/SVG_ICON_MIGRATION_SUMMARY.md",
+        "docs/en/migration/UNIFIED_ICON_API.md",
+        "docs/iterations/batch-7-auth-login/checklist.md",
+        "docs/iterations/batch-7-auth-login/design.md",
+        "docs/iterations/batch-7-auth-login/requirements.md",
+        "docs/iterations/batch-7-auth-login/test-plan.md"
+      ]
+    },
+    {
+      "id": "router-atomic-state-store",
+      "title": "网关本机原子状态与会话文件库",
+      "path": "gateway/src/storage",
+      "source": "gateway/src/storage/localFileStateStore.js",
+      "sources": [
+        "gateway/src/storage/localFileStateStore.js",
+        "gateway/src/storage/conversationStore.js",
+        "gateway/src/crypto/cacheEnvelope.js"
+      ],
+      "technology": "Local Filesystem (Atomic JSON/Binary + ETag)",
+      "description": "管理本机网关运行目录下的会话记录、管理员密码哈希与加密令牌缓存文件，采用临时文件原子重命名与哈希乐观锁保障并发写入一致性。",
+      "layer": "outbound_infrastructure",
+      "group": "本机网关双模物理存储簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "目录权限强制设为 0700、文件权限设为 0600，并发轮次通过会话级租约锁阻止交错写入，超期会话自动停止续写。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-router-gateway-api",
+          "relation": "supports",
+          "reason": "持久化上下游会话映射关系、所有权校验信息与单会话并发互斥锁。",
+          "sources": [
+            "gateway/src/storage/conversationStore.js",
+            "gateway/src/storage/localFileStateStore.js"
+          ]
+        }
+      ],
+      "file_count": 3,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-router-gateway-api"
+      ],
+      "doc_paths": [
+        "docs/GATEWAY_DOCS_INDEX.md",
+        "gateway/QUICKSTART.md",
+        "gateway/README.md",
+        "docs/gateway-integration.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/checklist.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/design.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/requirements.md",
+        "docs/iterations/batch-28-router-page-parity/checklist.md",
+        "docs/iterations/batch-28-router-page-parity/design.md",
+        "docs/iterations/batch-28-router-page-parity/requirements.md"
+      ]
+    },
+    {
+      "id": "router-ndjson-evidence-archive",
+      "title": "网关按日审计日志与调试证据库",
+      "path": "gateway/src/storage",
+      "source": "gateway/src/storage/evidenceArchive.js",
+      "sources": [
+        "gateway/src/storage/evidenceArchive.js"
+      ],
+      "technology": "Append-Only Daily NDJSON Archive",
+      "description": "独立于实时状态库之外的追加写审计归档存储，按自然日分片记录网关结构化运行日志与每轮对话的原始上下游调试轨迹，支持保留期自动清理。",
+      "layer": "outbound_infrastructure",
+      "group": "本机网关双模物理存储簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "证据写入异常绝不中断主业务请求，过期会话对应的调试轨迹目录随定期清扫任务同步物理删除。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-router-admin-observability",
+          "relation": "supports",
+          "reason": "为管理控制台提供重启不丢失的历史日志回水、时间窗口检索及 30 天保留期自动轮转清理。",
+          "sources": [
+            "gateway/src/storage/evidenceArchive.js"
+          ]
+        }
+      ],
+      "file_count": 1,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-router-admin-observability"
+      ],
+      "doc_paths": [
+        "docs/iterations/batch-29-debug-retention/checklist.md",
+        "docs/iterations/batch-29-debug-retention/design.md",
+        "docs/iterations/batch-29-debug-retention/requirements.md"
+      ]
+    },
+    {
+      "id": "entra-d2e-upstream-adapter",
+      "title": "微软委派身份与上游 D2E 适配器",
+      "path": "gateway/src/identity",
+      "source": "gateway/src/identity/delegatedIdentity.js",
+      "sources": [
+        "gateway/src/identity/delegatedIdentity.js",
+        "gateway/src/identity/encryptedMsalCachePlugin.js",
+        "gateway/src/d2e/d2eClient.js",
+        "gateway/src/d2e/sseParser.js"
+      ],
+      "technology": "MSAL Node + AES-256-GCM Cache + Power Platform SSE",
+      "description": "负责本机网关受控企业账号的授权码与 PKCE 登录交换、加密持久化刷新令牌，以及向上游 Power Platform 智能体运行时发起流式会话请求。",
+      "layer": "outbound_infrastructure",
+      "group": "云端身份与智能体外部适配簇",
+      "role": "module",
+      "kind": "capability",
+      "domain_id": "local-d2e-router",
+      "invariants": "严格核验登录账号的对象标识是否匹配受控白名单，令牌缓存使用关联数据认证加密落盘。",
+      "business_links": [
+        {
+          "goal_node_id": "mod-router-delegated-auth",
+          "relation": "implements",
+          "reason": "完成受控企业用户的交互授权、令牌静默续期、白名单身份校验及加密缓存恢复。",
+          "sources": [
+            "gateway/src/identity/delegatedIdentity.js",
+            "gateway/src/identity/encryptedMsalCachePlugin.js"
+          ]
+        },
+        {
+          "goal_node_id": "mod-router-gateway-api",
+          "relation": "supports",
+          "reason": "携带受控委派令牌向上游 Copilot Studio 运行时创建会话并解析原始 SSE 数据流。",
+          "sources": [
+            "gateway/src/d2e/d2eClient.js",
+            "gateway/src/d2e/sseParser.js"
+          ]
+        }
+      ],
+      "file_count": 4,
+      "dependencies": [],
+      "requirement_ids": [
+        "mod-router-delegated-auth",
+        "mod-router-gateway-api"
+      ],
+      "doc_paths": [
+        "docs/GATEWAY_DOCS_INDEX.md",
+        "gateway/QUICKSTART.md",
+        "gateway/README.md",
+        "docs/gateway-integration.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/checklist.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/design.md",
+        "docs/iterations/batch-26-d2e-gateway-prototype/requirements.md",
+        "docs/iterations/batch-28-router-page-parity/checklist.md",
+        "docs/iterations/batch-28-router-page-parity/design.md",
+        "docs/iterations/batch-28-router-page-parity/requirements.md"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "workbench-orchestrator",
+      "to": "browser-encrypted-storage",
+      "label": "加密读写智能体连接凭据、历史会话列表与界面状态配置",
+      "source": "src/core/appearanceController.js"
+    },
+    {
+      "from": "ai-companion-qa-engine",
+      "to": "browser-encrypted-storage",
+      "label": "加密存储大模型接口密钥并持久化词元消耗统计",
+      "source": "src/ai/aiCompanion.js"
+    },
+    {
+      "from": "d2e-router-http-gateway",
+      "to": "router-turn-lifecycle-core",
+      "label": "委托轮次归约器转换上游事件流并记录请求指标、审计日志与排空状态",
+      "source": "gateway/src/http/adminApi.js"
+    },
+    {
+      "from": "companion-shell-ui",
+      "to": "browser-encrypted-storage",
+      "label": "启动前执行损坏缓存自检并加载双语词条与矢量图标",
+      "source": "src/main.js"
+    },
+    {
+      "from": "ai-companion-qa-engine",
+      "to": "speech-knowledge-services",
+      "label": "将伴侣分析结论交由语音引擎执行可选播报",
+      "source": "src/ai/aiCompanion.js"
+    },
+    {
+      "from": "d2e-router-http-gateway",
+      "to": "router-atomic-state-store",
+      "label": "校验会话归属权、获取单轮次并发锁并读写本机会话元数据",
+      "source": "gateway/src/http/createApp.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "browser-d2e-connector",
+      "label": "按智能体类型切换至浏览器端 D2E 实时流式连接通道",
+      "source": "src/core/application.js"
+    },
+    {
+      "from": "companion-shell-ui",
+      "to": "workbench-orchestrator",
+      "label": "触发工作台初始化、主页智能体卡片切换与外观偏好变更",
+      "source": "src/main.js"
+    },
+    {
+      "from": "interactive-card-citation-ui",
+      "to": "browser-encrypted-storage",
+      "label": "复用「浏览器加密存储与基础工具库」提供的共享契约、状态或底层服务",
+      "source": "src/components/AdaptiveCardModal.js"
+    },
+    {
+      "from": "lightweight-agent-ux-sample",
+      "to": "streaming-state-engine",
+      "label": "调用纯函数合并流式推理思考文本与多阶段工具状态",
+      "source": "examples/agent-ux/ConversationView.js"
+    },
+    {
+      "from": "rich-message-renderer",
+      "to": "browser-encrypted-storage",
+      "label": "复用「浏览器加密存储与基础工具库」提供的共享契约、状态或底层服务",
+      "source": "src/ui/enhancedTypingIndicator.js"
+    },
+    {
+      "from": "rich-message-renderer",
+      "to": "speech-knowledge-services",
+      "label": "复用「多语种语音与文档知识库服务」提供的共享契约、状态或底层服务",
+      "source": "src/ui/messageRenderer.js"
+    },
+    {
+      "from": "speech-knowledge-services",
+      "to": "browser-encrypted-storage",
+      "label": "复用「浏览器加密存储与基础工具库」提供的共享契约、状态或底层服务",
+      "source": "src/services/knowledgeHub.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "companion-shell-ui",
+      "label": "复用「智能体中心与导航壳层」提供的共享契约、状态或底层服务",
+      "source": "src/core/appearanceController.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "rich-message-renderer",
+      "label": "驱动用户气泡、流式回复分块、思考指示器与历史会话重绘",
+      "source": "src/core/application.js"
+    },
+    {
+      "from": "browser-d2e-connector",
+      "to": "directline-transport",
+      "label": "复用「DirectLine 流式通信连接器」提供的共享契约、状态或底层服务",
+      "source": "src/components/directline/DirectEngineConnector.js"
+    },
+    {
+      "from": "browser-d2e-connector",
+      "to": "streaming-state-engine",
+      "label": "解析 SSE 活动中的思考片段、工具调用进度与累计答案快照",
+      "source": "src/components/directline/DirectEngineConnector.js"
+    },
+    {
+      "from": "rich-message-renderer",
+      "to": "streaming-state-engine",
+      "label": "调用纯函数归并推理思考片段并实时计算单轮与会话累计额度明细",
+      "source": "src/ui/creditBreakdownModal.js"
+    },
+    {
+      "from": "d2e-router-http-gateway",
+      "to": "entra-d2e-upstream-adapter",
+      "label": "触发管理员授权回调并向上游智能体运行时发起创建会话与对话请求",
+      "source": "gateway/src/server.js"
+    },
+    {
+      "from": "directline-transport",
+      "to": "browser-d2e-connector",
+      "label": "复用「浏览器端 D2E 直连连接器」提供的共享契约、状态或底层服务",
+      "source": "src/components/directline/index.js"
+    },
+    {
+      "from": "directline-transport",
+      "to": "streaming-state-engine",
+      "label": "将原始通道活动交由流式状态机归并分块、去重并识别终态",
+      "source": "src/components/directline/DirectLineService.js"
+    },
+    {
+      "from": "entra-d2e-upstream-adapter",
+      "to": "d2e-router-http-gateway",
+      "label": "复用「本机 D2E 路由 HTTP/SSE 网关」提供的共享契约、状态或底层服务",
+      "source": "gateway/src/d2e/d2eClient.js"
+    },
+    {
+      "from": "entra-d2e-upstream-adapter",
+      "to": "router-atomic-state-store",
+      "label": "原子读写 AES-256-GCM 加密的 MSAL 令牌缓存与 PKCE 授权事务",
+      "source": "gateway/src/identity/delegatedIdentity.js"
+    },
+    {
+      "from": "local-dev-proxies-supervisor",
+      "to": "d2e-router-http-gateway",
+      "label": "启动并监控本机路由服务进程，响应管理端重启信号自动拉起",
+      "source": "gateway/scripts/fakeRouterServer.js"
+    },
+    {
+      "from": "router-atomic-state-store",
+      "to": "d2e-router-http-gateway",
+      "label": "复用「本机 D2E 路由 HTTP/SSE 网关」提供的共享契约、状态或底层服务",
+      "source": "gateway/src/storage/conversationStore.js"
+    },
+    {
+      "from": "streaming-state-engine",
+      "to": "browser-encrypted-storage",
+      "label": "复用「浏览器加密存储与基础工具库」提供的共享契约、状态或底层服务",
+      "source": "src/utils/mobileUtils.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "directline-transport",
+      "label": "管理主工作台 DirectLine 智能体连接、文件上传与流式事件订阅",
+      "source": "src/core/application.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "streaming-state-engine",
+      "label": "复用「流式消息归并与活动解析引擎」提供的共享契约、状态或底层服务",
+      "source": "src/core/application.js"
+    },
+    {
+      "from": "ai-companion-qa-engine",
+      "to": "rich-message-renderer",
+      "label": "复用「富文本与流式消息视图」提供的共享契约、状态或底层服务",
+      "source": "src/ai/aiCompanion.js"
+    },
+    {
+      "from": "browser-encrypted-storage",
+      "to": "interactive-card-citation-ui",
+      "label": "复用「交互卡片与引用预览面板」提供的共享契约、状态或底层服务",
+      "source": "src/components/svg-icon-manager/index.js"
+    },
+    {
+      "from": "d2e-router-http-gateway",
+      "to": "router-ndjson-evidence-archive",
+      "label": "复用「网关按日审计日志与调试证据库」提供的共享契约、状态或底层服务",
+      "source": "gateway/src/server.js"
+    },
+    {
+      "from": "entra-d2e-upstream-adapter",
+      "to": "router-turn-lifecycle-core",
+      "label": "复用「网关轮次归约与可观测核心」提供的共享契约、状态或底层服务",
+      "source": "gateway/src/identity/delegatedIdentity.js"
+    },
+    {
+      "from": "lightweight-agent-ux-sample",
+      "to": "browser-d2e-connector",
+      "label": "按用户填写的租户与环境参数发起浏览器端 D2E 委派登录连接",
+      "source": "examples/agent-ux/liveTransport.js"
+    },
+    {
+      "from": "lightweight-agent-ux-sample",
+      "to": "directline-transport",
+      "label": "按用户填写的通道令牌或密钥建立轻量 DirectLine 对话连接",
+      "source": "examples/agent-ux/liveTransport.js"
+    },
+    {
+      "from": "local-dev-proxies-supervisor",
+      "to": "entra-d2e-upstream-adapter",
+      "label": "复用「微软委派身份与上游 D2E 适配器」提供的共享契约、状态或底层服务",
+      "source": "gateway/scripts/verifyLocalRouter.js"
+    },
+    {
+      "from": "local-dev-proxies-supervisor",
+      "to": "router-atomic-state-store",
+      "label": "复用「网关本机原子状态与会话文件库」提供的共享契约、状态或底层服务",
+      "source": "gateway/scripts/fakeRouterServer.js"
+    },
+    {
+      "from": "rich-message-renderer",
+      "to": "interactive-card-citation-ui",
+      "label": "将消息中的自适应卡片与外部引用链接交由弹窗或侧边栏展示",
+      "source": "src/ui/messageRenderer.js"
+    },
+    {
+      "from": "router-turn-lifecycle-core",
+      "to": "d2e-router-http-gateway",
+      "label": "复用「本机 D2E 路由 HTTP/SSE 网关」提供的共享契约、状态或底层服务",
+      "source": "gateway/src/security/adminCredential.js"
+    },
+    {
+      "from": "router-turn-lifecycle-core",
+      "to": "router-atomic-state-store",
+      "label": "读写管理员控制台密码哈希与调试捕获开关持久化状态",
+      "source": "gateway/src/security/adminCredential.js"
+    },
+    {
+      "from": "router-turn-lifecycle-core",
+      "to": "streaming-state-engine",
+      "label": "复用跨端一致的活动流解析与答案快照归并规则",
+      "source": "gateway/src/d2e/activityReducer.js"
+    },
+    {
+      "from": "speech-knowledge-services",
+      "to": "workbench-orchestrator",
+      "label": "复用「多智能体与会话编排引擎」提供的共享契约、状态或底层服务",
+      "source": "src/services/knowledgeHub.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "ai-companion-qa-engine",
+      "label": "同步当前会话上下文以触发质量指标计算、标题生成与自动化测试",
+      "source": "src/core/application.js"
+    },
+    {
+      "from": "workbench-orchestrator",
+      "to": "speech-knowledge-services",
+      "label": "调度语音输入识别、回复自动朗读与本地 PDF 知识库面板",
+      "source": "src/core/application.js"
+    }
+  ],
+  "findings": [
+    {
+      "id": "fnd-unified-chat-missing-renderer",
+      "title": "独立聊天自定义组件缺少内部渲染文件导致引用即报错",
+      "category": "bug_fix",
+      "detail": "项目中的独立聊天自定义元素组件直接加载了一个不存在的同级消息渲染脚本文件。例如：当外部开发者尝试按照组件目录入口导入该独立聊天组件到自己的网页时，浏览器会立即抛出模块加载 404 错误，无法正常显示聊天框。",
+      "impact": "受影响范围为希望直接复用独立自定义聊天标签的集成开发者。例如：开发者若未仔细阅读复用避坑说明而直接引入该组件目录，页面初始化会直接中断报错。",
+      "grade_before": "C",
+      "grade_after": "A",
+      "grade_before_reason": "该组件入口位于公共组件目录但存在断裂的本地模块引用，任何运行时导入都会百分之百触发加载失败。",
+      "paths": [
+        "src/components/chat/ui/UnifiedChat.js",
+        "src/components/chat/index.js"
+      ],
+      "proposed_action": "补齐轻量无依赖的组件内消息渲染模块，或移除未完成的实验组件导出入口并收敛到已验证的轻量对话视图。",
+      "options": [
+        {
+          "id": "opt_a",
+          "label": "Option A（推荐 · 复用已验证的轻量安全渲染逻辑补齐组件）",
+          "description": "【做法】基于轻量示例中已通过完备测试的安全 Markdown 与流式气泡逻辑，补齐该自定义组件缺失的渲染实现并接通事件。【效果】让独立聊天自定义组件真正开箱可用，消除断裂导入。【取舍】需要补充对应的浏览器组件级回归检查。",
+          "grade_after": "A",
+          "grade_reason": "彻底消除模块缺失报错并提供完整可用的自定义元素封装。"
+        },
+        {
+          "id": "opt_b",
+          "label": "Option B（归档未完成原型并统一导向轻量对话视图）",
+          "description": "【做法】将未完工的自定义聊天组件移入历史归档目录，在组件入口明确导出已验证的轻量对话视图。【效果】立即消除仓库静态引用完整性告警，避免误导复用者。【取舍】暂不提供 Shadow DOM 形式的标签封装。",
+          "grade_after": "B",
+          "grade_reason": "消除断链隐患，保持主干源码引用百分之百完整。"
+        }
+      ],
+      "severity": "P1",
+      "component_id": "interactive-card-citation-ui",
+      "domain_id": "companion-workbench"
+    },
+    {
+      "id": "fnd-showcase-monolith-tight-coupling",
+      "title": "主工作台控制器与分析伴侣核心文件体量仍偏大需持续按职责模块化",
+      "category": "arch_optimization",
+      "detail": "完整展示工作台在首轮拆分主页、外观、上传与伴侣语音子模块并清退冗余渲染桥接层后，主控制器仍超过五千行、AI 伴侣核心模块仍超过八千行。例如：当研发人员调整会话连接恢复或伴侣多指标计算流程时，仍需在数千行单文件内跨多个职责段定位状态读写。",
+      "impact": "影响后续功能扩展时的局部定位效率与并行开发隔离度。例如：两个并行任务若同时修改伴侣面板中的实时指标计算与快捷评估动作，仍会集中在同一大文件内产生合并冲突。",
+      "grade_before": "C",
+      "grade_after": "A",
+      "grade_before_reason": "主控制器与伴侣分析核心文件行数仍远超常规单模块内聚规模，易成为多路并发修改的串行瓶颈。",
+      "paths": [
+        "src/core/application.js",
+        "src/ai/aiCompanion.js",
+        "src/ui/messageRenderer.js"
+      ],
+      "proposed_action": "将可选的伴侣分析、语音和知识库改为按需动态加载，并逐步收敛合并历史消息渲染兼容层。",
+      "options": [
+        {
+          "id": "opt_a",
+          "label": "Option A（推荐 · 按功能子域拆分控制器并按需懒加载可选能力）",
+          "description": "【做法】将主页管理、外观设置、文件上传从主控制器拆分为独立子模块，对 AI 伴侣和知识库采用动态按需加载，并统一收口到单一主渲染器。【效果】显著降低首屏加载负担并消除多套渲染代码分叉。【取舍】需分批执行并做好界面交互回归验证。",
+          "grade_after": "A",
+          "grade_reason": "实现核心对话与扩展评测能力解耦，大幅降低单文件复杂度。"
+        },
+        {
+          "id": "opt_b",
+          "label": "Option B（优先清理未启用的兼容渲染层，保持现有启动链路）",
+          "description": "【做法】先梳理并移除主界面未实际走到的过渡期消息迁移适配器，保留主控制器现有静态导入结构。【效果】减少冗余渲染文件干扰，改动风险极低。【取舍】主控制器与伴侣模块的大文件体量仍待后续拆分。",
+          "grade_after": "B",
+          "grade_reason": "收敛重复渲染路径，降低局部改动引发回归的概率。"
+        }
+      ],
+      "severity": "P1",
+      "component_id": "workbench-orchestrator",
+      "domain_id": "companion-workbench"
+    },
+    {
+      "id": "fnd-legacy-connector-guide-and-doc-nav",
+      "title": "部分开发指南仍保留已淘汰的旧通信类名且全仓缺少结构化文档导航",
+      "category": "doc_sync",
+      "detail": "仓库内部分现存开发指南与架构说明仍记载早已移除的旧三组件通信文件名，同时两百多篇中英文与历史批次文档尚未建立统一的结构化目录索引。例如：当新协作者检索仓库文档了解 DirectLine 接入方式时，若直接打开顶层旧版连接器指南，会被引导去引用已不存在的旧脚本文件。",
+      "impact": "影响开发者对当前真实通信模块边界和有效文档范围的快速识别。例如：检索历史迭代与顶层旧指南时容易将早期已废弃的方案误认为当前推荐接口。",
+      "grade_before": "C",
+      "grade_after": "A",
+      "grade_before_reason": "顶层文档目录中并存旧版连接器指南与新版复用说明，且缺乏机器可读的结构化文档导航清单。",
+      "paths": [
+        "docs/DirectLineConnector-Guide.md",
+        "src/components/directline/README.md",
+        "docs/README.md"
+      ],
+      "proposed_action": "整理归档顶层过时的旧版连接器指南，并建立全局结构化文档导航清单区分现行规范与历史记录。",
+      "options": [
+        {
+          "id": "opt_a",
+          "label": "Option A（推荐 · 归档顶层旧版指南并建立全局结构化文档导航）",
+          "description": "【做法】将顶层旧版连接器指南移入历史归档目录或替换为指向现行通信组件的精简跳转页，同时新增结构化文档导航清单明确标注现行必读与历史归档。【效果】彻底消除旧类名误导，建立清晰完整的文档地图。【取舍】仅涉及文档目录与索引整理，零运行风险。",
+          "grade_after": "A",
+          "grade_reason": "顶层文档入口、源码实现与结构化导航索引实现完全对齐。"
+        },
+        {
+          "id": "opt_b",
+          "label": "Option B（仅在文档导航页显式标注旧版指南归档状态）",
+          "description": "【做法】保持现有文件路径不变，在文档总入口显式列出已退役指南清单并引导至最新复用手册。【效果】快速降低误读概率且不改动任何既有链接。【取舍】海量历史迭代文档仍缺乏结构化章节树索引。",
+          "grade_after": "B",
+          "grade_reason": "通过显式导航提示减少误用旧版指南的风险。"
+        }
+      ],
+      "severity": "P2",
+      "component_id": "directline-transport",
+      "domain_id": "custom-agent-ux-kit"
+    }
+  ],
+  "documents": [
+    "README.md",
+    "CHANGELOG.md",
+    "TODO.md",
+    "docs/README.md",
+    "docs/zh/setup/quick-start.md",
+    "docs/zh/development/reuse-guide.md",
+    "examples/agent-ux/README.md",
+    "src/components/directline/README.md",
+    "gateway/README.md",
+    "gateway/QUICKSTART.md",
+    "docs/DirectLineConnector-Guide.md",
+    "docs/en/README.md",
+    "docs/zh/README.md",
+    "docs/en/setup/quick-start.md",
+    "docs/en/setup/installation.md",
+    "docs/en/setup/configuration.md",
+    "docs/en/deployment/GITHUB_PAGES_DEPLOYMENT.md",
+    "docs/en/architecture/overview.md",
+    "docs/en/architecture/components.md",
+    "docs/zh/architecture/README.md",
+    "src/components/svg-icon-manager/README.md",
+    "docs/en/features/COPY_LOGS_FEATURE.md",
+    "docs/en/features/ENHANCED_DEBUGGING_FEATURES.md",
+    "docs/en/features/ENHANCED_ERROR_CAPTURE.md",
+    "docs/en/features/README.md",
+    "docs/en/features/mobile-responsive.md",
+    "docs/en/features/overview.md",
+    "docs/en/features/settings-panel-reorganization.md",
+    "docs/en/features/unified-conversation-experience.md",
+    "docs/zh/features/README.md",
+    "docs/en/troubleshooting/README.md",
+    "docs/en/troubleshooting/TEST_PAGE_TROUBLESHOOTING.md",
+    "docs/en/troubleshooting/mobile-issues.md",
+    "docs/zh/troubleshooting/README.md",
+    "docs/en/development/CONTRIBUTING.md",
+    "docs/zh/development/README.md",
+    "src/components/svg-icon-manager/CHANGELOG.md",
+    "docs/en/PROJECT_STATISTICS.md",
+    "docs/en/development/CODEBASE_IMPACT_ANALYSIS.md",
+    "docs/en/performance/CSS_MODULARIZATION_COMPLETE.md",
+    "docs/en/performance/ICON_MANAGER_ENHANCEMENT.md",
+    "docs/en/performance/LAYOUT_UPDATE_SUMMARY.md",
+    "docs/en/performance/PERFORMANCE_OPTIMIZATION.md",
+    "docs/en/performance/PERFORMANCE_OPTIMIZATION_COMPLETE.md",
+    "docs/en/performance/README.md",
+    "docs/en/migration/CSS_ICON_CLEANUP_COMPLETE.md",
+    "docs/en/migration/CSS_SIMPLIFICATION_COMPLETE.md",
+    "docs/en/migration/DEPRECATED_FILE_CLEANUP.md",
+    "docs/en/migration/ICONNITIALIZER_CLEANUP_COMPLETE.md",
+    "docs/en/migration/ICONNITIALIZER_MIGRATION_COMPLETE.md",
+    "docs/en/migration/ICON_STYLE_OPTIMIZATION_GUIDE.md",
+    "docs/en/migration/LEGACY_ICON_ANALYSIS.md",
+    "docs/en/migration/LEGACY_MIGRATION_SUMMARY.md",
+    "docs/en/migration/MIGRATION_COMPLETE.md",
+    "docs/en/migration/STYLES_MIGRATION_SUMMARY.md",
+    "docs/en/migration/SVG_ICON_MIGRATION_SUMMARY.md",
+    "docs/en/migration/TESTS_REMOVAL_SUMMARY.md",
+    "docs/en/migration/TEST_CLEANUP_SUMMARY.md",
+    "docs/en/migration/UNIFIED_ICON_API.md",
+    "docs/zh/migration/CSS简化完成.md",
+    "docs/en/development/CODE_CLEANUP_SUMMARY.md",
+    "docs/en/development/DOCUMENTATION_CLEANUP_SUMMARY.md",
+    "docs/en/development/DOCUMENTATION_CONSOLIDATION_SUMMARY.md",
+    "docs/en/development/DOCUMENTATION_REORGANIZATION_SUMMARY.md",
+    "docs/en/development/PROJECT_CONSOLIDATION_SUMMARY.md",
+    "docs/en/development/ROOT_CLEANUP_SUMMARY.md",
+    "docs/en/development/TESTS_REMOVAL_SUMMARY.md",
+    "docs/iterations/TODO.md",
+    "docs/iterations/HISTORY_REVIEW_2026-03-15.md",
+    "docs/iterations/batch-1-root-cleanup/checklist.md",
+    "docs/iterations/batch-1-root-cleanup/design.md",
+    "docs/iterations/batch-1-root-cleanup/requirements.md",
+    "docs/iterations/batch-1-root-cleanup/test-plan.md",
+    "docs/iterations/batch-2-module-cleanup/checklist.md",
+    "docs/iterations/batch-2-module-cleanup/design.md",
+    "docs/iterations/batch-2-module-cleanup/requirements.md",
+    "docs/iterations/batch-2-module-cleanup/test-plan.md",
+    "docs/iterations/batch-4-css-token-migration/checklist.md",
+    "docs/iterations/batch-4-css-token-migration/design.md",
+    "docs/iterations/batch-4-css-token-migration/requirements.md",
+    "docs/iterations/batch-4-css-token-migration/test-plan.md",
+    "docs/iterations/batch-5-docs-and-exports/checklist.md",
+    "docs/iterations/batch-5-docs-and-exports/design.md",
+    "docs/iterations/batch-5-docs-and-exports/requirements.md",
+    "docs/iterations/batch-5-docs-and-exports/test-plan.md",
+    "docs/iterations/batch-11-streaming-styles/checklist.md",
+    "docs/iterations/batch-11-streaming-styles/design.md",
+    "docs/iterations/batch-11-streaming-styles/requirements.md",
+    "docs/iterations/batch-11-streaming-styles/test-plan.md",
+    "docs/iterations/batch-12-appearance-sidebar/checklist.md",
+    "docs/iterations/batch-12-appearance-sidebar/design.md",
+    "docs/iterations/batch-12-appearance-sidebar/requirements.md",
+    "docs/iterations/batch-12-appearance-sidebar/test-plan.md",
+    "docs/iterations/batch-15-home-page-and-flow-unification/checklist.md",
+    "docs/iterations/batch-15-home-page-and-flow-unification/design.md",
+    "docs/iterations/batch-15-home-page-and-flow-unification/requirements.md",
+    "docs/iterations/batch-15-home-page-and-flow-unification/test-plan.md",
+    "docs/iterations/batch-18-dead-code-cleanup/checklist.md",
+    "docs/iterations/batch-18-dead-code-cleanup/design.md",
+    "docs/iterations/batch-18-dead-code-cleanup/requirements.md",
+    "docs/iterations/batch-18-dead-code-cleanup/test-plan.md",
+    "docs/iterations/batch-20-home-enhancement/checklist.md",
+    "docs/iterations/batch-20-home-enhancement/design.md",
+    "docs/iterations/batch-20-home-enhancement/requirements.md",
+    "docs/iterations/batch-20-home-enhancement/test-plan.md",
+    "docs/iterations/batch-21-file-split/checklist.md",
+    "docs/iterations/batch-21-file-split/design.md",
+    "docs/iterations/batch-21-file-split/requirements.md",
+    "docs/iterations/batch-21-file-split/test-plan.md",
+    "docs/ARCHITECTURE_BLUEPRINT.md",
+    "docs/MODULE_CONTRACTS.md",
+    "docs/AdaptiveCardModal.md",
+    "docs/en/features/ADAPTIVE_CARD_ENHANCEMENT.md",
+    "docs/en/features/AdaptiveCardModal.md",
+    "docs/en/features/enhanced-waiting-experience.md",
+    "docs/en/features/local-ai-console-messages.md",
+    "docs/en/features/unified-message-system.md",
+    "docs/WEBCHAT_CUSTOMIZATION_GUIDE.md",
+    "docs/QUEUE_SYSTEM_DESIGN.md",
+    "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_ARCHITECTURE_UPGRADE_REPORT.md",
+    "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_README.md",
+    "docs/zh/features/custom-chat/CUSTOM_CHAT_INTERFACE_UPGRADE_COMPLETE_SUMMARY.md",
+    "docs/zh/features/custom-chat/CUSTOM_CHAT_LAYOUT_FIX_REPORT.md",
+    "docs/en/development/MESSAGE_STRUCTURE_REVISION_SUMMARY.md",
+    "docs/design-archive/figma-mockup/README.md",
+    "docs/design-archive/figma-mockup/Attributions.md",
+    "docs/iterations/batch-30-sample-onboarding/checklist.md",
+    "docs/iterations/batch-30-sample-onboarding/design.md",
+    "docs/iterations/batch-30-sample-onboarding/requirements.md",
+    "docs/iterations/batch-31-harness-examples/checklist.md",
+    "docs/iterations/batch-31-harness-examples/design.md",
+    "docs/iterations/batch-31-harness-examples/requirements.md",
+    "docs/iterations/batch-6-message-metrics/checklist.md",
+    "docs/iterations/batch-6-message-metrics/design.md",
+    "docs/iterations/batch-6-message-metrics/requirements.md",
+    "docs/iterations/batch-6-message-metrics/test-plan.md",
+    "docs/iterations/batch-10-ime-bugfix/checklist.md",
+    "docs/iterations/batch-10-ime-bugfix/design.md",
+    "docs/iterations/batch-10-ime-bugfix/requirements.md",
+    "docs/iterations/batch-10-ime-bugfix/test-plan.md",
+    "docs/iterations/batch-16-file-upload/checklist.md",
+    "docs/iterations/batch-16-file-upload/design.md",
+    "docs/iterations/batch-16-file-upload/requirements.md",
+    "docs/iterations/batch-16-file-upload/test-plan.md",
+    "docs/iterations/batch-19-image-paste/checklist.md",
+    "docs/iterations/batch-19-image-paste/design.md",
+    "docs/iterations/batch-19-image-paste/requirements.md",
+    "docs/iterations/batch-19-image-paste/test-plan.md",
+    "docs/iterations/batch-27-router-admin-console/checklist.md",
+    "docs/iterations/batch-27-router-admin-console/design.md",
+    "docs/iterations/batch-27-router-admin-console/requirements.md",
+    "docs/REQUIREMENTS_SPECIFICATION.md",
+    "docs/en/development/reuse-guide.md",
+    "docs/en/architecture/directline-service.md",
+    "docs/en/features/DIRECTLINE_TESTS.md",
+    "docs/en/features/SECRET_LOADING_ENHANCEMENT.md",
+    "docs/en/features/SECRET_LOADING_FIX.md",
+    "docs/en/troubleshooting/CONNECTION_DEBUGGING_FIXES.md",
+    "docs/en/troubleshooting/DIRECTLINE_COMPLETE_FIX.md",
+    "docs/en/troubleshooting/DIRECTLINE_ERROR_ANALYSIS.md",
+    "docs/en/troubleshooting/RETRY_LOOP_BUG_FIX.md",
+    "docs/en/troubleshooting/WELCOME_MESSAGE_FIX.md",
+    "docs/zh/architecture/directline/DIRECTLINE_COMPONENT_ARCHITECTURE_DESIGN.md",
+    "docs/zh/architecture/directline/DIRECTLINE_CONNECTOR_DESIGN_DOCUMENT.md",
+    "docs/zh/architecture/directline/DIRECTLINE_SEPARATION_OF_CONCERNS_ANALYSIS.md",
+    "docs/zh/development/directline/DIRECTLINE_CONNECTOR_FEASIBILITY_ANALYSIS.md",
+    "docs/zh/development/directline/DIRECTLINE_CONNECTOR_IMPLEMENTATION_PLAN.md",
+    "docs/zh/development/directline/DIRECTLINE_REFACTORING_COMPLETION_REPORT.md",
+    "docs/zh/development/directline/DIRECTLINE_TEST_TOOLS_GUIDE.md",
+    "docs/iterations/batch-3-directline-refactor/checklist.md",
+    "docs/iterations/batch-3-directline-refactor/design.md",
+    "docs/iterations/batch-3-directline-refactor/requirements.md",
+    "docs/iterations/batch-3-directline-refactor/test-plan.md",
+    "docs/iterations/batch-8-native-streaming/checklist.md",
+    "docs/iterations/batch-8-native-streaming/design.md",
+    "docs/iterations/batch-8-native-streaming/requirements.md",
+    "docs/iterations/batch-8-native-streaming/test-plan.md",
+    "docs/iterations/batch-25-livestreaming-enhancement/checklist.md",
+    "docs/iterations/batch-25-livestreaming-enhancement/design.md",
+    "docs/iterations/batch-25-livestreaming-enhancement/requirements.md",
+    "docs/iterations/batch-25-livestreaming-enhancement/verification-report.md",
+    "docs/iterations/batch-7-auth-login/checklist.md",
+    "docs/iterations/batch-7-auth-login/design.md",
+    "docs/iterations/batch-7-auth-login/requirements.md",
+    "docs/iterations/batch-7-auth-login/test-plan.md",
+    "docs/GATEWAY_DOCS_INDEX.md",
+    "docs/gateway-integration.md",
+    "docs/iterations/batch-26-d2e-gateway-prototype/checklist.md",
+    "docs/iterations/batch-26-d2e-gateway-prototype/design.md",
+    "docs/iterations/batch-26-d2e-gateway-prototype/requirements.md",
+    "docs/iterations/batch-28-router-page-parity/checklist.md",
+    "docs/iterations/batch-28-router-page-parity/design.md",
+    "docs/iterations/batch-28-router-page-parity/requirements.md",
+    "docs/en/setup/ai-companion.md",
+    "docs/en/features/COMPANION_STATUS_ENHANCEMENT.md",
+    "docs/en/features/ai-companion-expand.md",
+    "docs/en/features/conversation-aware-thinking.md",
+    "docs/en/features/kpi-changes-explained.md",
+    "docs/en/performance/KPI_LAYOUT_OPTIMIZATION.md",
+    "docs/en/performance/THINKING_OPTIMIZATION_SUMMARY.md",
+    "docs/en/development/THINKING_MESSAGE_CSS_FIX.md",
+    "docs/iterations/batch-9-thinking-dot-behavior/checklist.md",
+    "docs/iterations/batch-9-thinking-dot-behavior/design.md",
+    "docs/iterations/batch-9-thinking-dot-behavior/requirements.md",
+    "docs/iterations/batch-9-thinking-dot-behavior/test-plan.md",
+    "docs/iterations/batch-13-openai-compatible/checklist.md",
+    "docs/iterations/batch-13-openai-compatible/design.md",
+    "docs/iterations/batch-13-openai-compatible/requirements.md",
+    "docs/iterations/batch-13-openai-compatible/test-plan.md",
+    "docs/iterations/batch-17-model-registry-editing/checklist.md",
+    "docs/iterations/batch-17-model-registry-editing/design.md",
+    "docs/iterations/batch-17-model-registry-editing/requirements.md",
+    "docs/iterations/batch-29-debug-retention/checklist.md",
+    "docs/iterations/batch-29-debug-retention/design.md",
+    "docs/iterations/batch-29-debug-retention/requirements.md",
+    "docs/en/features/SPEECH_STOP_IMPLEMENTATION.md",
+    "docs/en/features/URL_SPEECH_FIX_SUMMARY.md",
+    "docs/en/features/VOICE_PLAYBACK_FIX_REPORT.md",
+    "docs/en/features/enhanced-speech-engine.md",
+    "docs/en/features/local-ai-voice-options.md",
+    "docs/en/features/real-time-streaming-speech.md",
+    "docs/en/features/speech-progress-improvements.md",
+    "docs/en/features/voice-display-improvement.md",
+    "docs/en/features/voice-provider-ui-optimization.md",
+    "docs/en/features/voice-selection-fix-summary.md",
+    "docs/en/troubleshooting/es-module-web-worker-limitation.md",
+    "docs/en/troubleshooting/local-ai-speech-setup.md",
+    "docs/en/performance/speech-optimization.md",
+    "docs/speech-optimization.md"
+  ],
+  "partial": false,
+  "architecture_summary": "本项目属于『富客户端 Web 应用 + 可选本机守护网关』形态，遵循 Simon Brown C4 组件模型与单向四层架构规范。顶层前端交互视图层提供完整的智能体主页、富文本流式聊天画布、外观个性化面板、轻量四象限接入示例以及本机网关管理界面；第二层协议接入与网关层向下屏蔽协议差异，在浏览器端提供无界面耦合的 DirectLine 与 Direct-to-Engine 双通道流式连接器，在本机服务端提供监听回环地址的 D2E 路由网关与本地跨域代理；第三层核心应用与领域层承载多智能体会话编排、流式消息分块归并状态机、AI 伴侣质量评估与自动化质检、多语言语音播报及本地文档知识库；底层数据存储与外部适配层分别管理浏览器加密存储、本机网关原子文件状态库、按日轮转的审计证据归档库以及面向外部大模型与微软身份平台的安全适配。",
+  "layers": [
+    {
+      "id": "presentation",
+      "title": "前端交互视图层（Presentation & Interaction Tier）",
+      "description": "直接面向用户与集成开发者提供智能体卡片主页、流式对话气泡、交互卡片弹窗、外观主题控制面板、四象限轻量连接示例以及本机网关运维控制台。",
+      "row": 1,
+      "kind": "interaction",
+      "bus_pipes": [
+        "通过事件订阅与本地 REST/SSE 接口向协议接入层发起智能体会话和流式问答请求"
+      ]
+    },
+    {
+      "id": "inbound_gateway",
+      "title": "协议接入与网关层（Inbound Protocol & API Tier）",
+      "description": "统一封装浏览器端 DirectLine 与 Direct-to-Engine 实时传输连接器，并提供可选的本机回环 D2E 路由服务、进程守护与本地跨域开发代理。",
+      "row": 2,
+      "kind": "backend",
+      "bus_pipes": [
+        "将原始网络帧与 REST/SSE 请求交给核心领域层执行流式状态归并、权限校验与业务编排"
+      ]
+    },
+    {
+      "id": "domain_core",
+      "title": "核心应用与领域层（Application & Domain Tier）",
+      "description": "负责多智能体会话生命周期管理、流式消息分片归并、AI 伴侣实时质量分析与多轮自动化质检、双引擎语音合成播报以及网关流式归约规则。",
+      "row": 3,
+      "kind": "engine",
+      "bus_pipes": [
+        "调用底层存储组件持久化会话配置与运行轨迹，并通过外部适配器访问云端智能体、大模型与认证服务"
+      ]
+    },
+    {
+      "id": "outbound_infrastructure",
+      "title": "数据存储与外部适配层（Storage & Outbound Adapter Tier）",
+      "description": "提供浏览器端加密存储与容错保护、本机网关原子状态库、按日轮转的审计证据库，以及微软委派身份认证、云端 D2E 客户端与图标设计资源库。",
+      "row": 4,
+      "kind": "storage",
+      "bus_pipes": [
+        "向核心领域层与网关层提供落盘状态读写、加密凭据缓存与上游流式接口访问能力"
+      ]
+    }
+  ],
+  "business_model": {
+    "version": 2,
+    "domains": [
+      {
+        "id": "custom-agent-ux-kit",
+        "title": "可复用智能体通信与轻量 UX 套件",
+        "summary": "面向外部集成开发者提供的零构建浏览器原生通信连接器、流式状态归并器与四象限最小对话示例。",
+        "kind": "capability",
+        "modules": [
+          {
+            "id": "mod-browser-transports",
+            "title": "双通道浏览器原生通信连接器",
+            "summary": "与界面解耦的 DirectLine 和浏览器端 Direct-to-Engine 实时事件连接器。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-dl-dual-mode-transport",
+                "title": "支持密钥与会话令牌双模式的 DirectLine 连接与回显过滤",
+                "kind": "capability",
+                "summary": "支持通道密钥或短期会话令牌连接、附件上传、流式开关控制，并依据令牌绑定身份过滤用户消息回显。",
+                "sources": [
+                  "src/components/directline/DirectLineService.js",
+                  "src/components/directline/README.md"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-browser-d2e-sse-connector",
+                "title": "支持企业账号交互登录的浏览器端 D2E 原生流式连接",
+                "kind": "capability",
+                "summary": "通过 MSAL 委派权限直连经典或新一代 Copilot Studio 运行时，实时发出推理、工具调用与累计答案事件。",
+                "sources": [
+                  "src/components/directline/DirectEngineConnector.js",
+                  "src/components/directline/README.md"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-stream-normalization",
+            "title": "流式分块归并与活动标准化",
+            "summary": "跨传输通道共享的无状态活动解析函数与确定性流生命周期状态机。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-stream-assembler-reconcile",
+                "title": "处理无标识首包、乱序分片与终态回退的流式归并状态机",
+                "kind": "capability",
+                "summary": "自动对齐缺失流标识的首包与后续分块，识别伪增量快照，屏蔽终态到达后的迟到分块。",
+                "sources": [
+                  "src/components/directline/StreamAssembler.js",
+                  "src/utils/streamingActivity.js"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-thought-tool-extraction",
+                "title": "提取新一代智能体推理思考片段与结构化工具调用状态",
+                "kind": "capability",
+                "summary": "从活动实体中统一解析思考过程与工具调用编号、名称、耗时及执行状态，供任意前端视图消费。",
+                "sources": [
+                  "src/utils/streamingActivity.js",
+                  "gateway/src/shared/streamingActivity.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-lightweight-ux-samples",
+            "title": "四象限真实智能体接入示例",
+            "summary": "覆盖 Standard/GHCP 底座与 DL/DtE 传输组合的独立轻量左右分栏示例。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-four-profile-live-connect",
+                "title": "提供四类底座与传输组合的真实连接配置与字段级获取指引",
+                "kind": "capability",
+                "summary": "支持令牌端点拉取、会话令牌、通道密钥及 Entra 四元组校验，按需懒加载外部通信库。",
+                "sources": [
+                  "examples/agent-ux/profiles.js",
+                  "examples/agent-ux/liveTransport.js",
+                  "examples/agent-ux/app.js"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-safe-markdown-progress-view",
+                "title": "安全渲染流式 Markdown 气泡并自动折叠推理与工具进度",
+                "kind": "capability",
+                "summary": "左右分侧展示用户与智能体气泡，流式闭合未完代码块并净化 HTML，首段正文到达时自动收起上方进度区。",
+                "sources": [
+                  "examples/agent-ux/ConversationView.js",
+                  "examples/agent-ux/ConversationView.browserChecks.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-streaming-diagnostics",
+            "title": "独立流式协议诊断与基准测试套件",
+            "summary": "用于排查通道行为、对比首字延迟并导出原始事件抓包的独立测试页。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-standalone-stream-benchmarks",
+                "title": "提供 DirectLine、直连 D2E 与网关三端流式抓包及延迟基准压测",
+                "kind": "capability",
+                "summary": "内置批次题库压测、首字与总耗时分位数统计、原始事件导出及回放对比能力。",
+                "sources": [
+                  "examples/directline-streaming-test.html",
+                  "examples/d2e-streaming-test.html",
+                  "examples/d2e-router-streaming-test.html"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "companion-workbench",
+        "title": "多智能体交互与展示工作台",
+        "summary": "仓库根入口提供的完整 Copilot Studio Companion 界面，集成多智能体管理、富媒体对话、语音播报、知识库与个性化外观。",
+        "kind": "capability",
+        "modules": [
+          {
+            "id": "mod-agent-hub-theme",
+            "title": "智能体卡片中心与个性化外观",
+            "summary": "应用启动主页、多智能体卡片编排、主题背景定制及中英文界面国际化。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-agent-hub-card-grid",
+                "title": "支持拖拽排序与测试工具快捷入口的智能体卡片主页",
+                "kind": "capability",
+                "summary": "展示已保存的各类智能体活跃统计卡片，支持拖拽调整顺序、自定义标题与上传毛玻璃背景图。",
+                "sources": [
+                  "index.html",
+                  "src/core/application.js",
+                  "css/components/home.css"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-appearance-i18n-customization",
+                "title": "提供分组外观面板、多色主题、字号动效调节与中英文切换",
+                "kind": "capability",
+                "summary": "支持切换背景配色、消息流式动画风格与速度、思考圆点动效、侧边栏自动隐藏及中英文界面语言。",
+                "sources": [
+                  "index.html",
+                  "src/utils/i18n.js",
+                  "css/base/variables.css"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-multi-agent-sessions",
+            "title": "多智能体配置与多轮会话管理",
+            "summary": "管理 DirectLine、D2E 与嵌入式网页智能体的连接凭据及本地历史对话归档。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-multi-type-agent-crud",
+                "title": "加密保存多类型智能体连接配置与启动初始化参数",
+                "kind": "capability",
+                "summary": "支持新增和编辑 DirectLine、浏览器 D2E 及网页类型智能体，本地凭据采用 AES-256-GCM 加密保存；主页表单暂未开放新一代 D2E 运行时切换项。",
+                "sources": [
+                  "src/managers/agentManager.js",
+                  "src/utils/secureStorage.js",
+                  "docs/zh/setup/quick-start.md"
+                ],
+                "implementation_status": "partial"
+              },
+              {
+                "id": "req-session-history-lifecycle",
+                "title": "按智能体归档真实用户对话历史并支持会话恢复与清理",
+                "kind": "capability",
+                "summary": "仅在用户发送消息后创建持久化会话条目，支持左侧历史会话列表折叠、切换重绘与损坏存储自动清理。",
+                "sources": [
+                  "src/managers/sessionManager.js",
+                  "src/utils/localStorageProtection.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-rich-chat-canvas",
+            "title": "富媒体流式对话与卡片引用交互",
+            "summary": "主对话区的流式文本、数学公式、自适应卡片、文件粘贴上传与分屏引用预览。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-streaming-markdown-katex",
+                "title": "支持多种流式显现动画、LaTeX 公式渲染与请求耗时指标展示",
+                "kind": "capability",
+                "summary": "提供平滑、打字机、逐词、逐句和瞬时五种流式渲染模式，自动渲染数学公式并记录首字与整体响应耗时。",
+                "sources": [
+                  "src/ui/messageRenderer.js",
+                  "index.html"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-adaptive-cards-side-citation",
+                "title": "支持自适应卡片交互弹窗、剪贴板图片上传与侧边栏引用预览",
+                "kind": "capability",
+                "summary": "渲染微软自适应卡片并回传交互结果，支持文件与截图粘贴发送，并在侧边面板内打开引用网页与附件。",
+                "sources": [
+                  "src/components/AdaptiveCardModal.js",
+                  "src/core/application.js"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-standalone-webcomponent-chat",
+                "title": "封装独立可嵌入的自定义聊天 Web Component 组件",
+                "kind": "capability",
+                "summary": "规划将主界面消息流抽离为独立自定义元素组件，目前组件骨架已建立但内部消息渲染器文件尚未补齐。",
+                "sources": [
+                  "src/components/chat/ui/UnifiedChat.js",
+                  "src/components/chat/index.js",
+                  "docs/zh/development/reuse-guide.md"
+                ],
+                "implementation_status": "partial"
+              }
+            ]
+          },
+          {
+            "id": "mod-speech-knowledge-tools",
+            "title": "多语言语音交互与本地知识画廊",
+            "summary": "集成浏览器原生与云端神经网络语音能力，以及本地 PDF 知识文档分页查阅。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-dual-provider-speech-sync",
+                "title": "支持语种自动识别与流式队列同步播报的双引擎语音服务",
+                "kind": "capability",
+                "summary": "兼容浏览器 Web Speech 与 Azure 语音服务，支持多语种识别输入及智能体流式回复按序朗读。",
+                "sources": [
+                  "src/services/speechEngine.js",
+                  "src/services/speechQueueManager.js",
+                  "src/utils/languageDetector.js"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-pdf-knowledge-gallery",
+                "title": "提供本地 PDF 文档上传解析与分页缩略图画廊查阅",
+                "kind": "capability",
+                "summary": "支持在工作台中上传 PDF 资料、展示处理进度并以画廊视图浏览各页内容。",
+                "sources": [
+                  "src/services/knowledgeHub.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ai-companion-evaluation",
+        "title": "AI 伴侣对话评测与自动化质检",
+        "summary": "借助外部或本地大语言模型对智能体回复开展实时 KPI 诊断、基准对比与多轮自动化压力测试。",
+        "kind": "capability",
+        "modules": [
+          {
+            "id": "mod-kpi-companion-analysis",
+            "title": "实时对话 KPI 评估与伴侣辅助",
+            "summary": "围绕当前智能体会话提供多维质量打分、通用知识基准对比、等待期上下文思考生成与标题提炼。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-kpi-benchmark-analysis",
+                "title": "计算对话质量 KPI 指标并提供通用大模型知识基准对比评价",
+                "kind": "capability",
+                "summary": "实时评估回复准确度与变化趋势，支持一键用所选大模型通用知识独立作答并与智能体回答做优劣对比。",
+                "sources": [
+                  "src/ai/aiCompanion.js",
+                  "src/ai/promptManager.js"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-contextual-thinking-title",
+                "title": "结合上下文生成等待期思考提示并自动提炼精简会话标题",
+                "kind": "capability",
+                "summary": "在等待知识库响应期间按提问语种生成贴合语境的分析提示，并在对话后自动生成不超过 20 词的无格式标题。",
+                "sources": [
+                  "src/ai/aiCompanion.js",
+                  "src/ai/promptManager.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-autoqa-runner",
+            "title": "多性格多维度自动化质检（AutoQA）",
+            "summary": "用大模型扮演不同性格用户自动向目标智能体发起多轮业务、边界与合规测试。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-persona-dimension-autoqa",
+                "title": "支持四种用户性格与四类测试维度的多轮自动问答及指标停机",
+                "kind": "capability",
+                "summary": "内置配合、普通、苛刻、刁难四类用户画像与业务、边界、合规、综合测试维度，支持按固定轮次或通过率阈值自动收口。",
+                "sources": [
+                  "src/ai/autoQAEngine.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-ai-companion-models",
+            "title": "多厂商大模型注册与词元计量",
+            "summary": "统一管理 OpenAI 兼容接口、Azure 与本地 Ollama 模型配置，实时统计词元消耗。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-multi-llm-registry-tokens",
+                "title": "支持多模型注册编辑、连通性测试及会话级词元用量追踪",
+                "kind": "capability",
+                "summary": "允许添加、编辑和测试多厂商大模型端点，切换模型时联动刷新面板表头与对应模型的输入输出词元统计。",
+                "sources": [
+                  "src/ai/modelRegistry.js",
+                  "ollama-proxy.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "local-d2e-router",
+        "title": "本机 D2E 委派身份路由网关",
+        "summary": "可选运行的 Node.js 本地回环守护服务，利用受控企业账号代理新一代 Copilot Studio 智能体流式接口并提供运维审计控制台。",
+        "kind": "platform",
+        "modules": [
+          {
+            "id": "mod-router-delegated-auth",
+            "title": "受控企业账号委派授权与加密令牌池",
+            "summary": "基于机密客户端与 PKCE 完成单账号授权，加密持久化令牌缓存并自动静默续期。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-pkce-delegated-session-recovery",
+                "title": "实现受控用户白名单校验与 AES-256-GCM 加密的令牌缓存自恢复",
+                "kind": "capability",
+                "summary": "通过管理端发起交互登录并核验账号对象标识，令牌缓存加密落盘后支持网关重启免重新登录。",
+                "sources": [
+                  "gateway/src/identity/delegatedIdentity.js",
+                  "gateway/src/identity/encryptedMsalCachePlugin.js",
+                  "gateway/src/crypto/cacheEnvelope.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-router-gateway-api",
+            "title": "本地第三方 REST/SSE 会话路由服务",
+            "summary": "向本机客户端暴露隐藏上游令牌的会话创建与流式问答接口，并执行事件归约脱敏。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-loopback-v1-sse-turns",
+                "title": "提供仅监听本机回环地址的会话创建、并发锁保护与 SSE 流式问答接口",
+                "kind": "capability",
+                "summary": "校验调用方原型密钥或本机浏览器会话，将上游 `/agenticruntime/3p` 活动流实时归约为阶段、快照与终态 SSE 事件。",
+                "sources": [
+                  "gateway/src/http/createApp.js",
+                  "gateway/src/d2e/d2eClient.js",
+                  "gateway/src/d2e/activityReducer.js",
+                  "gateway/src/storage/conversationStore.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          },
+          {
+            "id": "mod-router-admin-observability",
+            "title": "网关运维控制台与审计证据留存",
+            "summary": "提供可视化管理界面、业务流量分离统计、按日日志与调试轨迹留存及守护进程热重启。",
+            "kind": "capability",
+            "submodules": [],
+            "requirements": [
+              {
+                "id": "req-admin-console-drain-restart",
+                "title": "提供管理员会话保护的实时流量仪表盘、验证透传与优雅排空重启",
+                "kind": "capability",
+                "summary": "单独统计业务接口吞吐与延迟曲线，支持在线设置控制台密码、运行原型验证页及零中断排空重启。",
+                "sources": [
+                  "gateway/public/admin.html",
+                  "gateway/src/http/adminApi.js",
+                  "gateway/src/runtime/lifecycle.js",
+                  "gateway/scripts/routerSupervisor.js"
+                ],
+                "implementation_status": "implemented"
+              },
+              {
+                "id": "req-daily-evidence-retention",
+                "title": "按日归档结构化运行日志与脱敏轮次轨迹并按保留期自动清理",
+                "kind": "capability",
+                "summary": "将运行日志与每轮上下游原始事件写入本地按日 NDJSON 归档库，默认保留 30 天并支持按时间截点手动清理。",
+                "sources": [
+                  "gateway/src/storage/evidenceArchive.js",
+                  "gateway/src/observability/logStore.js",
+                  "gateway/src/observability/debugCapture.js",
+                  "gateway/src/server.js"
+                ],
+                "implementation_status": "implemented"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
