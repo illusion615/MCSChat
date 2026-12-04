@@ -126,103 +126,60 @@ async function initializeApplication() {
     }
 }
 
+const NAV_ACTION_ICONS = {
+    backToHome: 'home',
+    appearance: 'appearance',
+    documentation: 'help',
+    knowledgeHub: 'knowledgeHub',
+    settings: 'settings'
+};
+
+function populateButtonIcon(button, createIcon) {
+    if (!button || button.children.length > 0) return;
+    button.innerHTML = '';
+    const icon = createIcon();
+    if (icon) button.appendChild(icon);
+}
+
 /**
  * Setup icons directly where needed - no more DOM scanning!
  */
 async function setupIcons() {
     console.log('[Main] Setting up icons with simplified manager...');
-    
-    // Side command bar icons (wait for full collection)
-    await setupSideCommandBar();
-    
-    // Welcome screen icons (can use fallback icons)
+    if (window.Icon && window.Icon.waitForLoad) {
+        await window.Icon.waitForLoad();
+    }
+
+    setupNavigationIcons();
     setupWelcomeIcons();
-    
-    // Mobile action icons (wait for full collection)
-    await setupMobileIcons();
-    
-    // Other specific icons (can use fallback icons)
     setupOtherIcons();
 }
 
 /**
- * Setup side command bar icons with proper visibility
- * Wait for full icon collection to ensure correct icons are loaded
+ * Populate desktop side command bar, narrow-screen Home toolbar, and mobile header icons
+ * from the single NAV_ACTION_ICONS mapping.
  */
-async function setupSideCommandBar() {
-    try {
-        // Wait for the full icon collection to be loaded
-        if (window.Icon && window.Icon.waitForLoad) {
-            await window.Icon.waitForLoad();
-            console.log('[Main] Full icon collection loaded, setting up side command bar icons...');
-        }
+function setupNavigationIcons() {
+    const conversationsBtn = document.getElementById('conversationsButton');
+    populateButtonIcon(conversationsBtn, () => Icon.button(conversationsBtn.getAttribute('data-icon') || 'menu'));
 
-        const conversationsBtn = document.getElementById('conversationsButton');
-        const helpBtn = document.getElementById('documentationButton');
-        const knowledgeBtn = document.getElementById('knowledgeHubButton');
-        const settingsBtn = document.getElementById('settingsButton');
-        
-        if (conversationsBtn && conversationsBtn.children.length === 0) {
-            conversationsBtn.innerHTML = ''; // Clear any existing content
-            const iconName = conversationsBtn.getAttribute('data-icon') || 'newChat';
-            const conversationsIcon = Icon.sideCommand(iconName);
-            console.log('[Main] Created conversationsButton icon:', iconName, conversationsIcon);
-            conversationsBtn.appendChild(conversationsIcon);
-        }
-        
-        if (helpBtn && helpBtn.children.length === 0) {
-            helpBtn.innerHTML = ''; // Clear any existing content
-            const helpIcon = Icon.sideCommand('help');
-            console.log('[Main] Created documentationButton icon:', helpIcon);
-            helpBtn.appendChild(helpIcon);
-        }
-        
-        if (knowledgeBtn && knowledgeBtn.children.length === 0) {
-            knowledgeBtn.innerHTML = ''; // Clear any existing content
-            const knowledgeIcon = Icon.sideCommand('knowledgeHub');
-            console.log('[Main] Created knowledgeHubButton icon:', knowledgeIcon);
-            knowledgeBtn.appendChild(knowledgeIcon);
-        }
-        
-        if (settingsBtn && settingsBtn.children.length === 0) {
-            settingsBtn.innerHTML = ''; // Clear any existing content
-            const settingsIcon = Icon.sideCommand('settings');
-            console.log('[Main] Created settingsButton icon:', settingsIcon);
-            settingsBtn.appendChild(settingsIcon);
-        }
-        
-        const appearanceBtn = document.getElementById('appearanceButton');
-        if (appearanceBtn && appearanceBtn.children.length === 0) {
-            appearanceBtn.innerHTML = '';
-            const appearanceIcon = Icon.sideCommand('appearance');
-            if (appearanceIcon) {
-                appearanceBtn.appendChild(appearanceIcon);
-            } else {
-                // Fallback: use a simple palette emoji
-                appearanceBtn.textContent = '🎨';
-            }
-        }
+    document.querySelectorAll('[data-nav-action]').forEach((button) => {
+        const iconName = NAV_ACTION_ICONS[button.dataset.navAction];
+        if (!iconName) return;
+        const isSideCommand = button.classList.contains('side-command-btn');
+        populateButtonIcon(button, () => (
+            isSideCommand
+                ? Icon.sideCommand(iconName)
+                : Icon.mobile(iconName)
+        ));
+    });
 
-    } catch (error) {
-        console.warn('[Main] Error setting up side command bar icons, using fallback:', error);
-        // Fallback to immediate setup with available icons
-        const helpBtn = document.getElementById('documentationButton');
-        const knowledgeBtn = document.getElementById('knowledgeHubButton');
-        const settingsBtn = document.getElementById('settingsButton');
-        
-        if (helpBtn) {
-            helpBtn.innerHTML = '';
-            helpBtn.appendChild(Icon.sideCommand('help'));
-        }
-        if (knowledgeBtn) {
-            knowledgeBtn.innerHTML = '';
-            knowledgeBtn.appendChild(Icon.sideCommand('knowledgeHub'));
-        }
-        if (settingsBtn) {
-            settingsBtn.innerHTML = '';
-            settingsBtn.appendChild(Icon.sideCommand('settings'));
-        }
-    }
+    [
+        { id: 'mobileAiToggle', iconName: 'aiCompanion' },
+        { id: 'mobileNewChatBtn', iconName: 'newChat' }
+    ].forEach(({ id, iconName }) => {
+        populateButtonIcon(document.getElementById(id), () => Icon.mobile(iconName));
+    });
 }
 
 /**
@@ -232,44 +189,6 @@ function setupWelcomeIcons() {
     const welcomeIcon = document.querySelector('.welcome-icon');
     if (welcomeIcon) {
         welcomeIcon.appendChild(Icon.welcome('welcomeDocument'));
-    }
-}
-
-/**
- * Setup mobile action icons
- * Wait for full icon collection to ensure correct icons are loaded
- */
-async function setupMobileIcons() {
-    try {
-        // Wait for the full icon collection to be loaded
-        if (window.Icon && window.Icon.waitForLoad) {
-            await window.Icon.waitForLoad();
-            console.log('[Main] Full icon collection loaded, setting up mobile icons...');
-        }
-
-        // Setup all mobile buttons with proper icons
-        const mobileButtons = [
-            { id: 'mobileAiToggle', iconName: 'aiCompanion' },
-            { id: 'mobileKnowledgeHubBtn', iconName: 'knowledgeHub' },
-            { id: 'mobileNewChatBtn', iconName: 'newChat' }
-        ];
-
-        mobileButtons.forEach(({ id, iconName }) => {
-            const button = document.getElementById(id);
-            if (button && button.children.length === 0) {
-                const icon = Icon.mobile(iconName);
-                console.log(`[Main] Created ${id} icon:`, icon);
-                button.appendChild(icon);
-            }
-        });
-
-    } catch (error) {
-        console.warn('[Main] Error setting up mobile icons, using fallback:', error);
-        // Fallback to basic setup
-        const mobileAiToggle = document.getElementById('mobileAiToggle');
-        if (mobileAiToggle && mobileAiToggle.children.length === 0) {
-            mobileAiToggle.appendChild(Icon.mobile('aiCompanion'));
-        }
     }
 }
 
@@ -294,22 +213,28 @@ function setupOtherIcons() {
  */
 function setupDataIconElements() {
     const iconElements = document.querySelectorAll('[data-icon]');
-    
+    const modernElements = new Set([
+        'toggleCitationPreviewBtn',
+        'expandAiCompanionBtn',
+        'expandCitationPreviewBtn',
+        'companionIcon',
+        'aiCompanionToggleBtn',
+        'mobileAiToggle',
+        'mobileNewChatBtn',
+        'conversationsButton'
+    ]);
+
     iconElements.forEach(element => {
         const iconName = element.getAttribute('data-icon');
-        if (!iconName || element.children.length > 0) return; // Skip if already has content
-        
-        // Skip elements that are now handled by the modern icon system
-        const modernElements = ['toggleCitationPreviewBtn', 'expandAiCompanionBtn', 'expandCitationPreviewBtn', 'companionIcon', 'aiCompanionToggleBtn', 'mobileAiToggle', 'mobileKnowledgeHubBtn', 'mobileNewChatBtn', 'documentationButton', 'knowledgeHubButton', 'consoleButton', 'settingsButton', 'conversationsButton'];
-        if (modernElements.includes(element.id)) return;
-        
-        // Create icon with default styling
+        if (!iconName || element.children.length > 0) return;
+        if (modernElements.has(element.id) || element.hasAttribute('data-nav-action')) return;
+
         const iconElement = Icon.create(iconName, {
             size: element.dataset.width || '18px',
             color: 'currentColor',
             fillMode: iconName === 'user' ? 'outline' : 'auto'
         });
-        
+
         element.appendChild(iconElement);
     });
 }

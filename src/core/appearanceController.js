@@ -45,12 +45,17 @@ export class AppearanceController {
     attachListeners() {
         const el = this.elements;
 
-        DOMUtils.addEventListener(el.appearanceButton, 'click', () => {
-            this.toggleAppearancePanel();
-        });
+        this._bindAppearanceTriggers();
         DOMUtils.addEventListener(el.closeAppearancePanel, 'click', () => {
             this.toggleAppearancePanel(false);
         });
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && el.appearanceSidePanel?.classList.contains('open')) {
+                    this.toggleAppearancePanel(false);
+                }
+            });
+        }
 
         if (el.appearanceMessageIconToggle) {
             DOMUtils.addEventListener(el.appearanceMessageIconToggle, 'change', (e) => {
@@ -229,20 +234,39 @@ export class AppearanceController {
         }
     }
 
+    _getAppearanceTriggers() {
+        const triggers = new Set();
+        if (this.elements.appearanceButton) triggers.add(this.elements.appearanceButton);
+        document.querySelectorAll('[data-nav-action="appearance"]').forEach((btn) => triggers.add(btn));
+        return Array.from(triggers);
+    }
+
+    _bindAppearanceTriggers() {
+        this._getAppearanceTriggers().forEach((trigger) => {
+            if (trigger._appearanceBound) return;
+            trigger._appearanceBound = true;
+            DOMUtils.addEventListener(trigger, 'click', () => {
+                this.toggleAppearancePanel();
+            });
+        });
+    }
+
     toggleAppearancePanel(forceState) {
         const panel = this.elements.appearanceSidePanel;
         if (!panel) return;
 
         const isOpen = panel.classList.contains('open');
         const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+        const triggers = this._getAppearanceTriggers();
 
         if (shouldOpen) {
+            this.app.mobileUtils?.forceCloseDrawers?.();
             panel.classList.add('open');
-            this.elements.appearanceButton?.classList.add('active');
+            triggers.forEach((btn) => btn.classList.add('active'));
             this.syncAppearancePanelState();
         } else {
             panel.classList.remove('open');
-            this.elements.appearanceButton?.classList.remove('active');
+            triggers.forEach((btn) => btn.classList.remove('active'));
         }
     }
 

@@ -33,7 +33,6 @@ export class MobileUtils {
             mobileHeader: document.getElementById('mobileHeader'),
             mobileMenuToggle: document.getElementById('mobileMenuToggle'),
             mobileNewChatBtn: document.getElementById('mobileNewChatBtn'),
-            mobileKnowledgeHubBtn: document.getElementById('mobileKnowledgeHubBtn'),
             mobileOverlay: document.getElementById('mobileOverlay'),
             leftPanel: document.getElementById('leftPanel'),
             container: document.getElementById('container'),
@@ -61,17 +60,11 @@ export class MobileUtils {
             });
         }
 
-        // Mobile Knowledge Hub button
-        if (this.elements.mobileKnowledgeHubBtn) {
-            DOMUtils.addEventListener(this.elements.mobileKnowledgeHubBtn, 'click', () => {
-                this.handleMobileKnowledgeHub();
-            });
-        }
-
         // Mobile overlay click
         if (this.elements.mobileOverlay) {
             this.elements.mobileOverlay.addEventListener('click', () => {
                 this.closeMobileSidebar();
+                this.closeAiPanel();
             });
         }
 
@@ -120,30 +113,33 @@ export class MobileUtils {
         const wasMobile = this.isMobile;
         this.isMobile = window.innerWidth <= 768;
 
-        // Show/hide mobile AI toggle
-        if (this.elements.mobileAiToggle) {
-            this.elements.mobileAiToggle.style.display = this.isMobile ? 'flex' : 'none';
-        }
+        this.syncMobileAiToggleVisibility();
 
-        // If transitioning from mobile to desktop, close panels
+        // If transitioning from mobile to desktop, close mobile drawers
         if (wasMobile && !this.isMobile) {
-            if (this.sidebarOpen) {
-                this.closeMobileSidebar();
-            }
-            if (this.aiPanelOpen) {
-                this.closeAiPanel();
-            }
-        }
-
-        // If transitioning from mobile to desktop, ensure sidebar is closed
-        if (wasMobile && !this.isMobile && this.sidebarOpen) {
-            this.closeMobileSidebar();
+            this.forceCloseDrawers();
         }
 
         // Update mobile state classes
         document.body.classList.toggle('mobile-layout', this.isMobile);
 
         console.log(`[Mobile Utils] Mobile state: ${this.isMobile ? 'mobile' : 'desktop'}`);
+    }
+
+    /**
+     * Synchronize mobile AI panel toggle button visibility with mobile breakpoint and companion state
+     */
+    syncMobileAiToggleVisibility() {
+        if (!this.elements.mobileAiToggle) return;
+        const isCompanionEnabled = Boolean(
+            (window.aiCompanion && window.aiCompanion.isEnabled) ||
+            localStorage.getItem('enableLLM') === 'true'
+        );
+        const hasCitationTab = Boolean(
+            this.elements.llmAnalysisPanel?.querySelector('.analysis-tab-pane[data-tab-pane="citation"]')
+        );
+        this.elements.mobileAiToggle.style.display =
+            (this.isMobile && (isCompanionEnabled || hasCitationTab)) ? 'flex' : 'none';
     }
 
     /**
@@ -218,28 +214,7 @@ export class MobileUtils {
             this.elements.clearButton.click();
         }
 
-        // Close sidebar if open
-        if (this.sidebarOpen) {
-            this.closeMobileSidebar();
-        }
-    }
-
-    /**
-     * Handle mobile Knowledge Hub button
-     */
-    handleMobileKnowledgeHub() {
-        // Import the Knowledge Hub service and open the modal
-        import('../services/knowledgeHub.js').then(({ getKnowledgeHub }) => {
-            const knowledgeHub = getKnowledgeHub();
-            knowledgeHub.showModal();
-        }).catch(error => {
-            console.error('[Mobile Utils] Error opening Knowledge Hub:', error);
-        });
-
-        // Close sidebar if open
-        if (this.sidebarOpen) {
-            this.closeMobileSidebar();
-        }
+        this.forceCloseDrawers();
     }
 
     /**
@@ -276,8 +251,6 @@ export class MobileUtils {
      * Close AI companion panel
      */
     closeAiPanel() {
-        if (!this.isMobile) return;
-
         this.aiPanelOpen = false;
         this.elements.llmAnalysisPanel?.classList.remove('mobile-open');
         console.log('[Mobile Utils] AI panel closed');
@@ -304,7 +277,24 @@ export class MobileUtils {
      */
     forceCloseSidebar() {
         if (this.sidebarOpen) {
-            this.closeMobileSidebar();
+            this.sidebarOpen = false;
+            this.elements.leftPanel?.classList.remove('mobile-open');
+            this.elements.mobileOverlay?.classList.remove('active');
+            this.elements.mobileMenuToggle?.classList.remove('active');
+            if (this.elements.mobileOverlay) {
+                this.elements.mobileOverlay.style.display = 'none';
+            }
+            document.body.style.overflow = '';
+        }
+    }
+
+    /**
+     * Force close both mobile conversation drawer and AI analysis drawer
+     */
+    forceCloseDrawers() {
+        this.forceCloseSidebar();
+        if (this.aiPanelOpen) {
+            this.closeAiPanel();
         }
     }
 
@@ -338,8 +328,9 @@ export class MobileUtils {
      * Setup viewport meta tag for proper mobile scaling
      */
     setupViewport() {
-        let viewport = document.querySelector('meta[name="viewport"]');
+        let viewport = document.querySelector?.('meta[name="viewport"]') || null;
         if (!viewport) {
+            if (!document.head || typeof document.head.appendChild !== 'function') return;
             viewport = DOMUtils.createElement('meta', { name: 'viewport' });
             document.head.appendChild(viewport);
         }
@@ -355,7 +346,8 @@ export class MobileUtils {
         let isSwipeActive = false;
 
         const handleTouchStart = (e) => {
-            if (!this.isMobile) return;
+            const homePage = document.getElementById('homePage');
+            if (!this.isMobile || (homePage && homePage.style.display !== 'none')) return;
 
             startX = e.touches[0].clientX;
             startY = e.touches[0].clientY;

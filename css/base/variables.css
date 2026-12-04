@@ -147,6 +147,17 @@
 
     --font-size-lg: 16px;
 
+    /* Shell layout & elevation tokens (Single Source of Truth across desktop/tablet/mobile) */
+    --shell-sidebar-offset: 48px;
+    --mobile-header-height: 60px;
+    --z-mobile-drawer: 1000;
+    --z-mobile-header: 1001;
+    --z-home-page: 1100;
+    --z-side-command-bar: 10000;
+    --z-appearance-panel: 10020;
+    --z-modal: 10030;
+    --z-overlay-dialog: 10040;
+
     /* Common UI colors */
     --color-primary: #0078d4;
     --color-primary-dark: #106ebe;

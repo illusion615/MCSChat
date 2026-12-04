@@ -40,6 +40,8 @@ const locales = {
         'nav.documentation': 'Documentation',
         'nav.knowledgeHub': 'Knowledge Hub',
         'nav.settings': 'Settings',
+        'nav.workspaceActions': 'Workspace actions',
+        'nav.toggleConversations': 'Toggle conversations',
 
         // Appearance panel
         'appearance.title': 'Appearance',
@@ -401,6 +403,8 @@ const locales = {
         'nav.documentation': '文档',
         'nav.knowledgeHub': '知识库',
         'nav.settings': '设置',
+        'nav.workspaceActions': '全局工作区导航',
+        'nav.toggleConversations': '切换历史对话抽屉',
 
         // Appearance panel
         'appearance.title': '外观设置',

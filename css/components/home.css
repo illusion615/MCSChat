@@ -3,10 +3,10 @@
 .home-page {
     position: fixed;
     top: 0;
-    left: 48px;
+    left: var(--shell-sidebar-offset, 48px);
     right: 0;
     bottom: 0;
-    z-index: 100;
+    z-index: var(--z-home-page, 1100);
     background: var(--theme-background, linear-gradient(135deg, #434343 0%, #000000 100%));
     display: flex;
     flex-direction: column;
@@ -15,6 +15,52 @@
     padding: 40px 20px;
     overflow: hidden;
     overflow-y: auto;
+}
+
+/* Narrow-screen floating workspace toolbar on Home page (hidden when desktop #sideCommandBar is visible) */
+.home-mobile-nav {
+    display: none;
+    align-self: flex-end;
+    align-items: center;
+    gap: var(--spacing-xs, 4px);
+    padding: var(--spacing-xs, 4px);
+    margin-bottom: var(--spacing-md, 8px);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--home-glass-bg, rgba(255, 255, 255, 0.15));
+    border: 1px solid var(--home-glass-border, rgba(255, 255, 255, 0.22));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.home-mobile-nav-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: var(--radius-md, 8px);
+    background: transparent;
+    color: var(--home-fg-primary, #ffffff);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.home-mobile-nav-btn:hover,
+.home-mobile-nav-btn:focus-visible {
+    background: var(--home-glass-bg-hover, rgba(255, 255, 255, 0.25));
+}
+
+.home-mobile-nav-btn.active {
+    background: var(--home-glass-bg-hover, rgba(255, 255, 255, 0.28));
+    box-shadow: inset 0 0 0 1px var(--home-glass-border, rgba(255, 255, 255, 0.4));
+}
+
+.home-mobile-nav-btn:focus-visible {
+    outline: 2px solid var(--color-primary, #0078d4);
+    outline-offset: 2px;
 }
 
 .home-page::-webkit-scrollbar {
@@ -436,7 +482,7 @@
 .agent-splash-overlay {
     position: fixed;
     inset: 0;
-    z-index: 10001;
+    z-index: var(--z-overlay-dialog, 10040);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -616,7 +662,17 @@
 /* Responsive */
 @media (max-width: 768px) {
     .home-page {
-        padding: 20px 16px;
+        left: 0;
+        padding: 16px 16px 48px;
+        justify-content: flex-start;
+    }
+
+    .home-mobile-nav {
+        display: inline-flex;
+    }
+
+    .home-header {
+        margin-bottom: 24px;
     }
 
     .home-title {

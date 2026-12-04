@@ -760,50 +760,22 @@ export class Application {
             this.startNewChat();
         });
 
-        // Knowledge Hub button
-        DOMUtils.addEventListener(this.elements.knowledgeHubButton, 'click', () => {
-            this.openKnowledgeHub();
-        });
-
-        // Settings button (replaces old setup button)
-        DOMUtils.addEventListener(this.elements.settingsButton, 'click', () => {
-            this.showSetupModal();
-        });
-
         // Appearance side panel & display preferences (AppearanceController)
         this.appearanceController.attachListeners();
+
+        // Unified global navigation actions across desktop side bar, Home mobile bar, and mobile header
+        this.attachNavigationActionListeners();
 
         // Conversations button (toggle left panel)
         DOMUtils.addEventListener(this.elements.conversationsButton, 'click', () => {
             this.appearanceController.toggleLeftPanel(!this.uiState.leftPanelCollapsed);
         });
 
-        // Back to Home button
-        const backToHomeBtn = document.getElementById('backToHomeButton');
-        if (backToHomeBtn) {
-            DOMUtils.addEventListener(backToHomeBtn, 'click', () => {
-                // Website agents don't need disconnect confirmation
-                const currentAgent = this.state.currentAgent;
-                if (currentAgent && currentAgent.agentType === 'website') {
-                    this.homeController.cleanupWebsiteAgent();
-                    this.state.isConnected = false;
-                    this.homeController.showHomePage();
-                    return;
-                }
-                this.homeController.showLeaveConfirmOverlay();
-            });
-        }
-
         // Clear all history
         DOMUtils.addEventListener(this.elements.clearAllHistoryButton, 'click', () => {
             if (confirm('Are you sure you want to clear all chat history? This action cannot be undone.')) {
                 this.clearAllHistory();
             }
-        });
-
-        // Documentation button - open GitHub README
-        DOMUtils.addEventListener(this.elements.documentationButton, 'click', () => {
-            this.openDocumentation();
         });
 
         // Note: Logging button removed - now using unified notification system
@@ -858,6 +830,28 @@ export class Application {
 
         // New UX features
         this.attachUXEnhancementListeners();
+    }
+
+    /**
+     * Bind non-appearance global navigation actions (`backToHome`, `documentation`, `knowledgeHub`, `settings`)
+     * from a single dispatcher across desktop and narrow/mobile shells.
+     * @private
+     */
+    attachNavigationActionListeners() {
+        const handlers = {
+            backToHome: () => this.homeController.requestBackToHome(),
+            documentation: () => this.openDocumentation(),
+            knowledgeHub: () => this.openKnowledgeHub(),
+            settings: () => this.showSetupModal()
+        };
+
+        document.querySelectorAll('[data-nav-action]').forEach((button) => {
+            const action = button.dataset.navAction;
+            const handler = handlers[action];
+            if (!handler || button._navActionBound) return;
+            button._navActionBound = true;
+            DOMUtils.addEventListener(button, 'click', () => handler());
+        });
     }
 
     /**
@@ -984,9 +978,14 @@ export class Application {
             this.hideSetupModal();
         });
 
-        // Close modals when clicking outside
+        // Close modals when clicking outside or pressing Escape
         DOMUtils.addEventListener(this.elements.setupModal, 'click', (e) => {
             if (e.target === this.elements.setupModal) {
+                this.hideSetupModal();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.elements.setupModal?.classList.contains('show')) {
                 this.hideSetupModal();
             }
         });
@@ -1861,6 +1860,7 @@ export class Application {
 
             // Sync hover menu active-mode indicators on init
             this.applyAICompanionVisualState();
+            this.mobileUtils?.syncMobileAiToggleVisibility?.();
 
             console.log('AI Companion toggle visibility updated:', isEnabled ? 'visible' : 'hidden');
         } else {
@@ -2703,6 +2703,8 @@ export class Application {
      */
     showSetupModal() {
         console.log('Attempting to show setup modal...');
+        this.mobileUtils?.forceCloseDrawers?.();
+        this.appearanceController?.toggleAppearancePanel?.(false);
         if (this.elements.setupModal) {
             console.log('Setup modal element found, showing modal');
             DOMUtils.show(this.elements.setupModal, 'flex');
@@ -2716,22 +2718,22 @@ export class Application {
     }
 
     /**
-     * Open documentation in side browser
+     * Open documentation in side browser (or new tab when on Home page / narrow viewport where side browser is off-screen)
      */
     openDocumentation() {
-        console.log('Opening documentation in side browser...');
+        console.log('Opening documentation...');
+        this.mobileUtils?.forceCloseDrawers?.();
+        this.appearanceController?.toggleAppearancePanel?.(false);
         const githubReadmeUrl = 'https://github.com/illusion615/MCSChat/blob/main/README.md';
+        const homePage = document.getElementById('homePage');
+        const isHomeVisible = Boolean(homePage && homePage.style.display !== 'none');
+        const isNarrowViewport = Boolean(this.mobileUtils?.isMobileLayout?.() || window.innerWidth <= 768);
 
-        // Always open in side browser, regardless of the "open citations in side browser" setting
-        if (this.messageRenderer && typeof this.messageRenderer.openSideBrowser === 'function') {
+        if (!isHomeVisible && !isNarrowViewport && this.messageRenderer && typeof this.messageRenderer.openSideBrowser === 'function') {
             this.messageRenderer.openSideBrowser(githubReadmeUrl);
         } else {
-            console.warn('MessageRenderer not available, falling back to new tab');
-            window.open(githubReadmeUrl, '_blank');
+            window.open(githubReadmeUrl, '_blank', 'noopener,noreferrer');
         }
-
-        // Temporarily comment out logging
-        // this.loggingManager.info('ui', 'Documentation opened', { url: githubReadmeUrl });
     }
 
     /**
@@ -2740,6 +2742,8 @@ export class Application {
     async openKnowledgeHub() {
         try {
             console.log('Opening Knowledge Hub...');
+            this.mobileUtils?.forceCloseDrawers?.();
+            this.appearanceController?.toggleAppearancePanel?.(false);
             const knowledgeHub = await this.ensureKnowledgeHub();
             knowledgeHub.showModal();
 
@@ -4839,6 +4843,10 @@ export class Application {
 
         // Switch to citation tab
         this.switchAnalysisTab(tabId);
+        if (this.mobileUtils?.isMobileLayout?.()) {
+            this.mobileUtils.syncMobileAiToggleVisibility();
+            this.mobileUtils.openAiPanel();
+        }
     }
 
     /**
@@ -4935,6 +4943,7 @@ export class Application {
 
         // Switch to performance tab
         this.switchAnalysisTab('performance');
+        this.mobileUtils?.syncMobileAiToggleVisibility?.();
     }
 
     /**

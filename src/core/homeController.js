@@ -57,9 +57,11 @@ export class HomeController {
         if (!homePage) return;
 
         homePage.style.display = 'flex';
+        this.app.mobileUtils?.forceCloseDrawers?.();
 
-        const backBtn = document.getElementById('backToHomeButton');
-        if (backBtn) backBtn.style.display = 'none';
+        document.querySelectorAll('[data-nav-action="backToHome"]').forEach((btn) => {
+            btn.style.display = 'none';
+        });
 
         this.renderHomeAgentCards();
         console.log('[HomeController] Home page displayed');
@@ -72,8 +74,9 @@ export class HomeController {
         const homePage = document.getElementById('homePage');
         if (homePage) homePage.style.display = 'none';
 
-        const backBtn = document.getElementById('backToHomeButton');
-        if (backBtn) backBtn.style.display = 'flex';
+        document.querySelectorAll('[data-nav-action="backToHome"]').forEach((btn) => {
+            btn.style.display = 'flex';
+        });
     }
 
     /**
@@ -252,6 +255,21 @@ export class HomeController {
     }
 
     /**
+     * Request leaving the current conversation back to the Agent Hub Home page
+     */
+    requestBackToHome() {
+        this.app.mobileUtils?.forceCloseDrawers?.();
+        const currentAgent = this.app.state?.currentAgent;
+        if ((currentAgent && currentAgent.agentType === 'website') || !this.app.state?.isConnected) {
+            this.cleanupWebsiteAgent();
+            if (this.app.state) this.app.state.isConnected = false;
+            this.showHomePage();
+            return;
+        }
+        this.showLeaveConfirmOverlay();
+    }
+
+    /**
      * Show confirmation overlay before leaving to home page
      */
     showLeaveConfirmOverlay() {
@@ -260,19 +278,19 @@ export class HomeController {
             overlay = document.createElement('div');
             overlay.id = 'leaveConfirmOverlay';
             overlay.className = 'init-params-overlay';
-            overlay.innerHTML = `
-                <div class="init-params-card">
-                    <h3>${i18n.t('leave.title')}</h3>
-                    <p class="init-params-desc">${i18n.t('leave.message')}</p>
-                    <div class="init-params-actions">
-                        <button type="button" id="leaveConfirmCancelBtn" class="btn btn-secondary">${i18n.t('leave.cancel')}</button>
-                        <button type="button" id="leaveConfirmOkBtn" class="btn btn-primary">${i18n.t('leave.confirm')}</button>
-                    </div>
-                </div>
-            `;
             document.body.appendChild(overlay);
         }
 
+        overlay.innerHTML = `
+            <div class="init-params-card">
+                <h3>${i18n.t('leave.title')}</h3>
+                <p class="init-params-desc">${i18n.t('leave.message')}</p>
+                <div class="init-params-actions">
+                    <button type="button" id="leaveConfirmCancelBtn" class="btn btn-secondary">${i18n.t('leave.cancel')}</button>
+                    <button type="button" id="leaveConfirmOkBtn" class="btn btn-primary">${i18n.t('leave.confirm')}</button>
+                </div>
+            </div>
+        `;
         overlay.style.display = 'flex';
 
         const cancelBtn = overlay.querySelector('#leaveConfirmCancelBtn');

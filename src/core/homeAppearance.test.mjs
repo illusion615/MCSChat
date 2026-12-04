@@ -157,10 +157,21 @@ function createFakeElement(tagName, ownerDocument) {
         querySelectorAll(selector) {
             const tokens = selector.split(',').map((s) => s.trim()).filter(Boolean);
             const matches = [];
+            const matchAttr = (node, tok) => {
+                if (!tok.startsWith('[') || !tok.endsWith(']')) return false;
+                const inner = tok.slice(1, -1);
+                const eqIdx = inner.indexOf('=');
+                if (eqIdx === -1) return node.hasAttribute?.(inner);
+                const attrName = inner.slice(0, eqIdx).trim();
+                const attrVal = inner.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+                return node.getAttribute?.(attrName) === attrVal;
+            };
             const visit = (node) => {
                 for (const child of node.children || []) {
                     const matched = tokens.some((tok) => {
                         if (tok.startsWith('.')) return child.classList?.contains(tok.slice(1));
+                        if (tok.startsWith('#')) return child.id === tok.slice(1);
+                        if (tok.startsWith('[')) return matchAttr(child, tok);
                         return child.tagName?.toLowerCase() === tok.toLowerCase();
                     });
                     if (matched) matches.push(child);
@@ -364,5 +375,252 @@ test('AppearanceController synchronizes data-theme-tone for minimal/aurora light
     } finally {
         globalThis.document = prevDocument;
         globalThis.localStorage = prevLocalStorage;
+    }
+});
+
+test('Responsive shell layout eliminates narrow-screen Home left gap, aligns 769-900px sidebar offset, and elevates panels/modals above Home', () => {
+    const indexHtml = readRepoFile('index.html');
+    const variablesCss = readRepoFile('css/base/variables.css');
+    const homeCss = readRepoFile('css/components/home.css');
+    const desktopCss = readRepoFile('css/layout/desktop.css');
+    const navCss = readRepoFile('css/components/navigation.css');
+    const panelsCss = readRepoFile('css/components/panels.css');
+    const modalsCss = readRepoFile('css/components/modals.css');
+    const mobileCss = readRepoFile('css/responsive/mobile.css');
+
+    // 1. Single shell offset & elevation tokens in variables.css
+    assert.ok(variablesCss.includes('--shell-sidebar-offset: 48px;'), 'variables.css must define --shell-sidebar-offset');
+    assert.ok(variablesCss.includes('--z-home-page: 1100;'), 'variables.css must elevate Home page above mobile header (1001)');
+    assert.ok(variablesCss.includes('--z-appearance-panel: 10020;'), 'variables.css must elevate Appearance panel above Home & sideCommandBar');
+    assert.ok(variablesCss.includes('--z-modal: 10030;'), 'variables.css must elevate modals above Appearance panel & Home');
+
+    // 2. Home page uses --shell-sidebar-offset and resets to full-width left: 0 on <=768px
+    assert.ok(homeCss.includes('left: var(--shell-sidebar-offset, 48px);'), 'home.css must anchor .home-page left edge to --shell-sidebar-offset');
+    assert.ok(homeCss.includes('z-index: var(--z-home-page, 1100);'), 'home.css must use --z-home-page so #mobileHeader never bleeds through');
+    assert.match(homeCss, /@media\s*\(max-width:\s*768px\)\s*\{[\s\S]*?\.home-page\s*\{[\s\S]*?left:\s*0;/, 'home.css must reset .home-page left: 0 at <=768px');
+
+    // 3. Narrow desktop (769px~900px) preserves sidebar offset instead of forcing #container margin-left: 0 !important under #sideCommandBar
+    assert.ok(desktopCss.includes('margin-left: var(--shell-sidebar-offset, 48px);'), 'desktop.css #container must use --shell-sidebar-offset');
+    assert.ok(!/@media\s*\(max-width:\s*900px\)\s*\{[\s\S]*?margin-left:\s*0\s*!important/.test(desktopCss), 'desktop.css must not zero #container margin-left at 769-900px while #sideCommandBar is visible');
+    assert.ok(desktopCss.includes('@media (min-width: 769px) and (max-width: 900px)'), 'desktop.css must scope narrow-desktop layout to 769px~900px');
+    assert.ok(desktopCss.includes('@media (min-width: 769px)'), 'desktop.css must scope .leftPanelCollapsed #leftPanel { display: none } to desktop so mobile drawer works');
+
+    // 4. Mobile CSS has no contradictory #container { margin-top: 0px; height: 100vh } override hiding chat header behind #mobileHeader
+    assert.ok(!/margin-top:\s*0px;/.test(mobileCss), 'mobile.css must not reset #container margin-top to 0px below fixed #mobileHeader');
+    assert.ok(navCss.includes('.mobile-overlay'), 'navigation.css must style .mobile-overlay backdrop');
+    assert.ok(panelsCss.includes('z-index: var(--z-appearance-panel, 10020);'), 'panels.css must elevate .appearance-side-panel above Home');
+    assert.ok(modalsCss.includes('z-index: var(--z-modal, 10030);'), 'modals.css must elevate .modal above Home & Appearance panel');
+
+    // 5. HTML exposes complete data-nav-action triggers on Home narrow nav, mobile header, and desktop sideCommandBar
+    for (const action of ['appearance', 'documentation', 'knowledgeHub', 'settings']) {
+        const homeRe = new RegExp(`id="homeMobile[^"]+"[^>]*data-nav-action="${action}"`);
+        const mobileRe = new RegExp(`id="mobile[^"]+"[^>]*data-nav-action="${action}"`);
+        const sideRe = new RegExp(`class="side-command-btn"[^>]*data-nav-action="${action}"`);
+        assert.match(indexHtml, homeRe, `Home mobile nav must include ${action} trigger`);
+        assert.match(indexHtml, mobileRe, `Mobile chat header must include ${action} trigger`);
+        assert.match(indexHtml, sideRe, `Desktop sideCommandBar must include ${action} trigger`);
+    }
+    assert.match(indexHtml, /id="mobileBackToHomeBtn"[^>]*data-nav-action="backToHome"/, 'Mobile header must include backToHome button');
+    assert.match(indexHtml, /id="backToHomeButton"[^>]*data-nav-action="backToHome"/, 'Desktop sideCommandBar must include backToHome button');
+});
+
+test('Unified navigation dispatcher synchronizes Home/Chat backToHome visibility, multi-trigger Appearance state, drawer mutual exclusion, and Documentation routing', async () => {
+    const prevGlobals = {
+        window: globalThis.window,
+        document: globalThis.document,
+        localStorage: globalThis.localStorage,
+        navigator: globalThis.navigator
+    };
+
+    const storage = new Map([['appLanguage', 'en']]);
+    const elementsById = new Map();
+    const docListeners = new Map();
+    const docRoot = createFakeElement('html', null);
+    const body = createFakeElement('body', null);
+    docRoot.appendChild(body);
+
+    const register = (tag, id, attrs = {}) => {
+        const el = createFakeElement(tag, null);
+        if (id) {
+            el.id = id;
+            el.setAttribute('id', id);
+            elementsById.set(id, el);
+        }
+        for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, v);
+        }
+        body.appendChild(el);
+        return el;
+    };
+
+    const homePage = register('div', 'homePage', { class: 'home-page' });
+    homePage.style.display = 'flex';
+    register('div', 'homeAgentGrid');
+
+    const sideBack = register('button', 'backToHomeButton', { class: 'side-command-btn', 'data-nav-action': 'backToHome' });
+    const mobileBack = register('button', 'mobileBackToHomeBtn', { class: 'mobile-action-btn', 'data-nav-action': 'backToHome' });
+    const sideAppearance = register('button', 'appearanceButton', { class: 'side-command-btn', 'data-nav-action': 'appearance' });
+    const homeAppearance = register('button', 'homeMobileAppearanceBtn', { class: 'home-mobile-nav-btn', 'data-nav-action': 'appearance' });
+    const mobileAppearance = register('button', 'mobileAppearanceBtn', { class: 'mobile-action-btn', 'data-nav-action': 'appearance' });
+    const homeDocs = register('button', 'homeMobileDocsBtn', { class: 'home-mobile-nav-btn', 'data-nav-action': 'documentation' });
+    const sideDocs = register('button', 'documentationButton', { class: 'side-command-btn', 'data-nav-action': 'documentation' });
+    const mobileKnowledge = register('button', 'mobileKnowledgeHubBtn', { class: 'mobile-action-btn', 'data-nav-action': 'knowledgeHub' });
+    const homeSettings = register('button', 'homeMobileSettingsBtn', { class: 'home-mobile-nav-btn', 'data-nav-action': 'settings' });
+
+    const appearanceSidePanel = register('aside', 'appearanceSidePanel', { class: 'appearance-side-panel' });
+    const closeAppearancePanel = register('button', 'closeAppearancePanel');
+    const setupModal = register('div', 'setupModal', { class: 'modal' });
+    const leftPanel = register('div', 'leftPanel');
+    const mobileOverlay = register('div', 'mobileOverlay', { class: 'mobile-overlay' });
+    const mobileMenuToggle = register('button', 'mobileMenuToggle', { class: 'mobile-menu-btn' });
+    const mobileAiToggle = register('button', 'mobileAiToggle', { class: 'mobile-action-btn' });
+    const llmAnalysisPanel = register('div', 'llmAnalysisPanel');
+
+    const openedTabs = [];
+    globalThis.localStorage = {
+        getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+        setItem: (k, v) => storage.set(k, String(v)),
+        removeItem: (k) => storage.delete(k)
+    };
+    globalThis.document = {
+        documentElement: docRoot,
+        body,
+        readyState: 'complete',
+        createElement: (tag) => createFakeElement(tag, globalThis.document),
+        createElementNS: (_ns, tag) => createFakeElement(tag, globalThis.document),
+        getElementById: (id) => elementsById.get(id) || null,
+        querySelectorAll: (sel) => docRoot.querySelectorAll(sel),
+        querySelector: (sel) => docRoot.querySelector(sel),
+        addEventListener(type, fn) {
+            if (!docListeners.has(type)) docListeners.set(type, []);
+            docListeners.get(type).push(fn);
+        },
+        removeEventListener() {}
+    };
+    globalThis.window = {
+        innerWidth: 390,
+        location: { origin: 'http://127.0.0.1:8080', href: 'http://127.0.0.1:8080/' },
+        open: (url) => openedTabs.push(url),
+        addEventListener() {},
+        removeEventListener() {},
+        dispatchEvent() {}
+    };
+    Object.defineProperty(globalThis, 'navigator', {
+        value: { userAgent: 'node-test', language: 'en-US' },
+        configurable: true
+    });
+
+    try {
+        const [{ HomeController }, { AppearanceController }, { MobileUtils }, { Application }] = await Promise.all([
+            import('./homeController.js'),
+            import('./appearanceController.js'),
+            import('../utils/mobileUtils.js'),
+            import('./application.js')
+        ]);
+
+        const mobile = new MobileUtils();
+        assert.equal(mobile.isMobileLayout(), true);
+        // AI Companion disabled by default -> mobileAiToggle stays hidden on narrow viewports
+        assert.equal(mobileAiToggle.style.display, 'none');
+
+        mobile.openMobileSidebar();
+        assert.equal(leftPanel.classList.contains('mobile-open'), true);
+        assert.equal(mobileOverlay.classList.contains('active'), true);
+
+        let knowledgeOpened = 0;
+        let sideBrowserOpened = 0;
+        const appStub = {
+            state: { isConnected: false, currentAgent: null, currentTheme: 'default' },
+            uiState: {
+                leftPanelCollapsed: false,
+                messageIconsEnabled: true,
+                showUserMessages: true,
+                showMetrics: true,
+                autoHideMetadata: false,
+                autoHideSidebar: false
+            },
+            mobileUtils: mobile,
+            loggingManager: { info() {} },
+            messageRenderer: { openSideBrowser: () => { sideBrowserOpened += 1; } },
+            elements: {
+                appearanceButton: sideAppearance,
+                appearanceSidePanel,
+                closeAppearancePanel,
+                setupModal
+            },
+            loadCurrentSettingsToModal() {},
+            async ensureKnowledgeHub() {
+                return { showModal() { knowledgeOpened += 1; } };
+            }
+        };
+        appStub.homeController = new HomeController(appStub);
+        appStub.appearanceController = new AppearanceController(appStub);
+        appStub.attachNavigationActionListeners = Application.prototype.attachNavigationActionListeners;
+        appStub.showSetupModal = Application.prototype.showSetupModal;
+        appStub.openDocumentation = Application.prototype.openDocumentation;
+        appStub.openKnowledgeHub = Application.prototype.openKnowledgeHub;
+
+        appStub.appearanceController.attachListeners();
+        appStub.attachNavigationActionListeners();
+
+        // Opening Appearance from Home narrow bar closes mobile conversation drawer and marks all appearance triggers active
+        homeAppearance.dispatch('click');
+        assert.equal(appearanceSidePanel.classList.contains('open'), true);
+        assert.equal(leftPanel.classList.contains('mobile-open'), false);
+        assert.equal(sideAppearance.classList.contains('active'), true);
+        assert.equal(homeAppearance.classList.contains('active'), true);
+        assert.equal(mobileAppearance.classList.contains('active'), true);
+
+        // Opening Settings from Home narrow bar closes Appearance panel so overlays never stack/collide
+        homeSettings.dispatch('click');
+        assert.equal(appearanceSidePanel.classList.contains('open'), false);
+        assert.equal(setupModal.classList.contains('show'), true);
+
+        // Opening Knowledge Hub from mobile header closes open drawers and opens Knowledge Hub modal
+        mobile.openMobileSidebar();
+        await appStub.openKnowledgeHub();
+        assert.equal(leftPanel.classList.contains('mobile-open'), false);
+        assert.equal(knowledgeOpened, 1);
+
+        // Documentation opens in new tab on Home / narrow viewports, and in side browser on wide desktop chat view
+        homeDocs.dispatch('click');
+        assert.equal(openedTabs.length, 1);
+        assert.equal(sideBrowserOpened, 0);
+
+        appStub.homeController.hideHomePage();
+        assert.equal(sideBack.style.display, 'flex');
+        assert.equal(mobileBack.style.display, 'flex');
+
+        globalThis.window.innerWidth = 1280;
+        mobile.checkMobileState();
+        sideDocs.dispatch('click');
+        assert.equal(sideBrowserOpened, 1);
+
+        // Returning to Home from mobileBackToHomeBtn when connected triggers leave confirmation overlay
+        globalThis.window.innerWidth = 390;
+        mobile.checkMobileState();
+        appStub.state.isConnected = true;
+        appStub.state.currentAgent = { id: 'bot1', name: 'Bot', agentType: 'copilot' };
+        let leavePromptShown = false;
+        appStub.homeController.showLeaveConfirmOverlay = () => { leavePromptShown = true; };
+        mobileBack.dispatch('click');
+        assert.equal(leavePromptShown, true);
+
+        // Disconnected or website agent returns immediately to Home and hides both backToHome buttons
+        appStub.state.isConnected = false;
+        mobileBack.dispatch('click');
+        assert.equal(homePage.style.display, 'flex');
+        assert.equal(sideBack.style.display, 'none');
+        assert.equal(mobileBack.style.display, 'none');
+    } finally {
+        globalThis.window = prevGlobals.window;
+        globalThis.document = prevGlobals.document;
+        globalThis.localStorage = prevGlobals.localStorage;
+        if (prevGlobals.navigator !== undefined) {
+            Object.defineProperty(globalThis, 'navigator', {
+                value: prevGlobals.navigator,
+                configurable: true
+            });
+        }
     }
 });

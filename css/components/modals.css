@@ -4,7 +4,7 @@
 .modal {
     display: none;
     position: fixed;
-    z-index: 1000;
+    z-index: var(--z-modal, 10030);
     left: 0;
     top: 0;
     width: 100%;
@@ -234,7 +234,7 @@
 .kpi-modal {
     display: none;
     position: fixed;
-    z-index: 1001;
+    z-index: var(--z-modal, 10030);
     left: 0;
     top: 0;
     width: 100%;
@@ -1028,7 +1028,7 @@ textarea:focus {
 .init-params-overlay {
     position: fixed;
     inset: 0;
-    z-index: 10001;
+    z-index: var(--z-overlay-dialog, 10040);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2102,7 +2102,7 @@ select:hover {
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.7);
-    z-index: 10000;
+    z-index: var(--z-overlay-dialog, 10040);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2309,7 +2309,7 @@ select:hover {
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.8);
-    z-index: 10001;
+    z-index: calc(var(--z-overlay-dialog, 10040) + 1);
     display: flex;
     align-items: center;
     justify-content: center;

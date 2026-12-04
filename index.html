@@ -185,6 +185,12 @@
 <body>
     <!-- Home Page (visible by default) -->
     <div id="homePage" class="home-page">
+        <nav id="homeMobileNav" class="home-mobile-nav" aria-label="Workspace actions" data-i18n-aria="nav.workspaceActions">
+            <button type="button" id="homeMobileAppearanceBtn" class="home-mobile-nav-btn" data-nav-action="appearance" title="Appearance" aria-label="Appearance" data-i18n-title="nav.appearance" data-i18n-aria="nav.appearance"></button>
+            <button type="button" id="homeMobileDocsBtn" class="home-mobile-nav-btn" data-nav-action="documentation" title="Documentation" aria-label="Documentation" data-i18n-title="nav.documentation" data-i18n-aria="nav.documentation"></button>
+            <button type="button" id="homeMobileKnowledgeBtn" class="home-mobile-nav-btn" data-nav-action="knowledgeHub" title="Knowledge Hub" aria-label="Knowledge Hub" data-i18n-title="nav.knowledgeHub" data-i18n-aria="nav.knowledgeHub"></button>
+            <button type="button" id="homeMobileSettingsBtn" class="home-mobile-nav-btn" data-nav-action="settings" title="Settings" aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings"></button>
+        </nav>
         <div class="home-header">
             <div class="home-logo">
                 <svg width="48" height="48" viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -306,28 +312,45 @@
             </div>
         </div>
     </div>
-    </div>
 
     <!-- Main Application Container -->
     <div id="container">
         <!-- Mobile Header with Hamburger Menu -->
         <div id="mobileHeader">
-            <button id="mobileMenuToggle" class="mobile-menu-btn" aria-label="Toggle menu">
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-            </button>
+            <div class="mobile-header-left">
+                <button id="mobileMenuToggle" class="mobile-menu-btn" aria-label="Toggle menu" data-i18n-aria="nav.toggleConversations">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+                <button type="button" id="mobileBackToHomeBtn" class="mobile-action-btn" data-nav-action="backToHome" title="Back to Home" aria-label="Back to Home" data-i18n-title="nav.backToHome" data-i18n-aria="nav.backToHome">
+                    <!-- Icon will be populated by JavaScript -->
+                </button>
+            </div>
             <h3 id="mobileTitle" data-i18n="chat.mobileTitle">Copilot Studio Companion</h3>
             <div class="mobile-actions">
                 <button id="mobileAiToggle" class="mobile-action-btn" style="display: none;" title="AI Companion"
-                    aria-label="AI Companion">
+                    aria-label="AI Companion" data-i18n-title="settings.aiCompanion" data-i18n-aria="settings.aiCompanion">
                     <!-- Icon will be populated by JavaScript -->
                 </button>
-                <button id="mobileKnowledgeHubBtn" class="mobile-action-btn" title="Knowledge Hub"
-                    aria-label="Knowledge Hub">
+                <button id="mobileAppearanceBtn" class="mobile-action-btn" data-nav-action="appearance" title="Appearance"
+                    aria-label="Appearance" data-i18n-title="nav.appearance" data-i18n-aria="nav.appearance">
                     <!-- Icon will be populated by JavaScript -->
                 </button>
-                <button id="mobileNewChatBtn" class="mobile-action-btn" title="New chat">
+                <button id="mobileDocsBtn" class="mobile-action-btn" data-nav-action="documentation" title="Documentation"
+                    aria-label="Documentation" data-i18n-title="nav.documentation" data-i18n-aria="nav.documentation">
+                    <!-- Icon will be populated by JavaScript -->
+                </button>
+                <button id="mobileKnowledgeHubBtn" class="mobile-action-btn" data-nav-action="knowledgeHub" title="Knowledge Hub"
+                    aria-label="Knowledge Hub" data-i18n-title="nav.knowledgeHub" data-i18n-aria="nav.knowledgeHub">
+                    <!-- Icon will be populated by JavaScript -->
+                </button>
+                <button id="mobileSettingsBtn" class="mobile-action-btn" data-nav-action="settings" title="Settings"
+                    aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings">
+                    <!-- Icon will be populated by JavaScript -->
+                </button>
+                <button id="mobileNewChatBtn" class="mobile-action-btn" title="New chat"
+                    aria-label="New chat" data-i18n-title="chat.newChat" data-i18n-aria="chat.newChat">
                     <!-- Icon will be populated by JavaScript -->
                 </button>
             </div>
@@ -1329,27 +1352,24 @@
     <!-- Side Command Bar - Vertical Activity Bar -->
     <div id="sideCommandBar">
         <!-- Back to Home button -->
-        <button id="backToHomeButton" class="side-command-btn" title="Back to Home" aria-label="Back to Home" data-i18n-title="nav.backToHome" data-i18n-aria="nav.backToHome">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
-            </svg>
+        <button id="backToHomeButton" class="side-command-btn" data-nav-action="backToHome" title="Back to Home" aria-label="Back to Home" data-i18n-title="nav.backToHome" data-i18n-aria="nav.backToHome">
+            <!-- Icon will be populated by main.js unified icon system -->
         </button>
 
         <!-- Spacer pushes remaining buttons to bottom -->
         <div class="command-bar-spacer"></div>
 
         <!-- Secondary functions -->
-        <button id="appearanceButton" class="side-command-btn" title="Appearance" aria-label="Appearance Settings" data-i18n-title="nav.appearance">
+        <button id="appearanceButton" class="side-command-btn" data-nav-action="appearance" title="Appearance" aria-label="Appearance Settings" data-i18n-title="nav.appearance" data-i18n-aria="nav.appearance">
             <!-- Icon will be populated by main.js unified icon system -->
         </button>
-        <button id="documentationButton" class="side-command-btn" title="Documentation" aria-label="View Documentation" data-i18n-title="nav.documentation">
+        <button id="documentationButton" class="side-command-btn" data-nav-action="documentation" title="Documentation" aria-label="View Documentation" data-i18n-title="nav.documentation" data-i18n-aria="nav.documentation">
             <!-- Icon will be populated by main.js unified icon system -->
         </button>
-        <button id="knowledgeHubButton" class="side-command-btn" title="Knowledge Hub" aria-label="Knowledge Hub" data-i18n-title="nav.knowledgeHub">
+        <button id="knowledgeHubButton" class="side-command-btn" data-nav-action="knowledgeHub" title="Knowledge Hub" aria-label="Knowledge Hub" data-i18n-title="nav.knowledgeHub" data-i18n-aria="nav.knowledgeHub">
             <!-- Icon will be populated by main.js unified icon system -->
         </button>
-        <button id="settingsButton" class="side-command-btn" title="Settings" aria-label="Settings" data-i18n-title="nav.settings">
+        <button id="settingsButton" class="side-command-btn" data-nav-action="settings" title="Settings" aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings">
             <!-- Icon will be populated by main.js unified icon system -->
         </button>
     </div>
